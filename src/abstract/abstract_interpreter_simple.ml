@@ -2003,7 +2003,7 @@ let eval_ref env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
     if Abstract_ref.is_null ref then (
       (* TODO: alarm *)
       Log.err (fun m -> m "as_non_null on a null value");
-      assert false )
+      Unreachable )
     else
       let stack = Stack.push_ref stack ref in
       let abs_state = { abs_state with stack } in
@@ -2024,7 +2024,9 @@ let eval_table env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
     Log.err (fun m -> m "i = %i" i);
     let tbl = Env.get_table ~env tbl_i in
     let size = Abstract_table.size tbl in
-    if i < 0 || i >= size then assert false
+    if i < 0 || i >= size then
+      (* TODO: alarm *)
+      Unreachable
     else
       let ref = Abstract_table.get tbl i in
       let stack = Stack.push_ref stack ref in
@@ -2035,7 +2037,9 @@ let eval_table env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
     let i, stack = Stack.pop_i32 stack in
     let i = Abstract_i32.get_singleton_int ctx i in
     let t = Env.get_table ~env tbl_i in
-    if i < 0 || i >= Abstract_table.size t then assert false
+    if i < 0 || i >= Abstract_table.size t then
+      (* TODO: alarm *)
+      Unreachable
     else
       let tbl = Abstract_table.set t i v in
       let env = Env.set_table ~env tbl_i tbl in
