@@ -199,6 +199,10 @@ let get_registered_module ~env ~name =
 let get_next_module ~env =
   match env.last_module with None -> 0 | Some modul -> succ modul
 
+let get_heap ~env = env.heap
+
+let set_heap ~env heap = { env with heap }
+
 let get_initialization_code ~env ~modul : Binary.expr =
   match IntMap.find_opt modul env.initialization_codes with
   | Some expr -> expr

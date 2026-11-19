@@ -49,6 +49,8 @@ module Make
     end)
     (Heap : sig
       type t
+
+      val empty : t
     end)
     (Table : Table_intf.T with type reference := Value.t Value.Ref.t)
     (Elem : Elem_intf.T with type reference := Value.t Value.Ref.t)
@@ -69,9 +71,12 @@ module Make
      and type context = Context.t = struct
   include Env0
   include
-    Env_linker.Make (Context) (Value) (Constexpr_eval) (Memory) (Table) (Elem)
+    Env_linker.Make (Context) (Value) (Constexpr_eval) (Memory) (Heap) (Table)
+      (Elem)
       (Extern_func)
       (Data)
+
+  let empty ~context = empty ~context ~heap:Heap.empty
 end
 
 module Dummmy_context = struct

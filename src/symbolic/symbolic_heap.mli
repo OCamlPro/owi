@@ -3,3 +3,5 @@
 (* Written by the Owi programmers *)
 
 type t
+
+val empty : t
