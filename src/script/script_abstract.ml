@@ -131,18 +131,16 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     Abstract_trace.record_wast_cmd Block_start cmd;
     let* state = do_action env action in
     let env = state.env in
+    let ctx = state.abs_state.ctx in
     let stack = List.rev state.abs_state.stack in
     let res =
       if
         List.compare_lengths res stack <> 0
         || not
            @@ List.for_all2
-                (Abstract_value.equal_script_result
-                   (Env.Abstract.get_context ~env)
-                   ~ty )
+                (Abstract_value.equal_script_result ctx ~ty)
                 res stack
       then begin
-        let ctx = Env.Abstract.get_context ~env in
         Abstract_trace.record_wast_test_res
           (Fail
              { expected = Fmt.to_to_string Wast.pp_results res
