@@ -13,7 +13,6 @@ end
 
 module NonRelationalDomain = Domains.Term_based.Nonrelational.Make (Terms) (SVA)
 
-(* Rewriting_domain.Make(TermsCudd) *)
 module TermDomain = Domains.Term_domain.Make (Terms) (NonRelationalDomain)
 module RewritingTermDomain = Domains.Rewriting_domain.Make (Terms) (TermDomain)
 
