@@ -59,7 +59,7 @@
 $ owi wasm script abstract --no-exhaustion reference/br_table.wast
   $ owi wasm script abstract --no-exhaustion reference/br.wast
 $ owi wasm script abstract --no-exhaustion reference/bulk.wast
-$ owi wasm script abstract --no-exhaustion reference/call_indirect.wast
+  $ owi wasm script abstract --no-exhaustion reference/call_indirect.wast
   $ owi wasm script abstract --no-exhaustion reference/call.wast
   owi: [ERROR] Owi.Abstract_interpreter_control_flow.RecursiveFunctionCall
   Exception: Owi.Abstract_interpreter_control_flow.RecursiveFunctionCall
@@ -209,22 +209,22 @@ $ owi wasm script abstract --no-exhaustion reference/const.wast
   owi: [WARNING] (assert_trap (invoke "i64.trunc_f64_u" (f64.const nan:0x4000000000000)) "invalid conversion to integer") is not handled
   owi: [WARNING] (assert_trap (invoke "i64.trunc_f64_u" (f64.const -nan:0x8000000000000)) "invalid conversion to integer") is not handled
   owi: [WARNING] (assert_trap (invoke "i64.trunc_f64_u" (f64.const -nan:0x4000000000000)) "invalid conversion to integer") is not handled
-$ owi wasm script abstract --no-exhaustion reference/custom.wast
+  $ owi wasm script abstract --no-exhaustion reference/custom.wast
 $ owi wasm script abstract --no-exhaustion reference/elem.wast
 $ owi wasm script abstract --no-exhaustion reference/endianness.wast
 $ owi wasm script abstract --no-exhaustion reference/exports.wast
-$ owi wasm script abstract --no-exhaustion reference/f32_bitwise.wast
-$ owi wasm script abstract --no-exhaustion reference/f32_cmp.wast
-$ owi wasm script abstract --no-exhaustion reference/f32.wast
-$ owi wasm script abstract --no-exhaustion reference/f64_bitwise.wast
-$ owi wasm script abstract --no-exhaustion reference/f64_cmp.wast
-$ owi wasm script abstract --no-exhaustion reference/f64.wast
+  $ owi wasm script abstract --no-exhaustion reference/f32_bitwise.wast
+  $ owi wasm script abstract --no-exhaustion reference/f32_cmp.wast
+  $ owi wasm script abstract --no-exhaustion reference/f32.wast
+  $ owi wasm script abstract --no-exhaustion reference/f64_bitwise.wast
+  $ owi wasm script abstract --no-exhaustion reference/f64_cmp.wast
+  $ owi wasm script abstract --no-exhaustion reference/f64.wast
 $ owi wasm script abstract --no-exhaustion reference/fac.wast
 $ owi wasm script abstract --no-exhaustion reference/float_exprs.wast
 $ owi wasm script abstract --no-exhaustion reference/float_literals.wast
 $ owi wasm script abstract --no-exhaustion reference/float_memory.wast
 $ owi wasm script abstract --no-exhaustion reference/float_misc.wast
-$ owi wasm script abstract --no-exhaustion reference/forward.wast
+  $ owi wasm script abstract --no-exhaustion reference/forward.wast
 $ owi wasm script abstract --no-exhaustion reference/func_ptrs.wast
   $ owi wasm script abstract --no-exhaustion reference/func.wast
   owi: [ERROR] expected unknown type but got (unexpected token "$f" in line 1, character 6-8)
@@ -312,10 +312,10 @@ $ owi wasm script abstract --no-exhaustion reference/left-to-right.wast
   owi: [ERROR] Call indirect on null
   owi: [ERROR] failed
   [26]
-  $ owi wasm script abstract --no-exhaustion reference/loop.wast
-  owi: [ERROR] Call indirect on null
-  owi: [ERROR] failed
-  [26]
+$ owi wasm script abstract --no-exhaustion reference/loop.wast
+owi: [ERROR] Call indirect on null
+owi: [ERROR] failed
+[26]
 $ owi wasm script abstract --no-exhaustion reference/memory_copy.wast
 $ owi wasm script abstract --no-exhaustion reference/memory_fill.wast
 $ owi wasm script abstract --no-exhaustion reference/memory_init.wast
@@ -334,7 +334,7 @@ $ owi wasm script abstract --no-exhaustion reference/ref_null.wast
 $ owi wasm script abstract --no-exhaustion reference/return_call_indirect.wast
 $ owi wasm script abstract --no-exhaustion reference/return_call.wast
   $ owi wasm script abstract --no-exhaustion reference/return.wast
-  $ owi wasm script abstract --no-exhaustion reference/select.wast
+$ owi wasm script abstract --no-exhaustion reference/select.wast
   owi: [ERROR] got:      [ref ...] expected: (ref.null func)
   owi: [ERROR] bad result
   [3]

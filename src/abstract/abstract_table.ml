@@ -18,7 +18,7 @@ let init (typ : Binary.Table.Type.t) =
   let data = Iarray.init size (fun _i -> Abstract_ref.null heap_type) in
   { data; typ }
 
-let size _ = assert false
+let size t = Iarray.length t.data
 
 let get_type _ = assert false
 

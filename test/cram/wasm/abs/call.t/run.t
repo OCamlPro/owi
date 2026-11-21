@@ -355,3 +355,5 @@
   owi: [INFO] stack         : [ i32 {2} ]
   owi: [INFO] locals        : [  ]
   owi: [INFO] running instr : drop
+
+  $ owi wasm abs indirect2.wat -v
