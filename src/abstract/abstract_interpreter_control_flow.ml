@@ -402,39 +402,60 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     let _null, ref_kind = Table.typ t in
     match ref_kind with
     | Func_ht | TypeUse _ ->
-      (* let size = Table.typ t in *)
-      let fun_i = Abstract_i32.get_singleton_int state.abs_state.ctx fun_i in
-      let fun_ref = Table.get t fun_i in
-      begin match Ref.get_func fun_ref with
-      (* TODO: warn *)
-      | Null ->
-        Log.err (fun m -> m "Call indirect on null");
-        None
-      | Type_mismatch ->
-        Log.err (fun m -> m "Type mismatch on call indirect");
-        None
-      | Ref_value fun_id ->
-        let enum_query =
-          Abstract_domain.Query.enum state.abs_state.ctx fun_id
-        in
-        let fun_id =
-          match Abstract_domain.Query.Enum_Lattice.is_singleton enum_query with
-          | Some id -> id
-          | None -> assert false
-        in
-        let func = Env.get_func ~env fun_id in
-        let func_type = get_func_type func in
-        let type_matches =
-          match (call_type_idx, func_type) with
-          | Some expected, (Some got, _) ->
-            let types = Env.get_types ~env:state.env in
-            let type_groups = Env.get_type_groups ~env:state.env in
-            Binary.is_subtype types type_groups types type_groups ~got ~expected
-          | Some _expected, (None, ft) -> Binary.func_type_eq ft typ_i
-          | _, _ -> Binary.func_type_eq (snd func_type) typ_i
-        in
-        if not type_matches then None else eval_vfunc state func fun_id instr
-      end
+      let size = Table.size t |> Z.of_int in
+      let query =
+        Abstract_domain.Query.binary ~size:Value.Size.b32 state.abs_state.ctx
+          (Abstract_i32.to_binary fun_i)
+      in
+      let min, max =
+        Abstract_domain.Query.Binary_Lattice.to_unsigned_interval
+          ~size:Value.Size.b32 query
+      in
+      if Z.geq max size || Z.lt min Z.zero then
+        Log.err (fun m ->
+          m "Call indirect with a possibily out of bounds index of the table" );
+
+      (* TODO: alarm *)
+      let all_call_results =
+        Abstract_domain.Query.Binary_Lattice.fold_crop_unsigned
+          ~size:Value.Size.b32 query ~inf:Z.zero ~sup:size []
+          begin fun fun_i acc ->
+          let fun_ref = Table.get t (Z.to_int fun_i) in
+          match Ref.get_func fun_ref with
+          | Null ->
+            Log.err (fun m -> m "Call indirect on null");
+            None :: acc
+          | Type_mismatch ->
+            Log.err (fun m -> m "Type mismatch on call indirect");
+            None :: acc
+          | Ref_value fun_ref ->
+            let enum_query =
+              Abstract_domain.Query.enum state.abs_state.ctx fun_ref
+            in
+            let fun_id =
+              match
+                Abstract_domain.Query.Enum_Lattice.is_singleton enum_query
+              with
+              | Some id -> id
+              | None -> (* TODO *) assert false
+            in
+            let func = Env.get_func ~env fun_id in
+            let func_type = get_func_type func in
+            let type_matches =
+              match (call_type_idx, func_type) with
+              | Some expected, (Some got, _) ->
+                let types = Env.get_types ~env:state.env in
+                let type_groups = Env.get_type_groups ~env:state.env in
+                Binary.is_subtype types type_groups types type_groups ~got
+                  ~expected
+              | Some _expected, (None, ft) -> Binary.func_type_eq ft typ_i
+              | _, _ -> Binary.func_type_eq (snd func_type) typ_i
+            in
+            if not type_matches then None :: acc
+            else eval_vfunc state func fun_id instr :: acc
+        end
+      in
+      List.fold_left join_opt None all_call_results
     | ht ->
       (* TODO: warn, type mismatch *)
       Log.err (fun m -> m "Call indirect on %a" Binary.pp_heap_type ht);
@@ -461,12 +482,17 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       (new_state, JumpMap.empty)
     | Block (_str_opt, bt, expr) ->
       Trace.record_wasm_step Block_start (Some state) instr;
-      let next_state, jt = eval_expr state expr in
       let param_size, res_size =
         match bt with
         | Some (_i, (_params, res)) -> (List.length _params, List.length res)
         | None -> (0, 0)
       in
+      let body_state =
+        let stack = Abstract_stack.keep state.abs_state.stack param_size in
+        let abs_state = { state.abs_state with stack } in
+        { state with abs_state }
+      in
+      let next_state, jt = eval_expr body_state expr in
       let jumps_br0 = join_jts res_size (JumpMap.find_opt (I 0) jt) in
       let joined_state = join_opt next_state jumps_br0 in
       let joined_state =
@@ -678,12 +704,9 @@ let eval_exprs ~env ~(modul : Env.modul) abs_state =
   (* TODO: init_code is no more an exprs, it's a regular expr now, this function can probably be removed and eval_expr could be used instead! *)
   let init_code = Env.get_initialization_code ~env ~modul in
   let state = { State.abs_state; env } in
-  let state =
-    match ConcreteFixpoint.eval_expr state (Annotated.dummy init_code) with
-    | None, _mapping -> state
-    | Some state, _mapping -> state
-  in
-  state.abs_state
+  match ConcreteFixpoint.eval_expr state (Annotated.dummy init_code) with
+  | None, _mapping -> state
+  | Some state, _mapping -> state
 
 let modul ~env ~(modul : Env.modul) =
   let abs_state = Abstract_state.empty () in
@@ -703,7 +726,7 @@ let exec_vfunc_from_outside ~env ~ctx ~stack
       let state : State.t = { abs_state; env } in
       let fake_instr = Annotated.dummy (Binary.Call 0) in
       match ConcreteFixpoint.eval_func state 0 func fake_instr with
-      | Some state -> Ok state.abs_state
+      | Some state -> Ok state
       | None -> Fmt.error_msg "failed" )
     | Extern f -> (
       let stack = exec_extern_func abs_state f in
@@ -711,5 +734,5 @@ let exec_vfunc_from_outside ~env ~ctx ~stack
       | None -> Fmt.error_msg "failed"
       | Some (stack, abs_state) ->
         let abs_state = { abs_state with stack } in
-        Ok abs_state )
+        Ok { abs_state; env } )
   with Stack_overflow -> Error `Call_stack_exhausted

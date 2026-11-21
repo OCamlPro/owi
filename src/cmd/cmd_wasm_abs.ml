@@ -22,7 +22,7 @@ let cmd ~debug_trace ~entry_point ~source_file ~unsafe =
   if Option.is_some debug_trace then Abstract_trace.enable ();
   try
     let state = Abstract_interpreter_control_flow.modul ~env ~modul in
-    Abstract_checker.check_module ~env ~modul state.invariant;
+    Abstract_checker.check_module ~env ~modul state.abs_state.invariant;
     match debug_trace with
     | None -> ()
     | Some path -> Abstract_trace.write_json path
