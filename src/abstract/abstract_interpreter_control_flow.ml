@@ -32,7 +32,15 @@ let gen_new_value ~widens a b state_a state_b
   let cont ctx out_tuple =
     let value, out_tuple = local_cont ctx out_tuple in
     let container, out_tuple = cont ctx out_tuple in
-    let b = Value.of_binary size value in
+    let b =
+      match (a, b) with
+      | Value.I32 _, Value.I32 _ -> Value.I32 (Abstract_i32.of_binary value)
+      | Value.I64 _, Value.I64 _ -> Value.I64 (Abstract_i64.of_binary value)
+      | Value.F32 _, Value.F32 _ -> Value.F32 (Abstract_f32.of_binary value)
+      | Value.F64 _, Value.F64 _ -> Value.F64 (Abstract_f64.of_binary value)
+      | Value.V128 _ , Value.V128 _ -> Value.V128 (Abstract_v128.of_binary value)
+      | _ -> assert false
+    in
     (f b container, out_tuple)
   in
   Context.Result (inc, in_tup, cont)
