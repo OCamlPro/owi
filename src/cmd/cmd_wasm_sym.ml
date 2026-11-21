@@ -35,7 +35,7 @@ let run_file ~entry_point ~symbolic_parameters ~source_file =
       in
       try
         let state = Abstract_interpreter_control_flow.modul ~env ~modul in
-        state.invariant
+        state.abs_state.invariant
       with Abstract_interpreter_control_flow.RecursiveFunctionCall ->
         Abstract_invariant.empty ()
     else Ok (Abstract_invariant.empty ())
