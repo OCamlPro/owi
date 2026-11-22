@@ -81,23 +81,15 @@ let serialize ~widens : State.t -> State.t -> State.t Context.result =
          , Context.Phi_args.empty ()
          , fun _ctx out -> (state_a.abs_state.locals, out) ) )
   in
-  (* TODO: fixme
+
   let (Context.Result (included, in_tuple, globals_continue)) =
-    Abstract_globals.fold_on_nonequal_union
-      begin fun k v1 v2 res ->
-        let size =
-          match v1 with Some v -> Value.size_of v | None -> assert false
-        in
-        let v1 = Option.value v1 ~default:(Value.top size state_a.ctx) in
-        let v2 = Option.value v2 ~default:(Value.top size state_b.ctx) in
-        let f = Abstract_globals.add k in
-        gen_new_value ~widens v1 v2 state_a state_b res f
-      end
-      state_a.env.globals state_b.env.globals
-      (Context.Result
-         (included, in_tuple, fun _ctx out -> (state_a.globals, out)) )
+    Env.fold_globals2
+      (fun k a b res ->
+        let f = fun v env -> Env.set_global ~env k v in
+        gen_new_value ~widens a b state_a state_b res f )
+      state_a.env state_b.env
+      (Context.Result (included, in_tuple, fun _ctx out -> (state_a.env, out)))
   in
-  *)
   Log.debug (fun m ->
     let pp_locals ctx = Abstract_locals.pp (Value.pp_with_ctx ctx) in
     m "serializing locals (%s) : @\n first : %a @\n second : %a"
@@ -121,14 +113,13 @@ let serialize ~widens : State.t -> State.t -> State.t Context.result =
   in
   let cont ctx out =
     let stack, out = stack_continue ctx out in
-    (*
-    let globals, out = globals_continue ctx out in
-  *)
+    let env, out = globals_continue ctx out in
     let locals, out = locals_continue ctx out in
-    let abs_state_a =
+    let abs_state =
       { state_a.abs_state with ctx; stack = List.rev stack; locals }
     in
-    ({ state_a with abs_state = abs_state_a }, out)
+    let state : Abstract_interpreter_state.t = { abs_state; env } in
+    (state, out)
   in
   Context.Result (inc, in_tup, cont)
 
