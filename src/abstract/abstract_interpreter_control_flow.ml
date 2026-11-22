@@ -12,7 +12,7 @@ module Env = Env.Abstract
 module Table = Abstract_table
 module Ref = Abstract_ref
 
-let max_recursive_calls = 10
+let max_recursive_calls = 30
 
 exception RecursiveFunctionCall
 
@@ -38,7 +38,7 @@ let gen_new_value ~widens a b state_a state_b
       | Value.I64 _, Value.I64 _ -> Value.I64 (Abstract_i64.of_binary value)
       | Value.F32 _, Value.F32 _ -> Value.F32 (Abstract_f32.of_binary value)
       | Value.F64 _, Value.F64 _ -> Value.F64 (Abstract_f64.of_binary value)
-      | Value.V128 _ , Value.V128 _ -> Value.V128 (Abstract_v128.of_binary value)
+      | Value.V128 _, Value.V128 _ -> Value.V128 (Abstract_v128.of_binary value)
       | _ -> assert false
     in
     (f b container, out_tuple)
@@ -358,10 +358,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
         m "after call(%a): callee state : %a@."
           (Fmt.option ~none:(Fmt.any "$") Fmt.string)
           func.id State.pp fn_end_state );
-      let stack =
-        caller_popped_stack
-        @ Stack.keep fn_end_state.abs_state.stack fn_end_stack_size
-      in
+      let stack = fn_end_state.abs_state.stack @ caller_popped_stack in
       let call_stack =
         match fn_end_state.abs_state.call_stack with
         | [] -> assert false
@@ -583,13 +580,13 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
        - jump targets
        - state at the end of the iteration joined with jump targets at zero 
           (This is always None for the case of a loop with no feedback state) *)
-      let fixpoint_step head =
+      let eval_body head =
         let next_state, jt = eval_expr head body in
         let feedback_state = join_jts nb_params (JumpMap.find_opt (I 0) jt) in
         (next_state, jt, Option.map (join head0) feedback_state)
       in
       let rec fixpoint head =
-        let ((_, _, new_head) as res) = fixpoint_step head in
+        let ((_, _, new_head) as res) = eval_body head in
         match new_head with
         | None -> (head, res)
         | Some new_head ->
@@ -605,7 +602,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       in
       let narrow (head, ((_, _, new_head) as res)) =
         match new_head with
-        | Some new_head -> (new_head, fixpoint_step new_head)
+        | Some new_head -> (new_head, eval_body new_head)
         | _ -> (head, res)
       in
       let widened = fixpoint head0 in
