@@ -61,6 +61,8 @@ module type T = sig
 
   val set_global : env:t -> int -> value -> t
 
+  val fold_globals2 : (int -> value -> value -> 'acc -> 'acc) -> t -> t -> 'acc -> 'acc
+
   val get_func : env:t -> int -> extern_func Kind.func
 
   val get_tag : env:t -> int -> Binary.Tag.t

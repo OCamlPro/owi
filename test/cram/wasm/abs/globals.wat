@@ -1,6 +1,6 @@
 (module
   (import "owi" "i32_symbol" (func $i32_symbol (result i32)))
-  (global $x (mut i32) (i32.const 42))
+  (global $x (mut i32) (i32.const 1))
   
   (func $start
     (call $i32_symbol)

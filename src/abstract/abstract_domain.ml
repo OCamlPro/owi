@@ -12,7 +12,6 @@ module SVA : Single_value_abstraction.Sig.NUMERIC_ENUM = struct
 end
 
 module NonRelationalDomain = Domains.Term_based.Nonrelational.Make (Terms) (SVA)
-
 module TermDomain = Domains.Term_domain.Make (Terms) (NonRelationalDomain)
 module RewritingTermDomain = Domains.Rewriting_domain.Make (Terms) (TermDomain)
 
