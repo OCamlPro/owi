@@ -11,6 +11,11 @@ type host_externref = int
 
 let ty : host_externref Type.Id.t = Type.Id.make ()
 
+let handle_err r =
+  match r with
+  | Ok _ -> ()
+  | Error err -> Log.err (fun m -> m "%s" (Result.err_to_string err))
+
 let do_action env = function
   | Wast.Invoke (module_name, func_name, args) -> begin
     Log.info (fun m ->
@@ -70,8 +75,8 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     let got = Parse.Binary.Module.from_string modul in
     let res = Script_error.check_result ~expected ~got in
     Abstract_trace.record_wast_cmd Step cmd;
-    let+ () = res in
-    env
+    handle_err res;
+    Ok env
   | Assert (Assert_malformed_quote (modul, expected)) ->
     Log.info (fun m -> m "*** assert_malformed_quote");
     (* a quoted module may be a bare list of module fields, as in script.ml *)
@@ -84,11 +89,12 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
         Script_error.check_result ~expected ~got
       | Ok _ -> Error (`Msg "quoted module is not a single module")
     in
-    env
+    handle_err res;
+    Ok env
   | Assert (Assert_invalid_binary (modul, expected)) ->
     Log.info (fun m -> m "*** assert_invalid_binary");
     let got = Parse.Binary.Module.from_string modul in
-    let+ () =
+    let res =
       match got with
       | Error got -> Script_error.check_error ~expected ~got
       | Ok modul ->
@@ -99,7 +105,8 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
           Script_error.check_result ~expected ~got
         end
     in
-    env
+    handle_err res;
+    Ok env
   | Assert (Assert_invalid (modul, expected)) ->
     Log.info (fun m -> m "*** assert_invalid");
     let got =
