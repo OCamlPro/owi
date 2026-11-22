@@ -32,11 +32,14 @@ let do_action env = function
     end
   | Get (module_name, global_name) ->
     Log.info (fun m -> m "get...");
-    let+ _global =
+    (* TODO: this is very hackish but it's fine for now *)
+    let+ global =
       Env.Abstract.get_exported_global ~env ~module_name ~global_name
     in
-    (* (env, [ global ]) *)
-    assert false
+    let stack = Abstract_stack.push Abstract_stack.empty global in
+    let ctx = Env.Abstract.get_context ~env in
+    let abs_state = Abstract_state.empty_exec_state ~ctx ~stack in
+    Abstract_interpreter_state.{ abs_state; env }
 
 let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
   let* env = state in
@@ -93,8 +96,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
         Script_error.check_result ~expected ~got
       | Ok _ -> Error (`Msg "quoted module is not a single module")
     in
-    handle_err res;
-    Ok env
+    env
   | Assert (Assert_invalid_binary (modul, expected)) ->
     Log.info (fun m -> m "*** assert_invalid_binary");
     let got = Parse.Binary.Module.from_string modul in

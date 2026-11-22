@@ -691,7 +691,9 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     | Br_on_cast_fail (_, _, _)
     | Return_call _
     | Return_call_indirect (_, _)
-    | Return_call_ref _ | Br_on_null _ ->
+    | Return_call_ref _ | Br_on_null _
+    | Try_table (_, _, _, _)
+    | Throw _ | Throw_ref ->
       (* TODO! *) assert false
 end
 

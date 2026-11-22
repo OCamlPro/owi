@@ -8,12 +8,11 @@ type t =
   ; typ : Binary.ref_type
   }
 
-let init ~null_heap_type:_ _ = ()
 let get_min : Binary.Table.Type.limits -> int = function
   | I32 { min; _ } -> Int32.to_int min
   | I64 { min; _ } -> Int64.to_int min
 
-let init (typ : Binary.Table.Type.t) =
+let init ~null_heap_type:_ (typ : Binary.Table.Type.t) : t =
   let limits, ((_null, heap_type) as typ) = typ in
   let size = get_min limits in
   let data = Iarray.init size (fun _i -> Abstract_ref.null heap_type) in
