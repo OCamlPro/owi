@@ -452,10 +452,10 @@ let[@inline] list_concat_map f l =
   aux [] l
 
 let[@inline] list_fold_left f acc l =
-  <span data-count="63827">l</span>et rec aux acc = function
-    | <span data-count="61123">[</span>] -&gt; Ok acc
-    | <span data-count="423871">v</span> :: tl -&gt; (
-      match f acc v with <span data-count="421167">O</span>k acc -&gt; aux acc tl | <span data-count="2704">E</span>rror _ as e -&gt; e )
+  <span data-count="63899">l</span>et rec aux acc = function
+    | <span data-count="61195">[</span>] -&gt; Ok acc
+    | <span data-count="424279">v</span> :: tl -&gt; (
+      match f acc v with <span data-count="421575">O</span>k acc -&gt; aux acc tl | <span data-count="2704">E</span>rror _ as e -&gt; e )
   in
   aux acc l
 

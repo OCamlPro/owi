@@ -4100,16 +4100,16 @@ end = struct
     <span data-count="1043">{</span> bytes = str; pt = 0; size }
 
   let sub ~pos ~len input =
-    <span data-count="867419">i</span>f pos &lt;= input.size &amp;&amp; <span data-count="867419">l</span>en &lt;= input.size - pos then
-      <span data-count="867419">O</span>k { input with pt = input.pt + pos; size = len }
+    <span data-count="868887">i</span>f pos &lt;= input.size &amp;&amp; <span data-count="868887">l</span>en &lt;= input.size - pos then
+      <span data-count="868887">O</span>k { input with pt = input.pt + pos; size = len }
     else <span data-count="0">p</span>arse_fail "length out of bounds in section"
 
-  let sub_suffix pos input = <span data-count="858727">s</span>ub ~pos ~len:(input.size - pos) input
+  let sub_suffix pos input = <span data-count="860195">s</span>ub ~pos ~len:(input.size - pos) input
 
   let sub_prefix len input = <span data-count="7927">s</span>ub ~pos:0 ~len input
 
   let get n input =
-    <span data-count="859405">i</span>f n &lt; input.size then <span data-count="858079">S</span>ome (String.ge<span data-count="858079">t</span> input.bytes (input.pt + n))
+    <span data-count="860873">i</span>f n &lt; input.size then <span data-count="859547">S</span>ome (String.ge<span data-count="859547">t</span> input.bytes (input.pt + n))
     else <span data-count="1326">N</span>one
 
   let as_string input = <span data-count="6">S</span>tring.sub input.bytes input.pt input.size
@@ -4121,29 +4121,29 @@ let string_of_char_list char_list =
   <span data-count="3460">B</span>uffer.contents buf
 
 let read_byte ~msg input =
-  <span data-count="845446">m</span>atch Input.get 0 input with
+  <span data-count="846914">m</span>atch Input.get 0 input with
   | <span data-count="21">N</span>one -&gt; parse_fail "%s" msg
-  | <span data-count="845425">S</span>ome c -&gt;
-    let+ next_input = Input.sub_suffi<span data-count="845425">x</span> 1 input in
-    <span data-count="845425">(</span>c, next_input)
+  | <span data-count="846893">S</span>ome c -&gt;
+    let+ next_input = Input.sub_suffi<span data-count="846893">x</span> 1 input in
+    <span data-count="846893">(</span>c, next_input)
 
 (* https://en.wikipedia.org/wiki/LEB128#Unsigned_LEB128 *)
 let read_UN n input =
-  <span data-count="198394">l</span>et rec aux n input =
-    <span data-count="260689">l</span>et* () =
+  <span data-count="198736">l</span>et rec aux n input =
+    <span data-count="261031">l</span>et* () =
       if n &lt;= 0 then <span data-count="28">p</span>arse_fai<span data-count="28">l</span> "integer representation too long (read_UN 1)"
-      else <span data-count="260661">O</span>k ()
+      else <span data-count="261003">O</span>k ()
     in
-    <span data-count="260661">l</span>et* b, input =
-      read_byt<span data-count="260661">e</span> ~msg:"integer representation too long (read_UN 2)" input
+    <span data-count="261003">l</span>et* b, input =
+      read_byt<span data-count="261003">e</span> ~msg:"integer representation too long (read_UN 2)" input
     in
-    <span data-count="260657">l</span>et b = Char.code b in
-    <span data-count="260657">l</span>et* () =
-      if n &gt;= <span data-count="245860">7</span> || b land 0x7f &lt; 1 lsl <span data-count="14778">n</span> then <span data-count="260638">O</span>k ()
+    <span data-count="260999">l</span>et b = Char.code b in
+    <span data-count="260999">l</span>et* () =
+      if n &gt;= <span data-count="246202">7</span> || b land 0x7f &lt; 1 lsl <span data-count="14778">n</span> then <span data-count="260980">O</span>k ()
       else <span data-count="19">p</span>arse_fai<span data-count="19">l</span> "integer too large"
     in
-    <span data-count="260638">l</span>et x = Int64.of_int (b land 0x7f) in
-    <span data-count="260638">i</span>f b land 0x80 = 0 then <span data-count="198343">O</span>k (x, input)
+    <span data-count="260980">l</span>et x = Int64.of_int (b land 0x7f) in
+    <span data-count="260980">i</span>f b land 0x80 = 0 then <span data-count="198685">O</span>k (x, input)
     else
       (* TODO: make this tail-rec *)
       <span data-count="62295">l</span>et+ i64, input = au<span data-count="62295">x</span> (n - 7) input in
@@ -4152,53 +4152,53 @@ let read_UN n input =
   aux n input
 
 let read_U32 input =
-  <span data-count="165561">l</span>et+ i64, input = read_U<span data-count="165561">N</span> 32 input in
-  <span data-count="165523">(</span>Int64.to_in<span data-count="165523">t</span> i64, input)
+  <span data-count="165831">l</span>et+ i64, input = read_U<span data-count="165831">N</span> 32 input in
+  <span data-count="165793">(</span>Int64.to_in<span data-count="165793">t</span> i64, input)
 
 (* https://en.wikipedia.org/wiki/LEB128#Signed_LEB128 *)
 let read_SN n input =
-  <span data-count="49972">l</span>et rec aux n input =
-    <span data-count="64951">l</span>et* () =
+  <span data-count="50050">l</span>et rec aux n input =
+    <span data-count="65119">l</span>et* () =
       if n &lt;= 0 then <span data-count="5">p</span>arse_fai<span data-count="5">l</span> "integer representation too long (read_SN 1)"
-      else <span data-count="64946">O</span>k ()
+      else <span data-count="65114">O</span>k ()
     in
-    <span data-count="64946">l</span>et* b, input =
-      read_byt<span data-count="64946">e</span> ~msg:"integer representation too long (read_SN 2)" input
+    <span data-count="65114">l</span>et* b, input =
+      read_byt<span data-count="65114">e</span> ~msg:"integer representation too long (read_SN 2)" input
     in
-    <span data-count="64942">l</span>et b = Char.code b in
-    <span data-count="64942">l</span>et mask = (-1 lsl (n - 1)) land 0x7f in
+    <span data-count="65110">l</span>et b = Char.code b in
+    <span data-count="65110">l</span>et mask = (-1 lsl (n - 1)) land 0x7f in
     let* () =
-      if n &gt;= <span data-count="62907">7</span> || b land mask = <span data-count="1853">0</span> || b land mask = mas<span data-count="174">k</span> then <span data-count="64934">O</span>k ()
+      if n &gt;= <span data-count="63075">7</span> || b land mask = <span data-count="1853">0</span> || b land mask = mas<span data-count="174">k</span> then <span data-count="65102">O</span>k ()
       else <span data-count="8">p</span>arse_fai<span data-count="8">l</span> "integer too large"
     in
-    <span data-count="64934">l</span>et x = Int64.of_int (b land 0x7f) in
-    <span data-count="64934">i</span>f b land 0x80 = 0 then
-      <span data-count="49955">l</span>et x =
-        if b land 0x40 = 0 then <span data-count="31545">x</span> else <span data-count="18410">I</span>nt64.(logo<span data-count="18410">r</span> x (logxo<span data-count="18410">r</span> (-1L) 0x7fL))
+    <span data-count="65102">l</span>et x = Int64.of_int (b land 0x7f) in
+    <span data-count="65102">i</span>f b land 0x80 = 0 then
+      <span data-count="50033">l</span>et x =
+        if b land 0x40 = 0 then <span data-count="31587">x</span> else <span data-count="18446">I</span>nt64.(logo<span data-count="18446">r</span> x (logxo<span data-count="18446">r</span> (-1L) 0x7fL))
       in
       Ok (x, input)
     else
       (* TODO: make this tail-rec *)
-      <span data-count="14979">l</span>et+ i64, input = au<span data-count="14979">x</span> (n - 7) input in
-      <span data-count="14896">(</span>Int64.logo<span data-count="14896">r</span> x (Int64.sh<span data-count="14896">l</span> i64 7L), input)
+      <span data-count="15069">l</span>et+ i64, input = au<span data-count="15069">x</span> (n - 7) input in
+      <span data-count="14986">(</span>Int64.logo<span data-count="14986">r</span> x (Int64.sh<span data-count="14986">l</span> i64 7L), input)
   in
   aux n input
 
 let read_S7 input =
-  <span data-count="5967">l</span>et+ i64, input = read_S<span data-count="5967">N</span> 7 input in
-  <span data-count="5962">(</span>Int64.to_in<span data-count="5962">t</span> i64, input)
+  <span data-count="5961">l</span>et+ i64, input = read_S<span data-count="5961">N</span> 7 input in
+  <span data-count="5956">(</span>Int64.to_in<span data-count="5956">t</span> i64, input)
 
 let read_S32 input =
-  <span data-count="33231">l</span>et+ i64, input = read_S<span data-count="33231">N</span> 32 input in
-  <span data-count="33225">(</span>Int64.to_int3<span data-count="33225">2</span> i64, input)
+  <span data-count="33309">l</span>et+ i64, input = read_S<span data-count="33309">N</span> 32 input in
+  <span data-count="33303">(</span>Int64.to_int3<span data-count="33303">2</span> i64, input)
 
 let read_S33 input =
-  <span data-count="9799">l</span>et+ i64, input = read_S<span data-count="9799">N</span> 33 input in
-  <span data-count="9799">(</span>i64, input)
+  <span data-count="9841">l</span>et+ i64, input = read_S<span data-count="9841">N</span> 33 input in
+  <span data-count="9841">(</span>i64, input)
 
 let read_S64 input =
-  <span data-count="962">l</span>et+ i64, input = read_S<span data-count="962">N</span> 64 input in
-  <span data-count="956">(</span>i64, input)
+  <span data-count="926">l</span>et+ i64, input = read_S<span data-count="926">N</span> 64 input in
+  <span data-count="920">(</span>i64, input)
 
 let read_F32 input =
   <span data-count="18">l</span>et i32_of_byte input =
@@ -4245,20 +4245,20 @@ let read_F64 input =
 let vector parse_elt input =
   <span data-count="13651">l</span>et* nb_elt, input = read_U3<span data-count="13651">2</span> input in
   <span data-count="13636">l</span>et rec loop loop_id input acc =
-    <span data-count="76446">i</span>f nb_elt = loop_id then <span data-count="13181">O</span>k (List.re<span data-count="13181">v</span> acc, input)
+    <span data-count="76438">i</span>f nb_elt = loop_id then <span data-count="13181">O</span>k (List.re<span data-count="13181">v</span> acc, input)
     else
-      <span data-count="63265">l</span>et* acc_elt, input = parse_el<span data-count="63265">t</span> loop_id input in
-      <span data-count="62810">l</span>et acc = acc_elt :: acc in
+      <span data-count="63257">l</span>et* acc_elt, input = parse_el<span data-count="63257">t</span> loop_id input in
+      <span data-count="62802">l</span>et acc = acc_elt :: acc in
       loop (loop_id + 1) input acc
   in
   loop 0 input []
 
-let vector_no_id f input = <span data-count="13268">v</span>ector (fun _id -&gt; <span data-count="61747">f</span>) input
+let vector_no_id f input = <span data-count="13268">v</span>ector (fun _id -&gt; <span data-count="61739">f</span>) input
 
 let check_end_opcode ?unexpected_eoi_msg input =
-  <span data-count="14088">l</span>et msg = Option.value unexpected_eoi_msg ~default:"END opcode expected" in
-  <span data-count="14088">m</span>atch read_byte ~msg input with
-  | <span data-count="14084">O</span>k ('\x0B', input) -&gt; Ok input
+  <span data-count="14130">l</span>et msg = Option.value unexpected_eoi_msg ~default:"END opcode expected" in
+  <span data-count="14130">m</span>atch read_byte ~msg input with
+  | <span data-count="14126">O</span>k ('\x0B', input) -&gt; Ok input
   | <span data-count="0">O</span>k (c, _input) -&gt;
     parse_fail "END opcode expected (got %s instead)" (Char.escape<span data-count="0">d</span> c)
   | <span data-count="4">E</span>rror _ as e -&gt; e
@@ -4272,13 +4272,13 @@ let check_zero_opcode ?(msg = <span data-count="9">"</span>data count section re
 let read_bytes ~msg input = <span data-count="3470">v</span>ector_no_id (read_byte ~msg) input
 
 let read_indice input : (indice * Input.t, _) result =
-  <span data-count="104197">l</span>et+ indice, input = read_U3<span data-count="104197">2</span> input in
-  <span data-count="104197">(</span>indice, input)
+  <span data-count="104389">l</span>et+ indice, input = read_U3<span data-count="104389">2</span> input in
+  <span data-count="104389">(</span>indice, input)
 
 let read_numtype input : (Text.num_type * Input.t) Result.t =
-  <span data-count="5704">l</span>et* b, input = read_S<span data-count="5704">7</span> input in
-  <span data-count="5703">m</span>atch b with
-  | <span data-count="5484">-</span>0x01 -&gt; Ok ((Text.I32 : Text.num_type), input)
+  <span data-count="5698">l</span>et* b, input = read_S<span data-count="5698">7</span> input in
+  <span data-count="5697">m</span>atch b with
+  | <span data-count="5478">-</span>0x01 -&gt; Ok ((Text.I32 : Text.num_type), input)
   | <span data-count="103">-</span>0x02 -&gt; Ok (I64, input)
   | <span data-count="60">-</span>0x03 -&gt; Ok (F32, input)
   | <span data-count="48">-</span>0x04 -&gt; Ok (F64, input)
@@ -4335,8 +4335,8 @@ let read_reftype input : ((Text.nullable * Binary.heap_type) * Input.t) Result.t
     <span data-count="14">O</span>k (((Text.Null : Text.nullable), ht), input)
 
 let read_valtype input =
-  <span data-count="5704">m</span>atch read_numtype input with
-  | <span data-count="5701">O</span>k (t, input) -&gt; Ok (Binary.Num_type t, input)
+  <span data-count="5698">m</span>atch read_numtype input with
+  | <span data-count="5695">O</span>k (t, input) -&gt; Ok (Binary.Num_type t, input)
   | <span data-count="3">E</span>rror _ -&gt; (
     match read_vectype input with
     | <span data-count="0">O</span>k (_t, _input) -&gt; Error (`Unimplemented "simd binary parsing")
@@ -4401,28 +4401,28 @@ let read_memory_limits input =
   | <span data-count="4">_</span>c -&gt; parse_fail "integer too large (read_limits)"
 
 let is_malformed align_raw =
-  <span data-count="32126">l</span>et reserved_mask = Int32.lognot 0x7Fl in
-  <span data-count="32126">I</span>nt32.lt 0l (Int32.logan<span data-count="32126">d</span> align_raw reserved_mask)
+  <span data-count="32198">l</span>et reserved_mask = Int32.lognot 0x7Fl in
+  <span data-count="32198">I</span>nt32.lt 0l (Int32.logan<span data-count="32198">d</span> align_raw reserved_mask)
 
 let read_memarg max_align input =
-  <span data-count="32132">l</span>et* align, input = read_U<span data-count="32132">N</span> 32 input in
-  <span data-count="32126">l</span>et align = Int64.to_int32 align in
-  <span data-count="32126">l</span>et has_memidx = Int32.ne (Int32.logan<span data-count="32126">d</span> align 0x40l) 0l in
-  <span data-count="32126">l</span>et* memidx, align, input =
+  <span data-count="32204">l</span>et* align, input = read_U<span data-count="32204">N</span> 32 input in
+  <span data-count="32198">l</span>et align = Int64.to_int32 align in
+  <span data-count="32198">l</span>et has_memidx = Int32.ne (Int32.logan<span data-count="32198">d</span> align 0x40l) 0l in
+  <span data-count="32198">l</span>et* memidx, align, input =
     if has_memidx then
       <span data-count="1">l</span>et+ memidx, input = read_indic<span data-count="1">e</span> input in
       (* Unset the 6th bit *)
       <span data-count="1">(</span>memidx, Int32.logan<span data-count="1">d</span> align (Int32.logno<span data-count="1">t</span> 0x40l), input)
-    else <span data-count="32125">O</span>k (0, align, input)
+    else <span data-count="32197">O</span>k (0, align, input)
   in
-  <span data-count="32126">i</span>f is_malformed align then <span data-count="2">p</span>arse_fail "malformed memop flags"
-  else <span data-count="32124">i</span>f Int32.to_in<span data-count="32124">t</span> align &gt; max_align then
+  <span data-count="32198">i</span>f is_malformed align then <span data-count="2">p</span>arse_fail "malformed memop flags"
+  else <span data-count="32196">i</span>f Int32.to_in<span data-count="32196">t</span> align &gt; max_align then
     (* TODO: move this to validation phase *)
     <span data-count="2">p</span>arse_fail "alignment must not be larger than natural"
   else
-    <span data-count="32122">l</span>et+ offset, input = read_U3<span data-count="32122">2</span> input in
-    <span data-count="32116">l</span>et offset = Int64.of_int offset in
-    <span data-count="32116">(</span>memidx, { Binary.align; offset }, input)
+    <span data-count="32194">l</span>et+ offset, input = read_U3<span data-count="32194">2</span> input in
+    <span data-count="32188">l</span>et offset = Int64.of_int offset in
+    <span data-count="32188">(</span>memidx, { Binary.align; offset }, input)
 
 let read_castop input =
   <span data-count="0">l</span>et* b, input =
@@ -4538,8 +4538,8 @@ let read_FB input =
   | <span data-count="0">i</span> -&gt; parse_fail "illegal opcode (1) %i" i
 
 let read_FC input =
-  <span data-count="207">l</span>et* i, input = read_U3<span data-count="207">2</span> input in
-  <span data-count="206">m</span>atch i with
+  <span data-count="213">l</span>et* i, input = read_U3<span data-count="213">2</span> input in
+  <span data-count="212">m</span>atch i with
   | <span data-count="1">0</span> -&gt; Ok (I32 (Trunc_sat_f_s S32), input)
   | <span data-count="34">1</span> -&gt; Ok (I32 (Trunc_sat_f_u S32), input)
   | <span data-count="0">2</span> -&gt; Ok (I32 (Trunc_sat_f_s S64), input)
@@ -4560,9 +4560,9 @@ let read_FC input =
     let* id1, input = read_indic<span data-count="124">e</span> input in
     <span data-count="124">l</span>et+ id2, input = read_indic<span data-count="124">e</span> input in
     <span data-count="124">(</span>Memory (Copy (id1, id2)), input)
-  | <span data-count="43">1</span>1 -&gt;
-    let+ id, input = read_indic<span data-count="43">e</span> input in
-    <span data-count="43">(</span>Memory (Fill id), input)
+  | <span data-count="49">1</span>1 -&gt;
+    let+ id, input = read_indic<span data-count="49">e</span> input in
+    <span data-count="49">(</span>Memory (Fill id), input)
   | <span data-count="0">1</span>2 -&gt;
     let* elemidx, input = read_indic<span data-count="0">e</span> input in
     <span data-count="0">l</span>et+ tableidx, input = read_indic<span data-count="0">e</span> input in
@@ -4727,53 +4727,53 @@ let block_type_of_sub_type st =
   | <span data-count="0">_</span> -&gt; Fmt.failwith "block_type_of_sub_type: not a function type"
 
 let read_block_type types input =
-  <span data-count="9799">m</span>atch read_S33 input with
-  | <span data-count="9799">O</span>k (i, input) when Int64.l<span data-count="9799">e</span> 0L i -&gt;
+  <span data-count="9841">m</span>atch read_S33 input with
+  | <span data-count="9841">O</span>k (i, input) when Int64.l<span data-count="9841">e</span> 0L i -&gt;
     <span data-count="7">l</span>et block_type = block_type_of_sub_type types.(Int64.to_in<span data-count="7">t</span> i) in
     <span data-count="7">O</span>k (block_type, input)
-  | <span data-count="0">E</span>rror _ | <span data-count="9792">O</span>k _ -&gt;
+  | <span data-count="0">E</span>rror _ | <span data-count="9834">O</span>k _ -&gt;
     begin match read_byte ~msg:"read_block_type" input with
-    | <span data-count="9475">O</span>k ('\x40', input) -&gt; Ok ((None, ([], [])), input)
-    | <span data-count="0">E</span>rror _ | <span data-count="317">O</span>k _ -&gt;
-      let* vt, input = read_valtyp<span data-count="317">e</span> input in
-      <span data-count="317">l</span>et pt, rt = ([], [ vt ]) in
+    | <span data-count="9523">O</span>k ('\x40', input) -&gt; Ok ((None, ([], [])), input)
+    | <span data-count="0">E</span>rror _ | <span data-count="311">O</span>k _ -&gt;
+      let* vt, input = read_valtyp<span data-count="311">e</span> input in
+      <span data-count="311">l</span>et pt, rt = ([], [ vt ]) in
       Ok ((None, (pt, rt)), input)
     end
 
 let rec read_instr types input =
-  <span data-count="215400">l</span>et* b, input = read_byt<span data-count="215400">e</span> ~msg:"read_instr" input in
-  <span data-count="215400">m</span>atch b with
+  <span data-count="215808">l</span>et* b, input = read_byt<span data-count="215808">e</span> ~msg:"read_instr" input in
+  <span data-count="215808">m</span>atch b with
   | <span data-count="723">'</span>\x00' -&gt; Ok (Simple Unreachable, input)
   | <span data-count="2">'</span>\x01' -&gt; Ok (Simple Nop, input)
-  | <span data-count="7132">'</span>\x02' -&gt;
-    let* bt, input = read_block_typ<span data-count="7132">e</span> types input in
-    <span data-count="7132">l</span>et* expr, input = read_exp<span data-count="7132">r</span> types input in
-    <span data-count="7132">l</span>et+ input = check_end_opcod<span data-count="7132">e</span> input in
-    <span data-count="7131">(</span>Block (None, Some bt, expr), input)
+  | <span data-count="7144">'</span>\x02' -&gt;
+    let* bt, input = read_block_typ<span data-count="7144">e</span> types input in
+    <span data-count="7144">l</span>et* expr, input = read_exp<span data-count="7144">r</span> types input in
+    <span data-count="7144">l</span>et+ input = check_end_opcod<span data-count="7144">e</span> input in
+    <span data-count="7143">(</span>Block (None, Some bt, expr), input)
   | <span data-count="1133">'</span>\x03' -&gt;
     let* bt, input = read_block_typ<span data-count="1133">e</span> types input in
     <span data-count="1133">l</span>et* expr, input = read_exp<span data-count="1133">r</span> types input in
     <span data-count="1133">l</span>et+ input = check_end_opcod<span data-count="1133">e</span> input in
     <span data-count="1133">(</span>Loop (None, Some bt, expr), input)
-  | <span data-count="1534">'</span>\x04' -&gt;
-    let* bt, input = read_block_typ<span data-count="1534">e</span> types input in
-    <span data-count="1534">l</span>et* expr1, input = read_exp<span data-count="1534">r</span> types input in
-    <span data-count="1534">l</span>et* expr2, input =
+  | <span data-count="1564">'</span>\x04' -&gt;
+    let* bt, input = read_block_typ<span data-count="1564">e</span> types input in
+    <span data-count="1564">l</span>et* expr1, input = read_exp<span data-count="1564">r</span> types input in
+    <span data-count="1564">l</span>et* expr2, input =
       begin match read_byte ~msg:"read_instr (0x04)" input with
-      | <span data-count="151">O</span>k ('\x05', input) -&gt; read_exp<span data-count="151">r</span> types input
-      | <span data-count="1383">O</span>k _ | <span data-count="0">E</span>rror _ -&gt; Ok (Annotated.dumm<span data-count="1383">y</span> [], input)
+      | <span data-count="145">O</span>k ('\x05', input) -&gt; read_exp<span data-count="145">r</span> types input
+      | <span data-count="1419">O</span>k _ | <span data-count="0">E</span>rror _ -&gt; Ok (Annotated.dumm<span data-count="1419">y</span> [], input)
       end
     in
-    <span data-count="1534">l</span>et+ input = check_end_opcod<span data-count="1534">e</span> input in
-    <span data-count="1534">(</span>If_else (None, Some bt, expr1, expr2), input)
+    <span data-count="1564">l</span>et+ input = check_end_opcod<span data-count="1564">e</span> input in
+    <span data-count="1564">(</span>If_else (None, Some bt, expr1, expr2), input)
   | <span data-count="0">'</span>\x05' -&gt; parse_fail "misplaced ELSE opcode"
   | <span data-count="0">'</span>\x0B' -&gt; parse_fail "misplaced END opcode"
-  | <span data-count="2479">'</span>\x0C' -&gt;
-    let+ labelidx, input = read_indic<span data-count="2479">e</span> input in
-    <span data-count="2479">(</span>Br labelidx, input)
-  | <span data-count="7554">'</span>\x0D' -&gt;
-    let+ labelidx, input = read_indic<span data-count="7554">e</span> input in
-    <span data-count="7554">(</span>Br_if labelidx, input)
+  | <span data-count="2491">'</span>\x0C' -&gt;
+    let+ labelidx, input = read_indic<span data-count="2491">e</span> input in
+    <span data-count="2491">(</span>Br labelidx, input)
+  | <span data-count="7578">'</span>\x0D' -&gt;
+    let+ labelidx, input = read_indic<span data-count="7578">e</span> input in
+    <span data-count="7578">(</span>Br_if labelidx, input)
   | <span data-count="34">'</span>\x0E' -&gt;
     let* xs, input = vector_no_i<span data-count="34">d</span> read_indice input in
     <span data-count="34">l</span>et xs = Array.of_list xs in
@@ -4802,22 +4802,22 @@ let rec read_instr types input =
     let+ typeidx, input = read_indic<span data-count="0">e</span> input in
     <span data-count="0">(</span>Return_call_ref (block_type_of_sub_typ<span data-count="0">e</span> types.(typeidx)), input)
   | <span data-count="2027">'</span>\x1A' -&gt; Ok (Simple Drop, input)
-  | <span data-count="1469">'</span>\x1B' -&gt; Ok (Simple (Select None), input)
+  | <span data-count="1475">'</span>\x1B' -&gt; Ok (Simple (Select None), input)
   | <span data-count="0">'</span>\x1C' -&gt;
     let+ valtypes, input = read_valtype<span data-count="0">s</span> input in
     <span data-count="0">(</span>Simple (Select (Some valtypes)), input)
-  | <span data-count="57917">'</span>\x20' -&gt;
-    let+ localidx, input = read_indic<span data-count="57917">e</span> input in
-    <span data-count="57917">(</span>Simple (Local (Get localidx)), input)
-  | <span data-count="10589">'</span>\x21' -&gt;
-    let+ localidx, input = read_indic<span data-count="10589">e</span> input in
-    <span data-count="10589">(</span>Simple (Local (Set localidx)), input)
-  | <span data-count="9832">'</span>\x22' -&gt;
-    let+ localidx, input = read_indic<span data-count="9832">e</span> input in
-    <span data-count="9832">(</span>Simple (Local (Tee localidx)), input)
-  | <span data-count="3392">'</span>\x23' -&gt;
-    let+ globalidx, input = read_indic<span data-count="3392">e</span> input in
-    <span data-count="3392">(</span>Simple (Global (Get globalidx)), input)
+  | <span data-count="58043">'</span>\x20' -&gt;
+    let+ localidx, input = read_indic<span data-count="58043">e</span> input in
+    <span data-count="58043">(</span>Simple (Local (Get localidx)), input)
+  | <span data-count="10595">'</span>\x21' -&gt;
+    let+ localidx, input = read_indic<span data-count="10595">e</span> input in
+    <span data-count="10595">(</span>Simple (Local (Set localidx)), input)
+  | <span data-count="9844">'</span>\x22' -&gt;
+    let+ localidx, input = read_indic<span data-count="9844">e</span> input in
+    <span data-count="9844">(</span>Simple (Local (Tee localidx)), input)
+  | <span data-count="3398">'</span>\x23' -&gt;
+    let+ globalidx, input = read_indic<span data-count="3398">e</span> input in
+    <span data-count="3398">(</span>Simple (Global (Get globalidx)), input)
   | <span data-count="1036">'</span>\x24' -&gt;
     let+ globalidx, input = read_indic<span data-count="1036">e</span> input in
     <span data-count="1036">(</span>Simple (Global (Set globalidx)), input)
@@ -4827,9 +4827,9 @@ let rec read_instr types input =
   | <span data-count="0">'</span>\x26' -&gt;
     let+ tableidx, input = read_indic<span data-count="0">e</span> input in
     <span data-count="0">(</span>Simple (Table (Set tableidx)), input)
-  | <span data-count="15169">'</span>\x28' -&gt;
-    let+ idx, memarg, input = read_memar<span data-count="15169">g</span> 32 input in
-    <span data-count="15159">(</span>Simple (I32 (Load (idx, memarg))), input)
+  | <span data-count="15211">'</span>\x28' -&gt;
+    let+ idx, memarg, input = read_memar<span data-count="15211">g</span> 32 input in
+    <span data-count="15201">(</span>Simple (I32 (Load (idx, memarg))), input)
   | <span data-count="394">'</span>\x29' -&gt;
     let+ idx, memarg, input = read_memar<span data-count="394">g</span> 64 input in
     <span data-count="394">(</span>Simple (I64 (Load (idx, memarg))), input)
@@ -4869,21 +4869,21 @@ let rec read_instr types input =
   | <span data-count="0">'</span>\x35' -&gt;
     let+ idx, memarg, input = read_memar<span data-count="0">g</span> 32 input in
     <span data-count="0">(</span>Simple (I64 (Load32_u (idx, memarg))), input)
-  | <span data-count="10993">'</span>\x36' -&gt;
-    let+ idx, memarg, input = read_memar<span data-count="10993">g</span> 32 input in
-    <span data-count="10987">(</span>Simple (I32 (Store (idx, memarg))), input)
-  | <span data-count="1242">'</span>\x37' -&gt;
-    let+ idx, memarg, input = read_memar<span data-count="1242">g</span> 64 input in
-    <span data-count="1242">(</span>Simple (I64 (Store (idx, memarg))), input)
+  | <span data-count="11047">'</span>\x36' -&gt;
+    let+ idx, memarg, input = read_memar<span data-count="11047">g</span> 32 input in
+    <span data-count="11041">(</span>Simple (I32 (Store (idx, memarg))), input)
+  | <span data-count="1206">'</span>\x37' -&gt;
+    let+ idx, memarg, input = read_memar<span data-count="1206">g</span> 64 input in
+    <span data-count="1206">(</span>Simple (I64 (Store (idx, memarg))), input)
   | <span data-count="14">'</span>\x38' -&gt;
     let+ idx, memarg, input = read_memar<span data-count="14">g</span> 32 input in
     <span data-count="14">(</span>Simple (F32 (Store (idx, memarg))), input)
   | <span data-count="2">'</span>\x39' -&gt;
     let+ idx, memarg, input = read_memar<span data-count="2">g</span> 64 input in
     <span data-count="2">(</span>Simple (F64 (Store (idx, memarg))), input)
-  | <span data-count="2266">'</span>\x3A' -&gt;
-    let+ idx, memarg, input = read_memar<span data-count="2266">g</span> 32 input in
-    <span data-count="2266">(</span>Simple (I32 (Store8 (idx, memarg))), input)
+  | <span data-count="2278">'</span>\x3A' -&gt;
+    let+ idx, memarg, input = read_memar<span data-count="2278">g</span> 32 input in
+    <span data-count="2278">(</span>Simple (I32 (Store8 (idx, memarg))), input)
   | <span data-count="57">'</span>\x3B' -&gt;
     let+ idx, memarg, input = read_memar<span data-count="57">g</span> 32 input in
     <span data-count="57">(</span>Simple (I32 (Store16 (idx, memarg))), input)
@@ -4902,29 +4902,29 @@ let rec read_instr types input =
   | <span data-count="13">'</span>\x40' -&gt;
     let+ id, input = read_indic<span data-count="13">e</span> input in
     <span data-count="13">(</span>Simple (Memory (Grow id)), input)
-  | <span data-count="33231">'</span>\x41' -&gt;
-    let+ i32, input = read_S3<span data-count="33231">2</span> input in
-    <span data-count="33225">(</span>Simple (I32 (Const i32)), input)
-  | <span data-count="962">'</span>\x42' -&gt;
-    let+ i64, input = read_S6<span data-count="962">4</span> input in
-    <span data-count="956">(</span>Simple (I64 (Const i64)), input)
+  | <span data-count="33309">'</span>\x41' -&gt;
+    let+ i32, input = read_S3<span data-count="33309">2</span> input in
+    <span data-count="33303">(</span>Simple (I32 (Const i32)), input)
+  | <span data-count="926">'</span>\x42' -&gt;
+    let+ i64, input = read_S6<span data-count="926">4</span> input in
+    <span data-count="920">(</span>Simple (I64 (Const i64)), input)
   | <span data-count="18">'</span>\x43' -&gt;
     let+ f32, input = read_F3<span data-count="18">2</span> input in
     <span data-count="18">(</span>Simple (F32 (Const f32)), input)
   | <span data-count="4">'</span>\x44' -&gt;
     let+ f64, input = read_F6<span data-count="4">4</span> input in
     <span data-count="4">(</span>Simple (F64 (Const f64)), input)
-  | <span data-count="3539">'</span>\x45' -&gt; Ok (Simple (I32 Eqz), input)
+  | <span data-count="3563">'</span>\x45' -&gt; Ok (Simple (I32 Eqz), input)
   | <span data-count="1771">'</span>\x46' -&gt; Ok (Simple (I32 Eq), input)
-  | <span data-count="1324">'</span>\x47' -&gt; Ok (Simple (I32 Ne), input)
+  | <span data-count="1342">'</span>\x47' -&gt; Ok (Simple (I32 Ne), input)
   | <span data-count="305">'</span>\x48' -&gt; Ok (Simple (I32 Lt_s), input)
   | <span data-count="1005">'</span>\x49' -&gt; Ok (Simple (I32 Lt_u), input)
   | <span data-count="333">'</span>\x4A' -&gt; Ok (Simple (I32 Gt_s), input)
   | <span data-count="309">'</span>\x4B' -&gt; Ok (Simple (I32 Gt_u), input)
   | <span data-count="25">'</span>\x4C' -&gt; Ok (Simple (I32 Le_s), input)
-  | <span data-count="264">'</span>\x4D' -&gt; Ok (Simple (I32 Le_u), input)
+  | <span data-count="270">'</span>\x4D' -&gt; Ok (Simple (I32 Le_u), input)
   | <span data-count="53">'</span>\x4E' -&gt; Ok (Simple (I32 Ge_s), input)
-  | <span data-count="357">'</span>\x4F' -&gt; Ok (Simple (I32 Ge_u), input)
+  | <span data-count="351">'</span>\x4F' -&gt; Ok (Simple (I32 Ge_u), input)
   | <span data-count="0">'</span>\x50' -&gt; Ok (Simple (I64 Eqz), input)
   | <span data-count="28">'</span>\x51' -&gt; Ok (Simple (I64 Eq), input)
   | <span data-count="2">'</span>\x52' -&gt; Ok (Simple (I64 Ne), input)
@@ -4958,7 +4958,7 @@ let rec read_instr types input =
   | <span data-count="32">'</span>\x6E' -&gt; Ok (Simple (I32 Div_u), input)
   | <span data-count="1">'</span>\x6F' -&gt; Ok (Simple (I32 Rem_s), input)
   | <span data-count="19">'</span>\x70' -&gt; Ok (Simple (I32 Rem_u), input)
-  | <span data-count="3257">'</span>\x71' -&gt; Ok (Simple (I32 And), input)
+  | <span data-count="3269">'</span>\x71' -&gt; Ok (Simple (I32 And), input)
   | <span data-count="872">'</span>\x72' -&gt; Ok (Simple (I32 Or), input)
   | <span data-count="1021">'</span>\x73' -&gt; Ok (Simple (I32 Xor), input)
   | <span data-count="1500">'</span>\x74' -&gt; Ok (Simple (I32 Shl), input)
@@ -5058,9 +5058,9 @@ let rec read_instr types input =
     let+ idx, input = read_indic<span data-count="0">e</span> input in
     <span data-count="0">(</span>Br_on_non_null idx, input)
   | <span data-count="0">'</span>\xFB' -&gt; read_FB input
-  | <span data-count="207">'</span>\xFC' -&gt;
-    let+ i, input = read_F<span data-count="207">C</span> input in
-    <span data-count="205">(</span>Simple i, input)
+  | <span data-count="213">'</span>\xFC' -&gt;
+    let+ i, input = read_F<span data-count="213">C</span> input in
+    <span data-count="211">(</span>Simple i, input)
   | <span data-count="6">'</span>\xFD' -&gt;
     let+ i, input = read_F<span data-count="6">D</span> input in
     <span data-count="6">(</span>Simple i, input)
@@ -5069,20 +5069,20 @@ let rec read_instr types input =
     <span data-count="2">p</span>arse_fail "illegal opcode %2x" (Char.cod<span data-count="2">e</span> c)
 
 and read_expr types input =
-  <span data-count="14274">l</span>et rec aux acc input =
-    <span data-count="229658">m</span>atch read_byte ~msg:"read_expr" input with
-    | <span data-count="14235">O</span>k ((<span data-count="151">'</span>\x05' | <span data-count="14084">'</span>\x0B'), _) | <span data-count="6">E</span>rror _ -&gt;
-      let acc = List.rev acc |&gt; <span data-count="14241">A</span>nnotated.dummy in
-      <span data-count="14241">O</span>k (acc, input)
+  <span data-count="14310">l</span>et rec aux acc input =
+    <span data-count="230102">m</span>atch read_byte ~msg:"read_expr" input with
+    | <span data-count="14271">O</span>k ((<span data-count="145">'</span>\x05' | <span data-count="14126">'</span>\x0B'), _) | <span data-count="6">E</span>rror _ -&gt;
+      let acc = List.rev acc |&gt; <span data-count="14277">A</span>nnotated.dummy in
+      <span data-count="14277">O</span>k (acc, input)
     | <span data-count="17">O</span>k ('\xd2', input) -&gt; begin
       let* id, input = read_indic<span data-count="17">e</span> input in
       <span data-count="17">l</span>et instr = Annotated.dummy (Simple (Ref (Func id))) in
       <span data-count="17">a</span>ux (instr :: acc) input
       end
-    | <span data-count="215400">O</span>k _ -&gt;
-      let* instr, input = read_inst<span data-count="215400">r</span> types input in
-      <span data-count="215367">l</span>et instr = Annotated.dummy instr in
-      <span data-count="215367">a</span>ux (instr :: acc) input
+    | <span data-count="215808">O</span>k _ -&gt;
+      let* instr, input = read_inst<span data-count="215808">r</span> types input in
+      <span data-count="215775">l</span>et instr = Annotated.dummy instr in
+      <span data-count="215775">a</span>ux (instr :: acc) input
   in
   aux [] input
 
