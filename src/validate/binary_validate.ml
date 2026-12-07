@@ -1980,12 +1980,21 @@ let validate_table_init modul refs id init ((nullable, _) as rt) =
               rt pp_typ_list res_tys ) )
     end
 
+let validate_table_ref_type (modul : Module.t) : ref_type -> unit Result.t =
+  function
+  | _, TypeUse i when i >= Array.length modul.types ->
+    Error (`Unknown_type (Text.Raw i))
+  | _ -> Ok ()
+
 let validate_table modul refs id t =
   match t with
   | Origin.Local Table.{ typ = limits, rt; init; _ } ->
+    let* () = validate_table_ref_type modul rt in
     let* () = validate_table_init modul refs id init rt in
     validate_table_limits limits
-  | Imported { typ = limits, _; _ } -> validate_table_limits limits
+  | Imported { typ = limits, rt; _ } ->
+    let* () = validate_table_ref_type modul rt in
+    validate_table_limits limits
 
 let validate_tables modul refs =
   array_iteri (validate_table modul refs) modul.table
@@ -2095,21 +2104,35 @@ let check_comp_type_depth modul ct_sub ct_super =
     check_field_depth modul ft_sub ft_super
   | _ -> false
 
-let check_sub_type_decl (modul : Module.t) (st : sub_type) =
+(* Supertype indices are checked for every type before any subtyping check,
+   as the latter may look at a type whose supertype is invalid. *)
+let check_super_type_ids (modul : Module.t) ~self (st : sub_type) =
   if List.length st.ids > 1 then Error (`Msg "multiple supertypes")
   else
     list_iter
       (fun super_id ->
-        if super_id >= Array.length modul.types then Error (`Msg "sub type")
-        else
-          let super_st = modul.types.(super_id) in
-          if super_st.final then Error (`Msg "sub type")
-          else if not (check_comp_type_depth modul st.ct super_st.ct) then
-            Error (`Msg "sub type")
-          else Ok () )
+        if super_id >= Array.length modul.types then
+          Error (`Unknown_type (Text.Raw super_id))
+        else if super_id >= self then
+          (* a supertype must be defined before, even in the same rec group *)
+          Error (`Msg "forward use of type")
+        else Ok () )
       st.ids
 
+let check_sub_type_decl (modul : Module.t) (st : sub_type) =
+  list_iter
+    (fun super_id ->
+      let super_st = modul.types.(super_id) in
+      if super_st.final then Error (`Msg "sub type")
+      else if not (check_comp_type_depth modul st.ct super_st.ct) then
+        Error (`Msg "sub type")
+      else Ok () )
+    st.ids
+
 let validate_type_defs (modul : Module.t) =
+  let* () =
+    array_iteri (fun self st -> check_super_type_ids modul ~self st) modul.types
+  in
   array_iter
     (fun ({ ct; _ } as st : sub_type) ->
       let* () = check_sub_type_decl modul st in
