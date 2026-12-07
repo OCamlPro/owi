@@ -35,6 +35,16 @@ let unknown_operator buf =
   let tok = Utf8.lexeme buf in
   raise @@ Unknown_operator (Fmt.str "unknown operator %S" tok)
 
+let digit = [%sedlex.regexp? '0' .. '9']
+
+let hexdigit = [%sedlex.regexp? digit | 'a' .. 'f' | 'A' .. 'F']
+
+let hexnum = [%sedlex.regexp? hexdigit, Star (Opt '_', hexdigit)]
+
+let is_hexnum s =
+  let buf = Utf8.from_string s in
+  match%sedlex buf with hexnum, eof -> true | _ -> false
+
 let mk_string buf s =
   let b = Buffer.create (String.length s) in
   let i = ref 0 in
@@ -58,10 +68,16 @@ let mk_string buf s =
           | None -> (* TODO: is this the expected error ? *) illegal_escape buf
           | Some index ->
             i := index;
+            let digits = String.sub s j (!i - j) in
+            if not (is_hexnum digits) then illegal_escape buf;
             let n =
-              int_of_string_opt (Fmt.str "0x%s" (String.sub s j (!i - j)))
+              match int_of_string_opt (Fmt.str "0x%s" digits) with
+              | None ->
+                (* [digits] is a well-formed hexnum, so it can only fail by
+                   overflowing, which is out of the Unicode range anyway *)
+                raise @@ Malformed_utf8_codepoint digits
+              | Some n -> n
             in
-            let n = match n with None -> assert false | Some n -> n in
             (* A [\u{N}] escape must denote a valid Unicode scalar value, i.e.
                [N < 0xD800] or [0xE000 <= N <= 0x10FFFF] (surrogates and
                out-of-range code points are forbidden). *)
@@ -93,13 +109,7 @@ let any_blank = [%sedlex.regexp? blank | newline]
 
 let sign = [%sedlex.regexp? '+' | '-']
 
-let digit = [%sedlex.regexp? '0' .. '9']
-
-let hexdigit = [%sedlex.regexp? digit | 'a' .. 'f' | 'A' .. 'F']
-
 let num = [%sedlex.regexp? digit, Star (Opt '_', digit)]
-
-let hexnum = [%sedlex.regexp? hexdigit, Star (Opt '_', hexdigit)]
 
 let hexfrac = [%sedlex.regexp? hexnum]
 
