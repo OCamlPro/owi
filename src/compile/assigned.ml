@@ -230,10 +230,10 @@ let of_grouped
       func
   in
   let* elem_names =
-    name "elem" ~get_name:(fun (elem : Text.Elem.t) -> elem.id) elem
+    name "elem segment" ~get_name:(fun (elem : Text.Elem.t) -> elem.id) elem
   in
   let* data_names =
-    name "data" ~get_name:(fun (data : Text.Data.t) -> data.id) data
+    name "data segment" ~get_name:(fun (data : Text.Data.t) -> data.id) data
   in
   let* tag_names =
     name "tag"
