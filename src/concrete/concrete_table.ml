@@ -35,9 +35,9 @@ let max_size t =
 
 let get_type { limits; typ; _ } = (limits, typ)
 
-let init (typ : Binary.Table.Type.t) : t =
-  let limits, ((_null, heap_type) as ref_type) = typ in
-  let null = Concrete_ref.null heap_type in
+let init ~null_heap_type (typ : Binary.Table.Type.t) : t =
+  let limits, ref_type = typ in
+  let null = Concrete_ref.null null_heap_type in
   let table = Array.make (get_min limits) null in
   { limits; typ = ref_type; data = table }
 

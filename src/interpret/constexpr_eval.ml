@@ -39,7 +39,9 @@ module Make (Value : Value_intf.T) :
     | F64 (Const f) ->
       Stack.push_f64 stack (Value.F64.of_float (Float64.to_float f))
     | V128 (Const v) -> Stack.push_v128 stack (Value.V128.of_concrete v)
-    | Ref (Null t) -> Stack.push_ref stack (Value.Ref.null t)
+    | Ref (Null t) ->
+      let t = Binary.abstract_heap_type get_const_type t in
+      Stack.push_ref stack (Value.Ref.null t)
     | Ref (Func id) ->
       let value = Value.Ref (Func (Some id)) in
       Stack.push stack value
@@ -61,6 +63,7 @@ module Make (Value : Value_intf.T) :
           (* typechecking ensures this can not happen *)
           assert false
       in
+      let st = Binary.abstract_storage_type get_const_type st in
       let a =
         Value.Ref.Array (Value.Ref.Array.new_fill id (default_gc_val st) n)
       in
@@ -98,7 +101,11 @@ module Make (Value : Value_intf.T) :
         | _ -> (* typechecking ensures this can not happen *) assert false
       in
       let defaults =
-        Array.of_list (List.map (fun (_, (_, st)) -> default_gc_val st) fields)
+        Array.of_list
+          (List.map
+             (fun (_, (_, st)) ->
+               default_gc_val (Binary.abstract_storage_type get_const_type st) )
+             fields )
       in
       let s = Value.Ref.Struct (Value.Ref.Struct.new_with id defaults) in
       Stack.push_ref stack s

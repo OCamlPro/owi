@@ -255,7 +255,14 @@ end = struct
   let link_table ~(env : t) id link_state = function
     | Origin.Local { Binary.Table.typ; init; _ } ->
       let address = Allocator.next_key env.tables + id in
-      let table = Table.init typ in
+      let null_heap_type =
+        let _limits, (_nullable, ht) = typ in
+        let ht =
+          Env_rewriter.rewrite_heap_type ~map:link_state.rewrite_map ht
+        in
+        Binary.abstract_heap_type (fun id -> env.types.(id)) ht
+      in
+      let table = Table.init ~null_heap_type typ in
       let tables = (address, table) :: link_state.tables in
       let rewrite_map =
         let tables = IntMap.add id address link_state.rewrite_map.tables in
