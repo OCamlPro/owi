@@ -228,6 +228,20 @@ type sub_type =
 let sub_type_eq { final = f1; ct = ct1; _ } { final = f2; ct = ct2; _ } =
   Bool.equal f1 f2 && comp_type_eq ct1 ct2
 
+let abstract_heap_type (get_type : indice -> sub_type) = function
+  | TypeUse id ->
+    begin match (get_type id).ct with
+    | Def_func_t _ -> Func_ht
+    | Def_struct_t _ -> Struct_ht
+    | Def_array_t _ -> Array_ht
+    end
+  | ht -> ht
+
+let abstract_storage_type get_type = function
+  | Val_type (Ref_type (nullable, ht)) ->
+    Val_type (Ref_type (nullable, abstract_heap_type get_type ht))
+  | (Val_type (Num_type _) | Pack_type _) as st -> st
+
 (* Two type indices are equivalent when they occupy the same position inside two
    rec groups of the same size whose members are pairwise structurally
    equivalent. *)

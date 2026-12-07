@@ -83,6 +83,14 @@ val pp_sub_type : sub_type Fmt.t
 
 val sub_type_eq : sub_type -> sub_type -> bool
 
+(** Maps a type index to its abstract heap type ([Func_ht], [Struct_ht] or
+    [Array_ht]). Other heap types are unchanged. *)
+val abstract_heap_type : (indice -> sub_type) -> heap_type -> heap_type
+
+(** Same as [abstract_heap_type], on the heap type of a reference storage type.
+*)
+val abstract_storage_type : (indice -> sub_type) -> storage_type -> storage_type
+
 val is_iso_equiv :
      sub_type array
   -> (int * int) array

@@ -80,10 +80,10 @@ let get_min : Binary.Table.Type.limits -> int = function
   | I32 { min; _ } -> Int32.to_int min
   | I64 { min; _ } -> Int64.to_int min
 
-let init (typ : Binary.Table.Type.t) : t =
-  let limits, ((_null, heap_type) as typ) = typ in
+let init ~null_heap_type (typ : Binary.Table.Type.t) : t =
+  let limits, typ = typ in
   let size = get_min limits in
-  let l = List.init size (fun i -> (i, Symbolic_ref.null heap_type)) in
+  let l = List.init size (fun i -> (i, Symbolic_ref.null null_heap_type)) in
   let data =
     List.fold_left (fun data (i, v) -> IntMap.add i v data) IntMap.empty l
   in

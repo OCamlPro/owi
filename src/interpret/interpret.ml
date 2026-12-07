@@ -1687,7 +1687,10 @@ struct
 
   let exec_ref_instr ({ stack; env; _ } : State.t) : Binary.ref_instr -> _ =
     function
-    | Null t -> Stack.push_ref stack (Ref.null t) |> Choice.return
+    | Null t ->
+      let types = Env.get_types ~env in
+      let t = Binary.abstract_heap_type (fun id -> types.(id)) t in
+      Stack.push_ref stack (Ref.null t) |> Choice.return
     | Is_null ->
       let r, stack = Stack.pop_as_ref stack in
       let is_null = Ref.is_null r |> Boolean.of_bool in
@@ -2003,14 +2006,15 @@ struct
       let data = Data.drop data in
       Env.set_data ~env i data
 
-  let init_local (_id, t) : Value.t =
+  let init_local ~get_type (_id, t) : Value.t =
     match t with
     | Binary.Num_type I32 -> I32 I32.zero
     | Num_type I64 -> I64 I64.zero
     | Num_type F32 -> F32 F32.zero
     | Num_type F64 -> F64 F64.zero
     | Num_type V128 -> V128 V128.zero
-    | Ref_type (_null, rt) -> Ref (Ref.null rt)
+    | Ref_type (_null, rt) ->
+      Ref (Ref.null (Binary.abstract_heap_type get_type rt))
 
   let rec split_args : type f r.
     Stack.t -> (f, r) Extern_func.atype -> Stack.t * Stack.t =
@@ -2157,7 +2161,10 @@ struct
       if return then state.return_state else Some { state with stack }
     in
     let locals =
-      State.Locals.of_list @@ List.rev args @ List.map init_local func.locals
+      let types = Env.get_types ~env:state.env in
+      let get_type id = types.(id) in
+      State.Locals.of_list @@ List.rev args
+      @ List.map (init_local ~get_type) func.locals
     in
     State.
       { stack = []
@@ -2412,8 +2419,13 @@ struct
         | _ ->
           Fmt.failwith "struct.new_default: type %d is not a struct type" id
       in
+      let get_type id = types.(id) in
       let defaults =
-        Array.of_list (List.map (fun (_, (_, st)) -> default_gc_val st) fields)
+        Array.of_list
+          (List.map
+             (fun (_, (_, st)) ->
+               default_gc_val (Binary.abstract_storage_type get_type st) )
+             fields )
       in
       let s = Ref.Struct (Ref.Struct.new_with id defaults) in
       ret @@ Stack.push_ref state.stack s
@@ -2522,6 +2534,7 @@ struct
         | Def_array_t (_, st) -> st
         | _ -> Fmt.failwith "array.new_default: type %d is not an array type" id
       in
+      let st = Binary.abstract_storage_type (fun id -> types.(id)) st in
       let a = Ref.Array (Ref.Array.new_fill id (default_gc_val st) n) in
       ret @@ Stack.push_ref state.stack a
     | Array (New_fixed (id, n)) ->

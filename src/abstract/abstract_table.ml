@@ -4,7 +4,7 @@
 
 type t = unit
 
-let init _ = ()
+let init ~null_heap_type:_ _ = ()
 
 let size _ = assert false
 

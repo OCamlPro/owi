@@ -26,7 +26,8 @@ module type T = sig
   val copy :
     t_src:t -> t_dst:t -> src:Int32.t -> dst:Int32.t -> len:Int32.t -> t
 
-  val init : Binary.Table.Type.t -> t
+  (** A new table of the given type, filled with nulls of [null_heap_type]. *)
+  val init : null_heap_type:Binary.heap_type -> Binary.Table.Type.t -> t
 
   val pp : t Fmt.t
 end
