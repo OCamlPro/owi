@@ -21,6 +21,8 @@ val rewrite_sub_type : map:t -> Binary.sub_type -> Binary.sub_type
 
 val rewrite_type_id : map:t -> int -> int
 
+val rewrite_heap_type : map:t -> Binary.heap_type -> Binary.heap_type
+
 val rewrite_binary_func : map:t -> Binary.Func.t -> _ Kind.func
 
 val rewrite_expression :

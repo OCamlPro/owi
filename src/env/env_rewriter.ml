@@ -352,4 +352,7 @@ and rewrite_expression ~map expr =
 let rewrite_binary_func ~map (func : Binary.Func.t) : _ Kind.func =
   let body = rewrite_expression ~map func.body in
   let type_f = rewrite_block_type ~map func.type_f in
-  Kind.Wasm { func with body; type_f }
+  let locals =
+    List.map (fun (id, vt) -> (id, rewrite_val_type ~map vt)) func.locals
+  in
+  Kind.Wasm { func with body; type_f; locals }
