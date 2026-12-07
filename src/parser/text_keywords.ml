@@ -590,6 +590,8 @@ let token_to_string t =
     | NUM s -> Fmt.str "%s" s
     | ID s -> Fmt.str "$%s" s
     | NAME s -> Fmt.str "%S" s
+    | EOF -> "EOF"
+    | EQUAL -> "="
     (* CAUTION: when you add something here, you should also add it to the list of keywords. This exhaustive matching is here just so you don't forget to do it. If it's a special token which carry a value, you should instead add it next to NUM, ID and NAME and print something. *)
     | V128_XOR | V128_STORE8_LANE | V128_STORE64_LANE | V128_STORE32_ZERO
     | V128_STORE32_LANE | V128_STORE16_LANE | V128_STORE | V128_OR | V128_NOT
@@ -698,10 +700,10 @@ let token_to_string t =
     | F32X4_EQ | F32X4_DIV | F32X4_DEMOTE_F64X2_ZERO | F32X4_CONVERT_I32X4_S
     | F32X4_CEIL | F32X4_ADD | F32X4_ABS | F32X4 | F32X2_CONVERT_I32X4_U | F32
     | EXTERN_REF | EXTERN_CONVERT_ANY | EXTERN | EXPORT | EXN_REF | EXN | EQ_REF
-    | EQUAL | EQ | EOF | END | ELSE | ELEM_DROP | ELEM | DROP | DEFINITION
-    | DECLARE | DATA_DROP | DATA | CALL_REF | CALL_INDIRECT | CALL | BR_TABLE
-    | BR_ON_NULL | BR_ON_NON_NULL | BR_ON_CAST_FAIL | BR_ON_CAST | BR_IF | BR
-    | BLOCK | BINARY | ASSERT_UNLINKABLE | ASSERT_TRAP | ASSERT_RETURN
+    | EQ | END | ELSE | ELEM_DROP | ELEM | DROP | DEFINITION | DECLARE
+    | DATA_DROP | DATA | CALL_REF | CALL_INDIRECT | CALL | BR_TABLE | BR_ON_NULL
+    | BR_ON_NON_NULL | BR_ON_CAST_FAIL | BR_ON_CAST | BR_IF | BR | BLOCK
+    | BINARY | ASSERT_UNLINKABLE | ASSERT_TRAP | ASSERT_RETURN
     | ASSERT_MALFORMED | ASSERT_INVALID | ASSERT_EXHAUSTION | ARRAY_SET
     | ARRAY_REF | ARRAY_NEW_CANON_FIXED | ARRAY_NEW_CANON_ELEM
     | ARRAY_NEW_CANON_DEFAULT | ARRAY_NEW_CANON_DATA | ARRAY_NEW_CANON

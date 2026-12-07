@@ -46,11 +46,24 @@ struct
       | Text_lexer.Unclosed_string -> Error `Unclosed_string
       | Text_lexer.Unknown_operator msg -> Error (`Lexer_unknown_operator msg)
       | Text_parser.Error ->
-        let tok, pos1, pos2 = Text_lexer.lexer buf () in
         let msg =
-          Fmt.str "%S in %a"
-            (Text_keywords.token_to_string tok)
-            pp_pos (pos1, pos2)
+          match Text_lexer.lexer buf () with
+          | tok, pos1, pos2 ->
+            Fmt.str "%S in %a"
+              (Text_keywords.token_to_string tok)
+              pp_pos (pos1, pos2)
+          | exception
+              ( Text_lexer.Empty_annotation_id | Text_lexer.Empty_identifier
+              | Text_lexer.Illegal_character _ | Text_lexer.Illegal_escape _
+              | Text_lexer.Malformed_utf8_codepoint _
+              | Text_lexer.Unclosed_annotation | Text_lexer.Unclosed_comment
+              | Text_lexer.Unclosed_string | Text_lexer.Unknown_operator _
+              | Sedlexing.MalFormed ) ->
+            (* the token following the parse error is itself not lexable *)
+            Fmt.str "%S in %a"
+              (Sedlexing.Utf8.lexeme buf)
+              pp_pos
+              (Sedlexing.lexing_positions buf)
         in
         Error (`Unexpected_token msg)
       | Sedlexing.MalFormed -> Error (`Malformed_utf8_encoding "")
