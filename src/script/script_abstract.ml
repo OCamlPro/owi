@@ -75,13 +75,15 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     env
   | Assert (Assert_malformed_quote (modul, expected)) ->
     Log.info (fun m -> m "*** assert_malformed_quote");
-    let got = Parse.Text.Module.from_string modul in
+    (* a quoted module may be a bare list of module fields, as in script.ml *)
+    let got = Parse.Text.Script.from_string modul in
     let+ () =
       match got with
       | Error got -> Script_error.check_error ~expected ~got
-      | Ok modul ->
+      | Ok [ Text_module (false, modul) ] ->
         let got = Compile.Wasm.Text.until_binary ~unsafe modul in
         Script_error.check_result ~expected ~got
+      | Ok _ -> Error (`Msg "quoted module is not a single module")
     in
     env
   | Assert (Assert_invalid_binary (modul, expected)) ->
