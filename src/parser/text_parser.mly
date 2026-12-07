@@ -343,7 +343,7 @@ let heap_type ==
   | NOEXTERN; { NoExtern_ht }
   | ~ = indice; <TypeUse>
 
-let ref_type ==
+let ref_type :=
   | LPAR; REF; ~ = null_opt; ~ = heap_type; RPAR; <>
   | ANY_REF; { (Null : nullable), Any_ht }
   | EQ_REF; { (Null : nullable), Eq_ht }
