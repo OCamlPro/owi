@@ -1499,8 +1499,8 @@ end = struct
     }
 
   let link_function ~(env : t) id (link_state : link_state) = function
-    | <span data-count="12410">O</span>rigin.Local func -&gt;
-      let address = Allocator.next_ke<span data-count="12410">y</span> env.functions + id in
+    | <span data-count="12404">O</span>rigin.Local func -&gt;
+      let address = Allocator.next_ke<span data-count="12404">y</span> env.functions + id in
       let functions =
         let func : _ Kind.func = Kind.Wasm func in
         (address, func) :: link_state.functions
@@ -1509,7 +1509,7 @@ end = struct
         let functions =
           IntMap.add id address link_state.rewrite_map.functions
         in
-        <span data-count="12410">{</span> link_state.rewrite_map with functions }
+        <span data-count="12404">{</span> link_state.rewrite_map with functions }
       in
       Ok { link_state with rewrite_map; functions }
     | <span data-count="5194">I</span>mported ({ name; typ; _ } as import) -&gt;
@@ -1792,7 +1792,7 @@ end = struct
       in
       <span data-count="3079">A</span>rray.ma<span data-count="3079">p</span>
         (fun (lo, size) -&gt;
-          <span data-count="8113">(</span>Env_rewriter.rewrite_type_i<span data-count="8113">d</span> ~map:link_state.rewrite_map lo, size) )
+          <span data-count="8109">(</span>Env_rewriter.rewrite_type_i<span data-count="8109">d</span> ~map:link_state.rewrite_map lo, size) )
         module_groups
     in
 
@@ -1878,13 +1878,13 @@ end = struct
     let env =
       List.fold_left
         (fun (env : t) (address, func) -&gt;
-          <span data-count="12409">m</span>atch (func : Extern_func.t Kind.func) with
-          | <span data-count="12409">K</span>ind.Wasm func -&gt;
+          <span data-count="12403">m</span>atch (func : Extern_func.t Kind.func) with
+          | <span data-count="12403">K</span>ind.Wasm func -&gt;
             let func =
               Env_rewriter.rewrite_binary_func ~map:link_state.rewrite_map func
             in
-            <span data-count="12409">l</span>et functions = Allocator.add_manual address func env.functions in
-            <span data-count="12409">{</span> env with functions }
+            <span data-count="12403">l</span>et functions = Allocator.add_manual address func env.functions in
+            <span data-count="12403">{</span> env with functions }
           | Kind.Extern _idx -&gt; assert false )
         env link_state.functions
     in

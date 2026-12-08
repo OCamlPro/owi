@@ -787,10 +787,10 @@ module M :
         with <span data-count="0">I</span>nvalid_argument _ -&gt; false )
 
   let assume (b : Symbolic_i32.t) : unit Symbolic_choice.t =
-    <span data-count="631">S</span>ymbolic_choice.assume (Symbolic_i32.to_boolea<span data-count="631">n</span> b)
+    <span data-count="630">S</span>ymbolic_choice.assume (Symbolic_i32.to_boolea<span data-count="630">n</span> b)
 
   let assert' (b : Symbolic_i32.t) : unit Symbolic_choice.t =
-    <span data-count="60622">S</span>ymbolic_choice.assertion @@ Symbolic_i32.to_boolea<span data-count="60622">n</span> b
+    <span data-count="60625">S</span>ymbolic_choice.assertion @@ Symbolic_i32.to_boolea<span data-count="60625">n</span> b
 
   let symbol_invisible_bool () =
     (* TODO: should we change this to an i32 too? *)
@@ -976,8 +976,8 @@ let proc_exit (code : Symbolic_i32.t) =
 
 let random_get _ _ =
   (* TODO *)
-  <span data-count="1">L</span>og.warn (fun m -&gt; <span data-count="1">m</span> "used dummy random_get implementation");
-  <span data-count="1">S</span>ymbolic_choice.return Symbolic_i32.zero
+  <span data-count="2">L</span>og.warn (fun m -&gt; <span data-count="2">m</span> "used dummy random_get implementation");
+  <span data-count="2">S</span>ymbolic_choice.return Symbolic_i32.zero
 
 let wasi_snapshot_preview1 =
   [ ("args_get", Extern_func (i32 ^-<span data-count="979">&gt;</span> i32 ^-&gt;<span data-count="979">.</span> i32, args_get))

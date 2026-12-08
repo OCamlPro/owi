@@ -3571,8 +3571,8 @@ let pp_val_type fmt = function
   | <span data-count="6">R</span>ef_type t -&gt; pp_ref_type fmt t
 
 let val_type_eq t1 t2 =
-  <span data-count="11981">m</span>atch (t1, t2) with
-  | <span data-count="11951">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
+  <span data-count="11990">m</span>atch (t1, t2) with
+  | <span data-count="11960">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
   | <span data-count="30">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
   | <span data-count="0">_</span>, _ -&gt; false
 
@@ -3609,17 +3609,17 @@ type param = string option * val_type
 let pp_param ppf ((id, vt) : param) =
   <span data-count="31">p</span>f ppf "(param%a %a)" pp_str_opt id pp_val_type vt
 
-let param_eq (_, t1) (_, t2) = <span data-count="8375">v</span>al_type_eq t1 t2
+let param_eq (_, t1) (_, t2) = <span data-count="8382">v</span>al_type_eq t1 t2
 
 type param_type = param list
 
 let pp_param_type ppf (params : param_type) = <span data-count="29">l</span>ist ~sep:sp pp_param ppf params
 
-let param_type_eq t1 t2 = <span data-count="8953">L</span>ist.equal param_eq t1 t2
+let param_type_eq t1 t2 = <span data-count="8958">L</span>ist.equal param_eq t1 t2
 
 type result_type = val_type list
 
-let result_type_eq t1 t2 = <span data-count="8942">L</span>ist.equal val_type_eq t1 t2
+let result_type_eq t1 t2 = <span data-count="8947">L</span>ist.equal val_type_eq t1 t2
 
 let pp_result_ ppf vt = <span data-count="32">p</span>f ppf "(result %a)" pp_val_type vt
 
@@ -3638,7 +3638,7 @@ let pp_func_type ppf (params, results) =
     results
 
 let func_type_eq (pt1, rt1) (pt2, rt2) =
-  <span data-count="8953">p</span>aram_type_e<span data-count="8953">q</span> pt1 pt2 &amp;&amp; <span data-count="8942">r</span>esult_type_eq rt1 rt2
+  <span data-count="8958">p</span>aram_type_e<span data-count="8958">q</span> pt1 pt2 &amp;&amp; <span data-count="8947">r</span>esult_type_eq rt1 rt2
 
 type field_type = Text.mut * storage_type
 
@@ -4711,10 +4711,10 @@ let compute_type_groups (type_defs : Typedef.t array) types_len =
   <span data-count="3514">l</span>et _ =
     Array.fold_left
       (fun pos typedef -&gt;
-        <span data-count="10946">m</span>atch typedef with
-        | <span data-count="10692">T</span>ypedef.SimpleType _ -&gt;
+        <span data-count="10942">m</span>atch typedef with
+        | <span data-count="10688">T</span>ypedef.SimpleType _ -&gt;
           groups.(pos) &lt;- (pos, 1);
-          <span data-count="10692">p</span>os + 1
+          <span data-count="10688">p</span>os + 1
         | <span data-count="254">T</span>ypedef.RecType members -&gt;
           let size = List.length members in
           <span data-count="254">L</span>ist.iteri (fun i _ -&gt; <span data-count="540">g</span>roups.(pos + i) &lt;- (pos, size)) members;
@@ -4883,44 +4883,44 @@ module Module = struct
     Log.warn (fun m -&gt;
       m "insert_func_at_idx is still incomplete and you may run into issues" );
     *)
-    <span data-count="996">l</span>et update_idx idx = <span data-count="36492">i</span>f idx &gt;= i then <span data-count="31441">i</span>dx + 1 else <span data-count="5051">i</span>dx in
+    <span data-count="996">l</span>et update_idx idx = <span data-count="36296">i</span>f idx &gt;= i then <span data-count="31245">i</span>dx + 1 else <span data-count="5051">i</span>dx in
 
     let rec handle_instr instr =
-      <span data-count="908027">A</span>nnotated.map
+      <span data-count="871487">A</span>nnotated.map
         (function
-          | <span data-count="32099">C</span>all idx -&gt; Call (update_id<span data-count="32099">x</span> idx)
+          | <span data-count="31903">C</span>all idx -&gt; Call (update_id<span data-count="31903">x</span> idx)
           | <span data-count="0">R</span>eturn_call idx -&gt; Return_call (update_id<span data-count="0">x</span> idx)
           | <span data-count="2941">S</span>imple (Ref (Func idx)) -&gt; Simple (Ref (Func (update_id<span data-count="2941">x</span> idx)))
-          | <span data-count="29857">B</span>lock (id, typ, body) -&gt;
+          | <span data-count="29633">B</span>lock (id, typ, body) -&gt;
             let body = handle_expr body in
-            <span data-count="29857">B</span>lock (id, typ, body)
-          | <span data-count="4719">L</span>oop (id, typ, body) -&gt;
+            <span data-count="29633">B</span>lock (id, typ, body)
+          | <span data-count="4467">L</span>oop (id, typ, body) -&gt;
             let body = handle_expr body in
-            <span data-count="4719">L</span>oop (id, typ, body)
-          | <span data-count="7255">I</span>f_else (id, typ, true_branch, false_branch) -&gt;
+            <span data-count="4467">L</span>oop (id, typ, body)
+          | <span data-count="6219">I</span>f_else (id, typ, true_branch, false_branch) -&gt;
             let true_branch = handle_expr true_branch in
-            <span data-count="7255">l</span>et false_branch = handle_expr false_branch in
-            <span data-count="7255">I</span>f_else (id, typ, true_branch, false_branch)
-          | <span data-count="831156">i</span>nstr -&gt;
+            <span data-count="6219">l</span>et false_branch = handle_expr false_branch in
+            <span data-count="6219">I</span>f_else (id, typ, true_branch, false_branch)
+          | <span data-count="796324">i</span>nstr -&gt;
             (* TODO: make this match non fragile *)
             instr )
         instr
     and handle_expr expr =
-      <span data-count="67242">A</span>nnotated.map (fun expr -&gt; <span data-count="67242">L</span>ist.map handle_instr expr) expr
+      <span data-count="64666">A</span>nnotated.map (fun expr -&gt; <span data-count="64666">L</span>ist.map handle_instr expr) expr
     in
     let update_function = function
       | <span data-count="4917">O</span>rigin.Imported _ as f -&gt; f
-      | <span data-count="14199">O</span>rigin.Local (f : Func.t) -&gt;
+      | <span data-count="14171">O</span>rigin.Local (f : Func.t) -&gt;
         let body = handle_expr f.body in
-        <span data-count="14199">O</span>rigin.Local { f with body }
+        <span data-count="14171">O</span>rigin.Local { f with body }
     in
     let func =
       Array.init
         (Array.lengt<span data-count="996">h</span> m.func + 1)
         (fun j -&gt;
-          <span data-count="19116">i</span>f i = j then <span data-count="996">i</span>f update_function_itself then <span data-count="996">u</span>pdate_function f else <span data-count="0">f</span>
-          else <span data-count="18120">b</span>egin
-            update_function @@ if i &lt; j then <span data-count="14199">m</span>.func.(j - 1) else <span data-count="3921">m</span>.func.(j)
+          <span data-count="19088">i</span>f i = j then <span data-count="996">i</span>f update_function_itself then <span data-count="996">u</span>pdate_function f else <span data-count="0">f</span>
+          else <span data-count="18092">b</span>egin
+            update_function @@ if i &lt; j then <span data-count="14171">m</span>.func.(j - 1) else <span data-count="3921">m</span>.func.(j)
           end )
     in
     <span data-count="996">l</span>et elem =
@@ -4962,7 +4962,7 @@ module Module = struct
     <span data-count="265">l</span>et func =
       Array.init
         (Array.lengt<span data-count="265">h</span> m.func + 1)
-        (fun i -&gt; <span data-count="5390">i</span>f i = len then <span data-count="265">f</span> else <span data-count="5125">m</span>.func.(i))
+        (fun i -&gt; <span data-count="5384">i</span>f i = len then <span data-count="265">f</span> else <span data-count="5119">m</span>.func.(i))
     in
 
     <span data-count="265">(</span>{ m with func }, len)
@@ -5001,7 +5001,7 @@ module Module = struct
             ; typ = _
             } -&gt;
           String.equa<span data-count="9722">l</span> modul_name modul_name' &amp;&amp; <span data-count="9606">S</span>tring.equal func_name name
-        | <span data-count="14205">L</span>ocal _ -&gt; false )
+        | <span data-count="14177">L</span>ocal _ -&gt; false )
       m.func
 
   (** Finds the index of the last imported function. Will be `~-1` if there are
@@ -5010,7 +5010,7 @@ module Module = struct
     <span data-count="996">l</span>et _i, last =
       Array.fold_left
         (fun (i, last) -&gt; function
-          | <span data-count="3921">O</span>rigin.Imported _ -&gt; (suc<span data-count="3921">c</span> i, i) | <span data-count="14199">O</span>rigin.Local _ -&gt; (suc<span data-count="14199">c</span> i, last) )
+          | <span data-count="3921">O</span>rigin.Imported _ -&gt; (suc<span data-count="3921">c</span> i, i) | <span data-count="14171">O</span>rigin.Local _ -&gt; (suc<span data-count="14171">c</span> i, last) )
         (0, ~<span data-count="996">-</span>1) m.func
     in
     <span data-count="996">l</span>ast
