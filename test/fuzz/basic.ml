@@ -29,10 +29,7 @@ let heap_type : heap_type Crowbar.gen = const Func_ht
 let ref_type = pair nullable heap_type
 
 let table_limits =
-  let sup =
-    if true then 10 else 100000
-    (* TODO: fix max size ? *)
-  in
+  let sup = if true then 10 else 100000 (* TODO: fix max size ? *) in
   let* min = range sup in
   let+ max = option (range ~min (sup - min)) in
   { is_i64 = false
