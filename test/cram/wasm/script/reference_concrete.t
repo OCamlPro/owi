@@ -68,6 +68,10 @@
   $ owi wasm script concrete --no-exhaustion reference/return_call.wast
   5
   91
+  5
+  91
+  5
+  91
   $ owi wasm script concrete --no-exhaustion reference/return.wast
   $ owi wasm script concrete --no-exhaustion reference/select.wast
   $ owi wasm script concrete --no-exhaustion reference/skip-stack-guard-page.wast
