@@ -562,10 +562,10 @@ include Symex.Monad
 
 type 'a t = ('a, Bug.t, Prio.metrics, Thread.t) Symex.Monad.t
 
-let prune () = <span data-count="12392">f</span>ail `Prune
+let prune () = <span data-count="12391">f</span>ail `Prune
 
 let add_already_checked_condition_to_pc (condition : Symbolic_boolean.t) =
-  <span data-count="26611">m</span>ap_state (Thread.add_already_checked_condition_to_p<span data-count="26611">c</span> condition)
+  <span data-count="26267">m</span>ap_state (Thread.add_already_checked_condition_to_p<span data-count="26267">c</span> condition)
 [@@inline]
 
 let get_pc () =
@@ -573,7 +573,7 @@ let get_pc () =
     <span data-count="8">l</span>et pc = Symex.Path_condition.to_list state.pc in
     <span data-count="8">L</span>ist.fold_left Smtml.Expr.Set.union Smtml.Expr.Set.empty pc )
 
-let add_breadcrumb crumb = <span data-count="26123">m</span>ap_state (Thread.add_breadcrum<span data-count="26123">b</span> crumb)
+let add_breadcrumb crumb = <span data-count="25945">m</span>ap_state (Thread.add_breadcrum<span data-count="25945">b</span> crumb)
 
 let add_label label = <span data-count="2">m</span>ap_state (Thread.add_labe<span data-count="2">l</span> label)
 
@@ -600,52 +600,52 @@ let with_new_symbol ty f =
   <span data-count="1450">f</span> sym
 
 let check_reachability condition =
-  <span data-count="27770">f</span>old_state (fun (state : Thread.t) -&gt;
-    <span data-count="27750">l</span>et pc = Symex.Path_condition.slice_on_new_condition condition state.pc in
-    <span data-count="27750">B</span>enchmark.handle_time_span state.bench_stats.solver_sat_time @@ fun () -&gt;
-    <span data-count="27750">S</span>olver.check pc condition )
+  <span data-count="27595">f</span>old_state (fun (state : Thread.t) -&gt;
+    <span data-count="27576">l</span>et pc = Symex.Path_condition.slice_on_new_condition condition state.pc in
+    <span data-count="27575">B</span>enchmark.handle_time_span state.bench_stats.solver_sat_time @@ fun () -&gt;
+    <span data-count="27576">S</span>olver.check pc condition )
 
 let assume condition =
-  <span data-count="27770">l</span>et* satisfiability = check_reachabilit<span data-count="27770">y</span> condition in
-  <span data-count="27745">m</span>atch satisfiability with
-  | <span data-count="15355">`</span>Sat -&gt;
-    let* () = add_already_checked_condition_to_p<span data-count="15355">c</span> condition in
-    <span data-count="15355">r</span>eturn ()
-  | <span data-count="12390">`</span>Unsat -&gt; prune ()
+  <span data-count="27595">l</span>et* satisfiability = check_reachabilit<span data-count="27595">y</span> condition in
+  <span data-count="27572">m</span>atch satisfiability with
+  | <span data-count="15183">`</span>Sat -&gt;
+    let* () = add_already_checked_condition_to_p<span data-count="15183">c</span> condition in
+    <span data-count="15183">r</span>eturn ()
+  | <span data-count="12389">`</span>Unsat -&gt; prune ()
   | <span data-count="0">`</span>Unknown -&gt; if Solver.was_interrupted () then <span data-count="0">p</span>rune () else <span data-count="0">a</span>ssert false
 
 let assume_no_check condition = <span data-count="10000">a</span>dd_already_checked_condition_to_pc condition
 
 let select_inner ~with_breadcrumbs (condition : Symbolic_boolean.t)
   ~instr_counter_true ~instr_counter_false =
-  <span data-count="1086147">l</span>et condition = Smtml.Typed.simplify condition in
-  <span data-count="1086145">m</span>atch Smtml.Typed.view condition with
-  | <span data-count="184732">V</span>al True -&gt; return true
-  | <span data-count="888459">V</span>al False -&gt; return false
-  | <span data-count="12958">_</span> -&gt;
+  <span data-count="1085983">l</span>et condition = Smtml.Typed.simplify condition in
+  <span data-count="1085977">m</span>atch Smtml.Typed.view condition with
+  | <span data-count="184664">V</span>al True -&gt; return true
+  | <span data-count="888372">V</span>al False -&gt; return false
+  | <span data-count="12952">_</span> -&gt;
     let branch condition final_value priority =
-      <span data-count="25916">l</span>et* () =
-        if with_breadcrumbs then <span data-count="25030">a</span>dd_breadcrum<span data-count="25030">b</span> (if final_value then <span data-count="12515">1</span> else <span data-count="12515">0</span>)
-        else <span data-count="886">r</span>etur<span data-count="886">n</span> ()
+      <span data-count="25904">l</span>et* () =
+        if with_breadcrumbs then <span data-count="25016">a</span>dd_breadcrum<span data-count="25016">b</span> (if final_value then <span data-count="12508">1</span> else <span data-count="12508">0</span>)
+        else <span data-count="888">r</span>etur<span data-count="888">n</span> ()
       in
-      <span data-count="25916">l</span>et* () = yiel<span data-count="25916">d</span> priority in
-      <span data-count="25886">l</span>et* () = assum<span data-count="25886">e</span> condition in
-      <span data-count="13830">l</span>et* () = map_stat<span data-count="13830">e</span> (Thread.set_priorit<span data-count="13830">y</span> priority) in
-      <span data-count="13830">r</span>eturn final_value
+      <span data-count="25904">l</span>et* () = yiel<span data-count="25904">d</span> priority in
+      <span data-count="25874">l</span>et* () = assum<span data-count="25874">e</span> condition in
+      <span data-count="13814">l</span>et* () = map_stat<span data-count="13814">e</span> (Thread.set_priorit<span data-count="13814">y</span> priority) in
+      <span data-count="13814">r</span>eturn final_value
     in
 
     let* instr_counter, depth =
-      fold_stat<span data-count="12958">e</span> (fun (state : Thread.t) -&gt;
-        <span data-count="12958">(</span>state.priority.instr_counter, state.depth) )
+      fold_stat<span data-count="12952">e</span> (fun (state : Thread.t) -&gt;
+        <span data-count="12952">(</span>state.priority.instr_counter, state.depth) )
     in
-    <span data-count="12958">l</span>et true_branch =
+    <span data-count="12952">l</span>et true_branch =
       let prio =
         let instr_counter =
           Option.value instr_counter_true ~default:instr_counter
         in
-        <span data-count="12958">P</span>rio.v ~instr_counter ~distance_to_unreachable:None ~depth
+        <span data-count="12952">P</span>rio.v ~instr_counter ~distance_to_unreachable:None ~depth
       in
-      branc<span data-count="12958">h</span> condition true prio
+      branc<span data-count="12952">h</span> condition true prio
     in
 
     let false_branch =
@@ -653,37 +653,37 @@ let select_inner ~with_breadcrumbs (condition : Symbolic_boolean.t)
         let instr_counter =
           Option.value instr_counter_false ~default:instr_counter
         in
-        <span data-count="12958">P</span>rio.v ~instr_counter ~distance_to_unreachable:None ~depth
+        <span data-count="12952">P</span>rio.v ~instr_counter ~distance_to_unreachable:None ~depth
       in
-      branc<span data-count="12958">h</span> (Symbolic_boolean.no<span data-count="12958">t</span> condition) false prio
+      branc<span data-count="12952">h</span> (Symbolic_boolean.no<span data-count="12952">t</span> condition) false prio
     in
 
-    let* () = fold_stat<span data-count="12958">e</span> Thread.incr_path_count in
+    let* () = fold_stat<span data-count="12952">e</span> Thread.incr_path_count in
 
-    <span data-count="12958">c</span>hoose true_branch false_branch
+    <span data-count="12952">c</span>hoose true_branch false_branch
 [@@inline]
 
 let select (cond : Symbolic_boolean.t) ~instr_counter_true ~instr_counter_false
     =
-  <span data-count="1025525">s</span>elect_inner cond ~instr_counter_true ~instr_counter_false
+  <span data-count="1025361">s</span>elect_inner cond ~instr_counter_true ~instr_counter_false
     ~with_breadcrumbs:true
 [@@inline]
 
 let get_model_or_prune symbol =
-  <span data-count="1093">l</span>et* pc, bench_stats =
-    fold_stat<span data-count="1093">e</span> (fun (state : Thread.t) -&gt; <span data-count="1093">(</span>state.pc, state.bench_stats))
+  <span data-count="929">l</span>et* pc, bench_stats =
+    fold_stat<span data-count="929">e</span> (fun (state : Thread.t) -&gt; <span data-count="929">(</span>state.pc, state.bench_stats))
   in
-  <span data-count="1093">l</span>et sat_model =
+  <span data-count="929">l</span>et sat_model =
     let set = pc |&gt; Symex.Path_condition.slice_on_symbol symbol in
-    <span data-count="1093">l</span>et symbol_scopes = Symbol_scope.of_symbol symbol in
-    <span data-count="1093">B</span>enchmark.handle_time_spa<span data-count="1093">n</span> bench_stats.solver_intermediate_model_time
-      (fun () -&gt; <span data-count="1093">S</span>olver.model_of_set ~symbol_scopes ~set )
+    <span data-count="929">l</span>et symbol_scopes = Symbol_scope.of_symbol symbol in
+    <span data-count="929">B</span>enchmark.handle_time_spa<span data-count="929">n</span> bench_stats.solver_intermediate_model_time
+      (fun () -&gt; <span data-count="929">S</span>olver.model_of_set ~symbol_scopes ~set )
   in
   match sat_model with
   | <span data-count="0">`</span>Unsat -&gt; prune ()
-  | <span data-count="1093">`</span>Model model -&gt;
+  | <span data-count="929">`</span>Model model -&gt;
     begin match Smtml.Model.evaluate model symbol with
-    | <span data-count="1093">S</span>ome v -&gt; return v
+    | <span data-count="929">S</span>ome v -&gt; return v
     | None -&gt;
       (* the model exists so the symbol should evaluate *)
       assert false
@@ -691,108 +691,108 @@ let get_model_or_prune symbol =
   | <span data-count="0">`</span>Unknown -&gt; if Solver.was_interrupted () then <span data-count="0">p</span>rune () else <span data-count="0">a</span>ssert false
 
 let select_i32 (e : Symbolic_i32.t) : int32 t =
-  <span data-count="4767">l</span>et e = Smtml.Typed.simplify e in
-  <span data-count="4767">m</span>atch Smtml.Typed.view e with
-  | <span data-count="4600">V</span>al (Bitv bv) when Smtml.Bitvector.numbit<span data-count="4600">s</span> bv &lt;= 32 -&gt;
-    <span data-count="4600">r</span>eturn (Smtml.Bitvector.to_int3<span data-count="4600">2</span> bv)
-  | <span data-count="167">_</span> -&gt;
+  <span data-count="4750">l</span>et e = Smtml.Typed.simplify e in
+  <span data-count="4750">m</span>atch Smtml.Typed.view e with
+  | <span data-count="4591">V</span>al (Bitv bv) when Smtml.Bitvector.numbit<span data-count="4591">s</span> bv &lt;= 32 -&gt;
+    <span data-count="4591">r</span>eturn (Smtml.Bitvector.to_int3<span data-count="4590">2</span> bv)
+  | <span data-count="159">_</span> -&gt;
     let* assign, symbol =
       match Smtml.Typed.view e with
       | <span data-count="4">S</span>ymbol symbol -&gt; retur<span data-count="4">n</span> (None, symbol)
-      | <span data-count="163">_</span> -&gt;
+      | <span data-count="155">_</span> -&gt;
         let* sym =
-          fold_stat<span data-count="163">e</span> (fun (state : Thread.t) -&gt;
-            <span data-count="163">F</span>mt.str "choice_i32_%i" state.num_symbols
-            |&gt; <span data-count="163">S</span>mtml.Symbol.make_const Smtml.Typed.Types.(to_t<span data-count="163">y</span> bitv32) )
+          fold_stat<span data-count="155">e</span> (fun (state : Thread.t) -&gt;
+            <span data-count="155">F</span>mt.str "choice_i32_%i" state.num_symbols
+            |&gt; <span data-count="155">S</span>mtml.Symbol.make_const Smtml.Typed.Types.(to_t<span data-count="155">y</span> bitv32) )
         in
-        <span data-count="163">l</span>et+ () = map_stat<span data-count="163">e</span> Thread.incr_num_symbols in
-        <span data-count="163">l</span>et assign = Smtml.Typed.Bitv32.(e<span data-count="163">q</span> (symbo<span data-count="163">l</span> sym) e) in
+        <span data-count="155">l</span>et+ () = map_stat<span data-count="155">e</span> Thread.incr_num_symbols in
+        <span data-count="155">l</span>et assign = Smtml.Typed.Bitv32.(e<span data-count="155">q</span> (symbo<span data-count="155">l</span> sym) e) in
         (Some assign, sym)
     in
-    <span data-count="167">l</span>et* () =
+    <span data-count="159">l</span>et* () =
       match assign with
-      | <span data-count="163">S</span>ome assign -&gt;
+      | <span data-count="155">S</span>ome assign -&gt;
         (* it must be SAT because we only introduced a constraint: new_symbol = e *)
-        add_already_checked_condition_to_p<span data-count="163">c</span> assign
+        add_already_checked_condition_to_p<span data-count="155">c</span> assign
       | <span data-count="4">N</span>one -&gt; retur<span data-count="4">n</span> ()
     in
-    <span data-count="167">l</span>et rec generator () =
-      <span data-count="1093">l</span>et* possible_value = get_model_or_prun<span data-count="1093">e</span> symbol in
-      <span data-count="1093">l</span>et i =
+    <span data-count="159">l</span>et rec generator () =
+      <span data-count="929">l</span>et* possible_value = get_model_or_prun<span data-count="929">e</span> symbol in
+      <span data-count="929">l</span>et i =
         match possible_value with
-        | <span data-count="1093">S</span>mtml.Value.Bitv bv -&gt;
-          assert <span data-count="1093">(</span>Smtml.Bitvector.numbit<span data-count="1093">s</span> bv &lt;= 32);
-          Smtml.Bitvector.to_int3<span data-count="1093">2</span> bv
+        | <span data-count="929">S</span>mtml.Value.Bitv bv -&gt;
+          assert <span data-count="929">(</span>Smtml.Bitvector.numbit<span data-count="929">s</span> bv &lt;= 32);
+          Smtml.Bitvector.to_int3<span data-count="929">2</span> bv
         | _ -&gt;
           (* it should be a value! *)
           assert false
       in
       (* TODO: everything which follows look like select_inner and could probably be simplified by calling it directly! *)
       let this_value_cond =
-        Symbolic_i32.eq_concrete (Smtml.Typed.Bitv32.symbo<span data-count="1093">l</span> symbol) i
+        Symbolic_i32.eq_concrete (Smtml.Typed.Bitv32.symbo<span data-count="929">l</span> symbol) i
       in
-      <span data-count="1093">l</span>et this_val_branch =
-        let* () = add_breadcrum<span data-count="1093">b</span> (Int32.to_in<span data-count="1093">t</span> i) in
-        <span data-count="1093">l</span>et* () = add_already_checked_condition_to_p<span data-count="1093">c</span> this_value_cond in
-        <span data-count="1093">r</span>eturn i
+      <span data-count="929">l</span>et this_val_branch =
+        let* () = add_breadcrum<span data-count="929">b</span> (Int32.to_in<span data-count="929">t</span> i) in
+        <span data-count="929">l</span>et* () = add_already_checked_condition_to_p<span data-count="929">c</span> this_value_cond in
+        <span data-count="929">r</span>eturn i
       in
 
       let not_this_val_branch =
         let not_this_value_cond = Symbolic_boolean.not this_value_cond in
         (* TODO: this is annoying as the next call to get_model_or_prune is also going to check for satisfiability which is useless! it can probably be simplified.
            I'm leaving it for now to be sure this is correct. It may actually not be required but better safe than sorry! *)
-        <span data-count="1093">l</span>et* () = assum<span data-count="1093">e</span> not_this_value_cond in
-        <span data-count="926">g</span>enerator ()
+        <span data-count="929">l</span>et* () = assum<span data-count="929">e</span> not_this_value_cond in
+        <span data-count="770">g</span>enerator ()
       in
 
       let* instr_counter, depth =
-        fold_stat<span data-count="1093">e</span> (fun (state : Thread.t) -&gt;
-          <span data-count="1093">T</span>hread.incr_path_count state;
-          <span data-count="1093">(</span>state.priority.instr_counter, state.depth) )
+        fold_stat<span data-count="929">e</span> (fun (state : Thread.t) -&gt;
+          <span data-count="929">T</span>hread.incr_path_count state;
+          <span data-count="929">(</span>state.priority.instr_counter, state.depth) )
       in
 
       (* TODO: better prio here? *)
-      <span data-count="1093">l</span>et prio = Prio.v ~instr_counter ~distance_to_unreachable:None ~depth in
+      <span data-count="929">l</span>et prio = Prio.v ~instr_counter ~distance_to_unreachable:None ~depth in
 
       fork ~parent:this_val_branch ~child:(prio, not_this_val_branch)
     in
     generator ()
 
 let bug () =
-  <span data-count="255">l</span>et* path_condition, solver_final_model_time =
-    fold_stat<span data-count="255">e</span> (fun (state : Thread.t) -&gt;
-      <span data-count="255">(</span>state.pc, state.bench_stats.solver_final_model_time) )
+  <span data-count="254">l</span>et* path_condition, solver_final_model_time =
+    fold_stat<span data-count="254">e</span> (fun (state : Thread.t) -&gt;
+      <span data-count="254">(</span>state.pc, state.bench_stats.solver_final_model_time) )
   in
-  <span data-count="255">l</span>et* model =
-    Benchmark.handle_time_span solver_final_model_tim<span data-count="254">e</span> @@ fun () -&gt;
-    <span data-count="255">m</span>atch Solver.model_of_path_condition ~path_condition with
-    | <span data-count="254">S</span>ome model -&gt; return model
+  <span data-count="254">l</span>et* model =
+    Benchmark.handle_time_span solver_final_model_tim<span data-count="253">e</span> @@ fun () -&gt;
+    <span data-count="254">m</span>atch Solver.model_of_path_condition ~path_condition with
+    | <span data-count="253">S</span>ome model -&gt; return model
     | <span data-count="0">N</span>one -&gt; if Solver.was_interrupted () then <span data-count="0">p</span>rune () else <span data-count="0">a</span>ssert false
   in
-  <span data-count="254">l</span>et+ state = fold_stat<span data-count="254">e</span> Fun.id in
-  <span data-count="254">(</span>state, model)
+  <span data-count="253">l</span>et+ state = fold_stat<span data-count="253">e</span> Fun.id in
+  <span data-count="253">(</span>state, model)
 
 let trap err =
   <span data-count="187">l</span>et* state, model = bu<span data-count="187">g</span> () in
-  <span data-count="187">f</span>ail @@ `Trap { Bug.err; state; model }
+  <span data-count="186">f</span>ail @@ `Trap { Bug.err; state; model }
 
 let assertion (assertion : Symbolic_boolean.t) =
   (* TODO: better prio here ? *)
-  <span data-count="60622">l</span>et* assertion_true =
-    select_inne<span data-count="60622">r</span> assertion ~with_breadcrumbs:false ~instr_counter_true:None
+  <span data-count="60623">l</span>et* assertion_true =
+    select_inne<span data-count="60623">r</span> assertion ~with_breadcrumbs:false ~instr_counter_true:None
       ~instr_counter_false:None
   in
-  <span data-count="60663">i</span>f assertion_true then <span data-count="60595">r</span>eturn ()
+  <span data-count="60664">i</span>f assertion_true then <span data-count="60597">r</span>eturn ()
   else
-    <span data-count="68">l</span>et* state, model = bu<span data-count="68">g</span> () in
+    <span data-count="67">l</span>et* state, model = bu<span data-count="67">g</span> () in
     <span data-count="67">f</span>ail @@ `Assertion { Bug.assertion; state; model }
 
 let ite (c : Symbolic_boolean.t) ~(if_true : Symbolic_value.t)
   ~(if_false : Symbolic_value.t) : Symbolic_value.t t =
-  <span data-count="21358">m</span>atch (if_true, if_false) with
-  | <span data-count="21355">I</span>32 if_true, I32 if_false -&gt;
+  <span data-count="21354">m</span>atch (if_true, if_false) with
+  | <span data-count="21351">I</span>32 if_true, I32 if_false -&gt;
     let res = Symbolic_boolean.ite c if_true if_false in
-    <span data-count="21355">r</span>eturn (Symbolic_value.I32 res)
+    <span data-count="21351">r</span>eturn (Symbolic_value.I32 res)
   | <span data-count="1">I</span>64 if_true, I64 if_false -&gt;
     let res = Symbolic_boolean.ite c if_true if_false in
     <span data-count="1">r</span>eturn (Symbolic_value.I64 res)

@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "frappe";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-bec512db.js";
+            window.path_to_searchindex_js = "searchindex-d89fc8dd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-653e0b4c.js"></script>
@@ -1087,30 +1087,57 @@ owi: [ERROR] Reached problem!
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="code-coverage-criteria"><a class="header" href="#code-coverage-criteria">Code Coverage Criteria</a></h1>
-<p>When we write tests for a codebase, it is common to wonder how good is the test-suite. One way to measure it is through <em>code coverage</em>. That is: how much how the code base is covered by the tests? Most of the time, this notion is not precise. Most tools measuring code coverage can give you a percentage of the coverage, without a clear definition.</p>
-<p>Yet there exists some precise definitions for various ways of measuring code coverage. They are called <em>code coverage criteria</em>.</p>
-<h2 id="function-coverage"><a class="header" href="#function-coverage">Function Coverage</a></h2>
-<p>The easiest one is called <em>function coverage</em> (FC). It measure the percentage of the functions of your programs that are called by the test-suite. For instance, if your whole code base has only two functions, and in your test-suite, only one of them gets execution, then it means you have a function coverage of 50%.</p>
-<h2 id="statement-coverage"><a class="header" href="#statement-coverage">Statement Coverage</a></h2>
-<p>This criteria (SC) measure the percentage of instructions of your program that are executed.</p>
-<h2 id="decision-coverage"><a class="header" href="#decision-coverage">Decision Coverage</a></h2>
-<p>This criteria (DC) measure the percentage of decisions covered for you test-suite. For instance, if you have some code looking like the following:</p>
-<pre><code class="language-c">void f(int x) {
-  if (x) {
-    // A
-  } else {
-    // B
-  }
+<p>When we write tests for a codebase, it is common to wonder how good is the test-suite.
+One way to measure it is through <em>code coverage</em>.
+That is: how much how the code base is covered by the tests
+Most of the time, this notion is not precise.
+Most tools measuring code coverage can give you a percentage of the coverage, without a clear definition.</p>
+<p>Yet there exists some precise definitions for various ways of measuring code coverage.
+They are called <em>code coverage criteria</em>.</p>
+<h2 id="function-coverage-fc"><a class="header" href="#function-coverage-fc">Function Coverage (FC)</a></h2>
+<p>The easiest one is called <em>function coverage</em>. It measure the percentage of the functions of your programs that are called by the test-suite. For instance, if your whole code base has only two functions, and in your test-suite, only one of them gets execution, then it means you have a function coverage of 50%.</p>
+<p>This criterion is equivalent to measuring vertices coverage on the program’s call graph.</p>
+<h2 id="function-call-coverage-fcc"><a class="header" href="#function-call-coverage-fcc">Function Call Coverage (FCC)</a></h2>
+<p>This criterion slightly differs from the previous one.
+Instead of measuring how many functions are covered, it measures how many function calls are covered.</p>
+<p>This criterion is equivalent to measuring edges coverage on the program’s call graph.</p>
+<h2 id="statement-coverage-sc"><a class="header" href="#statement-coverage-sc">Statement Coverage (SC)</a></h2>
+<p>This criterion measure the percentage of instructions of your program that are executed.</p>
+<p>It is roughly equivalent to measuring vertices coverage on the control flow graph of the program.</p>
+<h2 id="decision-coverage-dc"><a class="header" href="#decision-coverage-dc">Decision Coverage (DC)</a></h2>
+<p>This criterion measure the percentage of decisions covered for you test-suite. For instance, if you have some code looking like the following:</p>
+<pre><code class="language-c">if (p &amp;&amp; q) {
+  // ...
 }
 </code></pre>
-<p>When the conditional is reached, there are two possible decisions. If <code>x</code> is <code>true</code>, then, we execute <code>A</code>. If <code>x</code> is false, then, we execute <code>B</code>.</p>
-<h2 id="condition-coverage"><a class="header" href="#condition-coverage">Condition Coverage</a></h2>
-<p>This criteria (CC) … TODO</p>
-<h2 id="todo"><a class="header" href="#todo">TODO</a></h2>
-<p>All the others (MC/DC)</p>
-<h2 id="todo-explain-that-there-is-a-correspondence-with-the-cfg-covering-nodes-versus-covering-edges-and-such"><a class="header" href="#todo-explain-that-there-is-a-correspondence-with-the-cfg-covering-nodes-versus-covering-edges-and-such">TODO: explain that there is a correspondence with the CFG (covering nodes versus covering edges and such)</a></h2>
-<h2 id="references"><a class="header" href="#references">References</a></h2>
-<p>TODO</p>
+<p>When the conditional is reached, there are two possible decisions : <code>c p &amp;&amp; q</code> is true, or <code>c p &amp;&amp; q</code> is false.
+Both must be executed once to get full coverage according to DC.</p>
+<p>It is equivalent to measuring edges coverage on the control flow graph of the program.</p>
+<h2 id="condition-coverage-cc"><a class="header" href="#condition-coverage-cc">Condition Coverage (CC)</a></h2>
+<p>This criterion measures if, for each conditional, each atomic boolean proposition has been tried with al possible values.
+That is, for the following program:</p>
+<pre><code class="language-c">if (p &amp;&amp; q) {
+  // ...
+}
+</code></pre>
+<p>The code must be executed in a situation where <code>c p</code> is true, one where <code>c p</code> is false, one where <code>q</code> is true, and one where <code>q</code> is false.</p>
+<p>Note that DC does not imply CC and that CC does not imply DC!</p>
+<h2 id="multiple-condition-coverage-mcc"><a class="header" href="#multiple-condition-coverage-mcc">Multiple Condition Coverage (MCC)</a></h2>
+<p>Let’s re-use our previous example:</p>
+<pre><code class="language-c">if (p &amp;&amp; q) {
+  // ...
+}
+</code></pre>
+<p>Here, in order to get full MCC coverage, one needs to execute the code with all possible value combination for boolean atomic propositions.
+That is :</p>
+<ol>
+<li><code>p == false</code> and <code>q == false</code>;</li>
+<li><code>p == false</code> and <code>q == true</code>;</li>
+<li><code>p == true</code> and <code>q == false</code>;</li>
+<li><code>p == true</code> and <code>q == true</code>.</li>
+</ol>
+<p>This criteria implies CC.
+It also usually implies DC, to the notable exception of cases where the condition is always true or always false: for instance ```c if (x &amp;&amp; !x)``````.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="labels"><a class="header" href="#labels">Labels</a></h1>
 <p>There exists many code coverage criteria. Having to implement a different mechanism for all of them is tedious. This is a problem solved by <code>labels</code>.</p>
@@ -1143,7 +1170,6 @@ void g(void) {
 <li>Annotate a Wasm program with labels for a few criteria (see the <code>owi instrument label</code> sub-command).</li>
 <li>Generate tests for annotated programs in order to automatically get a high code coverage percentage (run your program with <code>owi sym instrumented.wasm</code>.</li>
 </ol>
-<p>TODO: complete example with more details on test-case generation</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="e-acsl"><a class="header" href="#e-acsl">E-ACSL</a></h1>
 <h1 id="combining-symbolic-execution-with-runtime-assertion-checking-rac"><a class="header" href="#combining-symbolic-execution-with-runtime-assertion-checking-rac">Combining symbolic execution with runtime assertion checking (RAC)</a></h1>

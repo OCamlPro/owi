@@ -543,25 +543,25 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
 
     (* Handles final values from the monad and reschedule them if needed. *)
     let rec at_schedulable (t : _ Symex.Monad.schedulable) write_back =
-      <span data-count="55490">m</span>atch t with
-      | <span data-count="1780">O</span>k _ | <span data-count="12393">E</span>rror `Prune -&gt; Atomic.incr path_count
+      <span data-count="54974">m</span>atch t with
+      | <span data-count="1615">O</span>k _ | <span data-count="12391">E</span>rror `Prune -&gt; Atomic.incr path_count
       | Error ((<span data-count="67">`</span>Assertion _ | <span data-count="187">`</span>Trap _) as bug) -&gt;
         Atomic.incr path_count;
         <span data-count="254">a</span>t_bug bug
-      | <span data-count="27011">Y</span>ield (prio, f) -&gt; write_back (prio, f)
-      | <span data-count="14052">C</span>hoice (m1, m2) -&gt;
+      | <span data-count="26833">Y</span>ield (prio, f) -&gt; write_back (prio, f)
+      | <span data-count="13881">C</span>hoice (m1, m2) -&gt;
         at_schedulable m1 write_back;
-        <span data-count="14052">a</span>t_schedulable m2 write_back
+        <span data-count="13881">a</span>t_schedulable m2 write_back
     in
 
     let run_worker () =
       <span data-count="829">F</span>un.protect
-        ~finally:(fun () -&gt; <span data-count="823">B</span>ugs.end_pledge bug_stack)
+        ~finally:(fun () -&gt; <span data-count="827">B</span>ugs.end_pledge bug_stack)
         (fun () -&gt;
-          <span data-count="828">t</span>ry
+          <span data-count="829">t</span>ry
             (* Pull work from the queue as long as it's possible *)
-            Scheduler.work_whil<span data-count="823">e</span>
-              (fun f write_back -&gt; <span data-count="27389">a</span>t_schedulable (<span data-count="27386">f</span> ()) write_back)
+            Scheduler.work_whil<span data-count="827">e</span>
+              (fun f write_back -&gt; <span data-count="27214">a</span>t_schedulable (<span data-count="27212">f</span> ()) write_back)
               sched
           with
           | <span data-count="0">Z</span>3.Error _ when Solver.was_interrupte<span data-count="0">d</span> () -&gt;
