@@ -40,5 +40,3 @@ Owi has the ability to :
 
 1. Annotate a Wasm program with labels for a few criteria (see the `owi instrument label` sub-command).
 2. Generate tests for annotated programs in order to automatically get a high code coverage percentage (run your program with `owi sym instrumented.wasm`.
-
-TODO: complete example with more details on test-case generation
