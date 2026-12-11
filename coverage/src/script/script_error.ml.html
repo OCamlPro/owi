@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <title>script_error.ml &mdash; Coverage report</title>
-    <meta name="description" content="74.68% coverage in src/script/script_error.ml">
+    <meta name="description" content="75.95% coverage in src/script/script_error.ml">
     <link rel="stylesheet" href="../../coverage.css"/>
     <script src="../../highlight.pack.js"></script>
     <script>hljs.initHighlightingOnLoad();</script>
@@ -15,11 +15,10 @@
           <span class="dirname">src/script/</span>script_error.ml
         </a>
       </h1>
-      <h2>74.68%</h2>
+      <h2>75.95%</h2>
     </div>
     <div id="navbar">
       <span class="some-visited" style="top:17.19%"></span>
-      <span class="unvisited" style="top:20.31%"></span>
       <span class="unvisited" style="top:21.88%"></span>
       <span class="some-visited" style="top:25.00%"></span>
       <span class="some-visited" style="top:26.56%"></span>
@@ -34,6 +33,8 @@
       <span class="unvisited" style="bottom:29.69%"></span>
       <span class="unvisited" style="bottom:26.56%"></span>
       <span class="unvisited" style="bottom:25.00%"></span>
+      <span class="some-visited" style="bottom:23.44%"></span>
+      <span class="unvisited" style="bottom:20.31%"></span>
     </div>
     <div id="report">
       <div id="lines-layer">
@@ -50,7 +51,7 @@
 <a id="L10"></a><span > </span>
 <a id="L11"></a><span class="some-visited"> </span>
 <a id="L12"></a><span class="visited"> </span>
-<a id="L13"></a><span class="unvisited"> </span>
+<a id="L13"></a><span class="visited"> </span>
 <a id="L14"></a><span class="unvisited"> </span>
 <a id="L15"></a><span class="visited"> </span>
 <a id="L16"></a><span class="some-visited"> </span>
@@ -86,9 +87,9 @@
 <a id="L46"></a><span > </span>
 <a id="L47"></a><span class="unvisited"> </span>
 <a id="L48"></a><span class="unvisited"> </span>
-<a id="L49"></a><span class="visited"> </span>
+<a id="L49"></a><span class="some-visited"> </span>
 <a id="L50"></a><span > </span>
-<a id="L51"></a><span class="visited"> </span>
+<a id="L51"></a><span class="unvisited"> </span>
 <a id="L52"></a><span > </span>
 <a id="L53"></a><span > </span>
 <a id="L54"></a><span class="visited"> </span>
@@ -176,14 +177,14 @@
 (* Written by the Owi programmers *)
 
 let check_error ~expected ~got : unit Result.t =
-  <span data-count="7396">l</span>et ok =
-    String.equa<span data-count="7396">l</span> (Result.err_to_strin<span data-count="7396">g</span> got) expecte<span data-count="1736">d</span>
-    || String.starts_wit<span data-count="5660">h</span> ~prefix:expected (Result.err_to_strin<span data-count="5660">g</span> got<span data-count="5600">)</span>
+  <span data-count="7490">l</span>et ok =
+    String.equa<span data-count="7490">l</span> (Result.err_to_strin<span data-count="7490">g</span> got) expecte<span data-count="1750">d</span>
+    || String.starts_wit<span data-count="5740">h</span> ~prefix:expected (Result.err_to_strin<span data-count="5740">g</span> got<span data-count="5675">)</span>
     ||
     match got with
-    | (<span data-count="0">`</span>Msg s | <span data-count="47">`</span>Parse_fail s)
-      when String.starts_wit<span data-count="47">h</span> ~prefix:"constant out of range" s -&gt;
-      <span data-count="0">S</span>tring.starts_wit<span data-count="0">h</span> ~prefix:"i32 constant" expecte<span data-count="0">d</span>
+    | (<span data-count="0">`</span>Msg s | <span data-count="53">`</span>Parse_fail s)
+      when String.starts_wit<span data-count="53">h</span> ~prefix:"constant out of range" s -&gt;
+      <span data-count="6">S</span>tring.starts_wit<span data-count="6">h</span> ~prefix:"i32 constant" expecte<span data-count="6">d</span>
       || String.equa<span data-count="0">l</span> expected "offset out of range<span data-count="0">"</span>
     | <span data-count="6">`</span>Constant_out_of_range -&gt;
       String.starts_wit<span data-count="6">h</span> ~prefix:"i32 constant" expecte<span data-count="0">d</span>
@@ -219,22 +220,22 @@ let check_error ~expected ~got : unit Result.t =
       (* TODO: should be removed *)
       String.equa<span data-count="0">l</span> "alignment must not be larger than natural" expected
     | <span data-count="0">`</span>Msg got -&gt; String.equa<span data-count="0">l</span> got expected
-    | <span data-count="1">_</span> -&gt; fals<span data-count="59">e</span>
+    | <span data-count="0">_</span> -&gt; fals<span data-count="65">e</span>
   in
-  if not ok then <span data-count="1">b</span>egin
+  if not ok then <span data-count="0">b</span>egin
     Error (`Failed_with_but_expected (got, expected))
   end
-  else <span data-count="7395">O</span>k ()
+  else <span data-count="7490">O</span>k ()
 
 let check_result ~expected ~got =
-  <span data-count="6326">m</span>atch got with
-  | <span data-count="4">O</span>k _whatever -&gt;
+  <span data-count="6365">m</span>atch got with
+  | <span data-count="18">O</span>k _whatever -&gt;
     Abstract_trace.record_wast_test_res Ok;
-    <span data-count="4">O</span>k ()
-  | <span data-count="6322">E</span>rror got -&gt;
+    <span data-count="18">O</span>k ()
+  | <span data-count="6347">E</span>rror got -&gt;
     Abstract_trace.record_wast_test_res
-      (Fail { expected; got = Result.err_to_strin<span data-count="6322">g</span> got });
-    <span data-count="6322">c</span>heck_error ~expected ~got
+      (Fail { expected; got = Result.err_to_strin<span data-count="6347">g</span> got });
+    <span data-count="6347">c</span>heck_error ~expected ~got
 </code></pre>
       </div>
     </div>

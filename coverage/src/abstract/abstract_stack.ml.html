@@ -548,13 +548,13 @@ exception Empty
 
 let empty = []
 
-let push s v = <span data-count="4188">v</span> :: s
+let push s v = <span data-count="4190">v</span> :: s
 
 let push_bool s ctx b = <span data-count="361">p</span>ush s (Value.I32 (Value.I32.of_boolea<span data-count="361">n</span> ctx b))
 
 let push_concrete_i32 s ctx i = <span data-count="0">p</span>ush s (Value.I32 (Value.I32.of_int3<span data-count="0">2</span> ctx i))
 
-let push_i32 s i = <span data-count="1127">p</span>ush s (Value.I32 i)
+let push_i32 s i = <span data-count="1129">p</span>ush s (Value.I32 i)
 
 let push_i32_of_int s ctx i = <span data-count="0">p</span>ush_concrete_i32 s ctx (Int32.of_in<span data-count="0">t</span> i)
 
@@ -660,9 +660,9 @@ let pop_bool s ctx =
   | <span data-count="336">V</span>alue.I32 n -&gt; (Value.I32.to_boolea<span data-count="336">n</span> ctx n, tl)
   | _ -&gt; assert false
 
-let pop_n s n = <span data-count="1679">(</span>List.tak<span data-count="1679">e</span> n s, List.dro<span data-count="1679">p</span> n s)
+let pop_n s n = <span data-count="1681">(</span>List.tak<span data-count="1681">e</span> n s, List.dro<span data-count="1681">p</span> n s)
 
-let keep s n = <span data-count="2041">L</span>ist.take n s
+let keep s n = <span data-count="2043">L</span>ist.take n s
 
 let rec drop_n s n =
   <span data-count="476">i</span>f n = 0 then <span data-count="474">s</span>

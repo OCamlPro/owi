@@ -526,7 +526,7 @@ let of_concrete ctx : Concrete_value.t -&gt; t = function
   | Ref _ -&gt; assert false
 
 let equal_script_result ctx =
-  <span data-count="1344">l</span>et compare_f32 (script_result : Wast.result_f32) v =
+  <span data-count="1346">l</span>et compare_f32 (script_result : Wast.result_f32) v =
     <span data-count="33">m</span>atch script_result with
     | <span data-count="33">C</span>oncrete f -&gt;
       Boolean.can_be_true ctx @@ F32.e<span data-count="33">q</span> ctx (F32.of_float3<span data-count="33">2</span> ctx f) v
@@ -561,9 +561,9 @@ let equal_script_result ctx =
       compare_f6<span data-count="0">4</span> a a' &amp;&amp; <span data-count="0">c</span>ompare_f64 b b'
   in
   fun ~ty:_ script_result v -&gt;
-    <span data-count="1277">m</span>atch (script_result, v) with
-    | <span data-count="903">W</span>ast.Result_I32 n, I32 n' -&gt;
-      Boolean.can_be_true ctx @@ I32.e<span data-count="903">q</span> ctx (Abstract_i32.of_int3<span data-count="903">2</span> ctx n) n'
+    <span data-count="1279">m</span>atch (script_result, v) with
+    | <span data-count="905">W</span>ast.Result_I32 n, I32 n' -&gt;
+      Boolean.can_be_true ctx @@ I32.e<span data-count="905">q</span> ctx (Abstract_i32.of_int3<span data-count="905">2</span> ctx n) n'
     | <span data-count="298">R</span>esult_I64 n, I64 n' -&gt;
       Boolean.can_be_true ctx @@ I64.e<span data-count="298">q</span> ctx (Abstract_i64.of_int6<span data-count="298">4</span> ctx n) n'
     | <span data-count="33">R</span>esult_F32 script_result, F32 v -&gt; compare_f32 script_result v

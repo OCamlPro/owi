@@ -1520,9 +1520,9 @@ let join state_a state_b =
   <span data-count="78">f</span>st @@ continu<span data-count="78">e</span> ctx out
 
 let join_opt state_a state_b =
-  <span data-count="3798">m</span>atch (state_a, state_b) with
+  <span data-count="3802">m</span>atch (state_a, state_b) with
   | <span data-count="0">S</span>ome state_a, Some state_b -&gt; Some (joi<span data-count="0">n</span> state_a state_b)
-  | <span data-count="1938">N</span>one, Some state | <span data-count="1794">S</span>ome state, None -&gt; Some state
+  | <span data-count="1940">N</span>one, Some state | <span data-count="1796">S</span>ome state, None -&gt; Some state
   | <span data-count="66">N</span>one, None -&gt; None
 
 let join_X (state_a, jt_a) (state_b, jt_b) =
@@ -1535,7 +1535,7 @@ let join_X (state_a, jt_a) (state_b, jt_b) =
   | _, _ -&gt; assert false
 
 let join_jts stack_size = function
-  | <span data-count="3537">N</span>one -&gt; None
+  | <span data-count="3541">N</span>one -&gt; None
   | <span data-count="348">S</span>ome jts -&gt; (
     match jts with
     | <span data-count="0">[</span>] -&gt; None
@@ -1641,43 +1641,43 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     -&gt; Binary.expr Annotated.t
     -&gt; Abstract_interpreter_state.t option * JumpMap.t =
    fun state expr -&gt;
-    <span data-count="2376">l</span>et rec loop (state : Abstract_interpreter_state.t) jt (expr : Binary.expr)
+    <span data-count="2380">l</span>et rec loop (state : Abstract_interpreter_state.t) jt (expr : Binary.expr)
         =
-      <span data-count="7608">m</span>atch expr with
-      | <span data-count="1918">[</span>] -&gt; (Some state, jt)
-      | <span data-count="5690">i</span>nstr :: instrs -&gt; (
+      <span data-count="7614">m</span>atch expr with
+      | <span data-count="1922">[</span>] -&gt; (Some state, jt)
+      | <span data-count="5692">i</span>nstr :: instrs -&gt; (
         let new_state, new_jt = eval_instr state instr in
-        <span data-count="5634">l</span>et new_jt = JumpMap.append jt new_jt in
-        <span data-count="5634">T</span>race.record_wasm_jt ~jm:new_jt;
+        <span data-count="5636">l</span>et new_jt = JumpMap.append jt new_jt in
+        <span data-count="5636">T</span>race.record_wasm_jt ~jm:new_jt;
         Log.debug (fun m -&gt;
           <span data-count="0">m</span> "jt after (%a) :  %a"
             (Binary.pp_instr ~short:true)
             instr.raw JumpMap.pp new_jt );
-        <span data-count="5634">m</span>atch new_state with
+        <span data-count="5636">m</span>atch new_state with
         | <span data-count="402">N</span>one -&gt; (None, new_jt)
-        | <span data-count="5232">S</span>ome state -&gt; loop state new_jt instrs )
+        | <span data-count="5234">S</span>ome state -&gt; loop state new_jt instrs )
     in
     loop state JumpMap.empty expr.raw
 
   and eval_func ({ abs_state; _ } as state : Abstract_interpreter_state.t) idx
     (func : Binary.Func.t) instr : Abstract_interpreter_state.t option =
-    <span data-count="1681">l</span>et nb_recursive_calls =
+    <span data-count="1683">l</span>et nb_recursive_calls =
       List.fold_left
         (fun acc call_frame -&gt; <span data-count="617">a</span>cc + if call_frame = idx then <span data-count="197">1</span> else <span data-count="420">0</span>)
         0 abs_state.call_stack
     in
-    <span data-count="1681">i</span>f nb_recursive_calls &gt; max_recursive_calls then <span data-count="2">r</span>aise RecursiveFunctionCall;
-    <span data-count="1679">l</span>et (None | Some _), (param_type, result_type) = func.type_f in
+    <span data-count="1683">i</span>f nb_recursive_calls &gt; max_recursive_calls then <span data-count="2">r</span>aise RecursiveFunctionCall;
+    <span data-count="1681">l</span>et (None | Some _), (param_type, result_type) = func.type_f in
     Log.debug (fun m -&gt;
       <span data-count="0">m</span> "params: %a, result: %a"
         Fmt.(lis<span data-count="0">t</span> ~sep:comma Binary.pp_val_type)
         (List.ma<span data-count="0">p</span> (fun (_, vt) -&gt; <span data-count="0">v</span>t) param_type)
         Fmt.(lis<span data-count="0">t</span> ~sep:comma Binary.pp_val_type)
         result_type );
-    <span data-count="1679">l</span>et args, caller_popped_stack =
-      Stack.pop_n abs_state.stack (List.lengt<span data-count="1679">h</span> param_type)
+    <span data-count="1681">l</span>et args, caller_popped_stack =
+      Stack.pop_n abs_state.stack (List.lengt<span data-count="1681">h</span> param_type)
     in
-    <span data-count="1679">l</span>et init_value : Binary.val_type -&gt; Value.t = function
+    <span data-count="1681">l</span>et init_value : Binary.val_type -&gt; Value.t = function
       | <span data-count="36">N</span>um_type I32 -&gt; I32 (Abstract_i32.zer<span data-count="36">o</span> abs_state.ctx)
       | <span data-count="16">N</span>um_type I64 -&gt; I64 (Abstract_i64.zer<span data-count="16">o</span> abs_state.ctx)
       | <span data-count="14">N</span>um_type F32 -&gt; F32 (Abstract_f32.unknow<span data-count="14">n</span> abs_state.ctx)
@@ -1686,15 +1686,15 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     in
 
     let locals =
-      List.re<span data-count="1679">v</span> args @ List.ma<span data-count="1679">p</span> (fun (_str_opt, vt) -&gt; <span data-count="78">i</span>nit_value vt) func.locals
+      List.re<span data-count="1681">v</span> args @ List.ma<span data-count="1681">p</span> (fun (_str_opt, vt) -&gt; <span data-count="78">i</span>nit_value vt) func.locals
       |&gt; List.mapi (fun i x -&gt; <span data-count="1971">(</span>i, x))
-      |&gt; <span data-count="1679">A</span>bstract_locals.of_list
+      |&gt; <span data-count="1681">A</span>bstract_locals.of_list
     in
-    <span data-count="1679">L</span>og.debug (fun m -&gt;
+    <span data-count="1681">L</span>og.debug (fun m -&gt;
       <span data-count="0">m</span> "before call (%a): caller state : %a"
         (Fmt.optio<span data-count="0">n</span> ~none:(Fmt.an<span data-count="0">y</span> "$") Fmt.string)
         func.id Abstract_interpreter_state.pp state );
-    <span data-count="1679">l</span>et call_stack = idx :: abs_state.call_stack in
+    <span data-count="1681">l</span>et call_stack = idx :: abs_state.call_stack in
     let fn_abs_state =
       { abs_state with stack = []; func_rt = result_type; locals; call_stack }
     in
@@ -1702,27 +1702,27 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       { abs_state = fn_abs_state; env = state.env }
     in
     Trace.record_wasm_step Block_start (Some fn_state) instr;
-    <span data-count="1679">l</span>et fn_end_state, jt = eval_expr fn_state func.body in
-    <span data-count="1639">T</span>race.record_wasm_step Block_end fn_end_state instr;
+    <span data-count="1681">l</span>et fn_end_state, jt = eval_expr fn_state func.body in
+    <span data-count="1641">T</span>race.record_wasm_step Block_end fn_end_state instr;
     (* The stack given to the function is empty so the returned stack should only contain the results *)
-    <span data-count="1639">l</span>et fn_end_stack_size = List.length fn_state.abs_state.func_rt in
-    <span data-count="1639">l</span>et jumps_ret = join_jts fn_end_stack_size (JumpMap.find_op<span data-count="1639">t</span> Ret jt) in
-    <span data-count="1639">l</span>et jumps_br0 = join_jts fn_end_stack_size (JumpMap.find_op<span data-count="1639">t</span> (I 0) jt) in
-    <span data-count="1639">l</span>et fn_end_state = join_opt fn_end_state jumps_ret |&gt; <span data-count="1639">j</span>oin_opt jumps_br0 in
-    <span data-count="1639">m</span>atch fn_end_state with
-    | <span data-count="1636">S</span>ome fn_end_state -&gt;
+    <span data-count="1641">l</span>et fn_end_stack_size = List.length fn_state.abs_state.func_rt in
+    <span data-count="1641">l</span>et jumps_ret = join_jts fn_end_stack_size (JumpMap.find_op<span data-count="1641">t</span> Ret jt) in
+    <span data-count="1641">l</span>et jumps_br0 = join_jts fn_end_stack_size (JumpMap.find_op<span data-count="1641">t</span> (I 0) jt) in
+    <span data-count="1641">l</span>et fn_end_state = join_opt fn_end_state jumps_ret |&gt; <span data-count="1641">j</span>oin_opt jumps_br0 in
+    <span data-count="1641">m</span>atch fn_end_state with
+    | <span data-count="1638">S</span>ome fn_end_state -&gt;
       Log.debug (fun m -&gt;
         <span data-count="0">m</span> "after call(%a): callee state : %a@."
           (Fmt.optio<span data-count="0">n</span> ~none:(Fmt.an<span data-count="0">y</span> "$") Fmt.string)
           func.id Abstract_interpreter_state.pp fn_end_state );
-      <span data-count="1636">l</span>et stack =
+      <span data-count="1638">l</span>et stack =
         caller_popped_stack
-        @ Stack.kee<span data-count="1636">p</span> fn_end_state.abs_state.stack fn_end_stack_size
+        @ Stack.kee<span data-count="1638">p</span> fn_end_state.abs_state.stack fn_end_stack_size
       in
       let call_stack =
         match fn_end_state.abs_state.call_stack with
         | [] -&gt; assert false
-        | <span data-count="1636">_</span> :: t -&gt; t
+        | <span data-count="1638">_</span> :: t -&gt; t
       in
       let abs_state =
         { fn_state.abs_state with
@@ -1741,19 +1741,19 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     Binary.instr Annotated.t -&gt; Abstract_interpreter_state.t option * JumpMap.t
       =
    fun instr -&gt;
-    <span data-count="5854">l</span>et { ctx; stack; locals; _ } : Abstract_state.t = abs_state in
+    <span data-count="5856">l</span>et { ctx; stack; locals; _ } : Abstract_state.t = abs_state in
     Log.debug (fun m -&gt;
       <span data-count="0">m</span> "abstract state : %a" Abstract_interpreter_state.pp state );
-    <span data-count="5854">L</span>og.info (fun m -&gt; <span data-count="404">m</span> "stack         : [ %a ]" (Stack.p<span data-count="404">p</span> ctx) stack);
+    <span data-count="5856">L</span>og.info (fun m -&gt; <span data-count="404">m</span> "stack         : [ %a ]" (Stack.p<span data-count="404">p</span> ctx) stack);
     (* Log.info (fun m -&gt; *)
     (*   m "ctx           : [ %a ]" Abstract_domain.context_pretty ctx ); *)
-    <span data-count="5854">L</span>og.info (fun m -&gt;
+    <span data-count="5856">L</span>og.info (fun m -&gt;
       <span data-count="404">m</span> "locals        : [ %a ]"
         (Abstract_locals.p<span data-count="404">p</span> (Value.pp_with_ct<span data-count="404">x</span> ctx))
         locals );
-    <span data-count="5854">L</span>og.info (fun m -&gt;
+    <span data-count="5856">L</span>og.info (fun m -&gt;
       <span data-count="404">m</span> "running instr : %a" (Binary.pp_instr ~short:true) instr.raw );
-    <span data-count="5854">m</span>atch instr.raw with
+    <span data-count="5856">m</span>atch instr.raw with
     | <span data-count="336">C</span>all call_idx -&gt;
       let func = Env.Abstract.get_func ~env call_idx in
       <span data-count="336">b</span>egin match func with
@@ -1977,14 +1977,14 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     | <span data-count="116">R</span>eturn -&gt;
       Trace.record_wasm_step Step None instr;
       <span data-count="116">(</span>None, JumpMap.of_lis<span data-count="116">t</span> [ (Ret, [ state ]) ])
-    | <span data-count="4369">S</span>imple i -&gt;
+    | <span data-count="4371">S</span>imple i -&gt;
       let uuid = instr.uuid in
       let state = S.eval_instr gen_new_value state ~uuid i in
-      <span data-count="4367">l</span>et state =
-        match state with <span data-count="4367">S</span>tate state -&gt; Some state | <span data-count="0">U</span>nreachable -&gt; None
+      <span data-count="4369">l</span>et state =
+        match state with <span data-count="4369">S</span>tate state -&gt; Some state | <span data-count="0">U</span>nreachable -&gt; None
       in
       Trace.record_wasm_step Step state instr;
-      <span data-count="4367">(</span>state, JumpMap.empty)
+      <span data-count="4369">(</span>state, JumpMap.empty)
     | Br_on_non_null _
     | Br_on_cast (_, _, _)
     | Br_on_cast_fail (_, _, _)
@@ -1999,34 +1999,34 @@ module ConcreteFixpoint = DenotFixpoint (Abstract_interpreter_simple)
 
 let eval_exprs ~env ~(modul : Env.Abstract.modul) abs_state =
   (* TODO: init_code is no more an exprs, it's a regular expr now, this function can probably be removed and eval_expr could be used instead! *)
-  <span data-count="75">l</span>et init_code = Env.Abstract.get_initialization_code ~env ~modul in
+  <span data-count="77">l</span>et init_code = Env.Abstract.get_initialization_code ~env ~modul in
   let state = { Abstract_interpreter_state.abs_state; env } in
   let state =
-    match ConcreteFixpoint.eval_expr state (Annotated.dumm<span data-count="75">y</span> init_code) with
+    match ConcreteFixpoint.eval_expr state (Annotated.dumm<span data-count="77">y</span> init_code) with
     | <span data-count="0">N</span>one, _mapping -&gt; state
-    | <span data-count="74">S</span>ome state, _mapping -&gt; state
+    | <span data-count="76">S</span>ome state, _mapping -&gt; state
   in
   state.abs_state
 
 let modul ~env ~(modul : Env.Abstract.modul) =
-  <span data-count="75">l</span>et abs_state = Abstract_state.empty () in
-  <span data-count="75">l</span>et abs_state = { abs_state with ctx = Env.Abstract.get_context ~env } in
+  <span data-count="77">l</span>et abs_state = Abstract_state.empty () in
+  <span data-count="77">l</span>et abs_state = { abs_state with ctx = Env.Abstract.get_context ~env } in
   eval_exprs ~env ~modul abs_state
 
 let exec_vfunc_from_outside ~env ~ctx ~stack
   (func : Abstract_extern.Func.t Kind.func) =
-  <span data-count="1354">l</span>et abs_state = Abstract_state.empty_exec_state ~ctx ~stack in
+  <span data-count="1356">l</span>et abs_state = Abstract_state.empty_exec_state ~ctx ~stack in
   try
     match func with
-    | <span data-count="1354">K</span>ind.Wasm func -&gt; (
+    | <span data-count="1356">K</span>ind.Wasm func -&gt; (
       let locals =
-        Abstract_locals.of_list (List.map<span data-count="1354">i</span> (fun i v -&gt; <span data-count="1819">(</span>i, v)) stack)
+        Abstract_locals.of_list (List.map<span data-count="1356">i</span> (fun i v -&gt; <span data-count="1819">(</span>i, v)) stack)
       in
-      <span data-count="1354">l</span>et abs_state = { abs_state with stack; locals } in
+      <span data-count="1356">l</span>et abs_state = { abs_state with stack; locals } in
       let state : Abstract_interpreter_state.t = { abs_state; env } in
       let fake_instr = Annotated.dummy (Binary.Call 0) in
-      <span data-count="1354">m</span>atch ConcreteFixpoint.eval_func state 0 func fake_instr with
-      | <span data-count="1344">S</span>ome state -&gt; Ok state.abs_state
+      <span data-count="1356">m</span>atch ConcreteFixpoint.eval_func state 0 func fake_instr with
+      | <span data-count="1346">S</span>ome state -&gt; Ok state.abs_state
       | <span data-count="3">N</span>one -&gt; Fmt.error_ms<span data-count="3">g</span> "failed" )
     | <span data-count="0">E</span>xtern f -&gt; (
       let stack = exec_extern_func abs_state f in

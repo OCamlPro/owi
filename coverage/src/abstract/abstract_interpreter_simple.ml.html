@@ -5300,10 +5300,10 @@ let add_divide_by_zero_invariant invariant ~uuid ~possible =
       ~message:"Possible division by zero"
 
 let eval_i32 env ({ stack; ctx; invariant; _ } as abs_state : Abstract_state.t)
-  uuid = <span data-count="1256">f</span>unction
-  | <span data-count="740">(</span>Const i : Binary.i32_instr) -&gt;
-    let stack = Stack.push_i32 stack (Abstract_i32.of_int3<span data-count="740">2</span> ctx i) in
-    <span data-count="740">l</span>et abs_state = { abs_state with stack } in
+  uuid = <span data-count="1258">f</span>unction
+  | <span data-count="742">(</span>Const i : Binary.i32_instr) -&gt;
+    let stack = Stack.push_i32 stack (Abstract_i32.of_int3<span data-count="742">2</span> ctx i) in
+    <span data-count="742">l</span>et abs_state = { abs_state with stack } in
     State { abs_state; env }
   | <span data-count="78">A</span>dd -&gt;
     let stack = Stack.apply_i32_i32_i32 stack (Abstract_i32.ad<span data-count="78">d</span> ctx) in
@@ -7340,7 +7340,7 @@ let eval_instr
     -&gt; (Abstract_value.t, 'c) Abstract_domain.Context.result )
   ({ abs_state; env } as state : Abstract_interpreter_state.t) ~uuid :
   Binary.simple_instruction -&gt; t = function
-  | <span data-count="1256">I</span>32 instr -&gt; eval_i32 env abs_state uuid instr
+  | <span data-count="1258">I</span>32 instr -&gt; eval_i32 env abs_state uuid instr
   | <span data-count="535">I</span>64 instr -&gt; eval_i64 env abs_state uuid instr
   | <span data-count="37">F</span>32 instr -&gt; eval_f32 env abs_state uuid instr
   | <span data-count="69">F</span>64 instr -&gt; eval_f64 env abs_state uuid instr

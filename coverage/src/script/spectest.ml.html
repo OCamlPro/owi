@@ -666,26 +666,26 @@
 let extern_m =
   let print () = <span data-count="1">C</span>oncrete_choice.return () in
   let print_i32 i =
-    <span data-count="21">F</span>mt.pr "%li@\n%!" i;
-    <span data-count="21">C</span>oncrete_choice.return ()
+    <span data-count="23">F</span>mt.pr "%li@\n%!" i;
+    <span data-count="23">C</span>oncrete_choice.return ()
   in
   let print_i64 i =
     <span data-count="2">F</span>mt.pr "%Li@\n%!" i;
     <span data-count="2">C</span>oncrete_choice.return ()
   in
   let print_f32 f =
-    <span data-count="6">F</span>mt.pr "%a@\n%!" Float32.pp f;
-    <span data-count="6">C</span>oncrete_choice.return ()
+    <span data-count="8">F</span>mt.pr "%a@\n%!" Float32.pp f;
+    <span data-count="8">C</span>oncrete_choice.return ()
   in
   let print_f64 f =
     <span data-count="10">F</span>mt.pr "%a@\n%!" Float64.pp f;
     <span data-count="10">C</span>oncrete_choice.return ()
   in
   let print_i32_f32 i f =
-    <span data-count="4">l</span>et open Concrete_choice in
-    let* () = print_i3<span data-count="4">2</span> i in
-    <span data-count="4">l</span>et* () = print_f3<span data-count="4">2</span> f in
-    <span data-count="4">r</span>eturn ()
+    <span data-count="6">l</span>et open Concrete_choice in
+    let* () = print_i3<span data-count="6">2</span> i in
+    <span data-count="6">l</span>et* () = print_f3<span data-count="6">2</span> f in
+    <span data-count="6">r</span>eturn ()
   in
   let print_f64_f64 f1 f2 =
     <span data-count="2">l</span>et open Concrete_choice in

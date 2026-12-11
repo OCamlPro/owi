@@ -795,7 +795,7 @@ let of_bits x = <span data-count="14590">x</span>
 
 let to_bits x = <span data-count="16465">x</span>
 
-let is_inf x = <span data-count="52657">I</span>nt64.e<span data-count="52657">q</span> x pos_in<span data-count="10">f</span> || Int64.eq x neg_inf
+let is_inf x = <span data-count="52659">I</span>nt64.e<span data-count="52659">q</span> x pos_in<span data-count="10">f</span> || Int64.eq x neg_inf
 
 let is_nan x =
   <span data-count="5405">l</span>et xf = Int64.float_of_bits x in
@@ -954,26 +954,26 @@ let le x y =
  * Compare mantissa of two floats in string representation (hex or dec).
  * This is a gross hack to detect rounding during parsing of floats.
  *)
-let is_hex = <span data-count="1528381">f</span>unction <span data-count="1140494">'</span>0' .. '9' | <span data-count="264068">'</span>A' .. 'F' -&gt; true | <span data-count="123819">_</span> -&gt; false
+let is_hex = <span data-count="1528385">f</span>unction <span data-count="1140498">'</span>0' .. '9' | <span data-count="264068">'</span>A' .. 'F' -&gt; true | <span data-count="123819">_</span> -&gt; false
 
-let is_exp hex c = <span data-count="3038810">C</span>har.compar<span data-count="3038810">e</span> c (if hex then <span data-count="2867974">'</span>P' else <span data-count="170836">'</span>E') = 0
+let is_exp hex c = <span data-count="3038818">C</span>har.compar<span data-count="3038818">e</span> c (if hex then <span data-count="2867982">'</span>P' else <span data-count="170836">'</span>E') = 0
 
-let at_end hex s i = <span data-count="3128936">i</span> = String.lengt<span data-count="3128936">h</span> <span data-count="90126">s</span> || is_exp hex s.[i]
+let at_end hex s i = <span data-count="3128960">i</span> = String.lengt<span data-count="3128960">h</span> <span data-count="90142">s</span> || is_exp hex s.[i]
 
 let rec skip_non_hex s i =
   (* to skip sign, 'x', '.', '_', etc. *)
-  <span data-count="1615094">i</span>f at_en<span data-count="1615094">d</span> true s <span data-count="86713">i</span> || is_he<span data-count="1528381">x</span> s.[i<span data-count="1404562">]</span> then <span data-count="1491275">i</span> else <span data-count="123819">s</span>kip_non_hex s (i + 1)
+  <span data-count="1615106">i</span>f at_en<span data-count="1615106">d</span> true s <span data-count="86721">i</span> || is_he<span data-count="1528385">x</span> s.[i<span data-count="1404566">]</span> then <span data-count="1491287">i</span> else <span data-count="123819">s</span>kip_non_hex s (i + 1)
 
 let rec skip_zeroes s i =
-  <span data-count="587575">l</span>et i' = skip_non_hex s i in
-  <span data-count="587575">i</span>f at_en<span data-count="587575">d</span> true s i<span data-count="24701">'</span> || Char.compar<span data-count="562874">e</span> s.[i'] '0' &lt;&gt; <span data-count="146760">0</span> then <span data-count="171461">i</span>'
-  else <span data-count="416114">s</span>kip_zeroes s (i' + 1)
+  <span data-count="587583">l</span>et i' = skip_non_hex s i in
+  <span data-count="587583">i</span>f at_en<span data-count="587583">d</span> true s i<span data-count="24705">'</span> || Char.compar<span data-count="562878">e</span> s.[i'] '0' &lt;&gt; <span data-count="146760">0</span> then <span data-count="171465">i</span>'
+  else <span data-count="416118">s</span>kip_zeroes s (i' + 1)
 
 let rec compare_mantissa_str' hex s1 i1 s2 i2 =
-  <span data-count="451850">l</span>et i1' = skip_non_hex s1 i1 in
-  <span data-count="451850">l</span>et i2' = skip_non_hex s2 i2 in
-  <span data-count="451850">m</span>atch (at_en<span data-count="451850">d</span> hex s1 i1', at_en<span data-count="451850">d</span> hex s2 i2') with
-  | <span data-count="22673">t</span>rue, true -&gt; 0
+  <span data-count="451852">l</span>et i1' = skip_non_hex s1 i1 in
+  <span data-count="451852">l</span>et i2' = skip_non_hex s2 i2 in
+  <span data-count="451852">m</span>atch (at_en<span data-count="451852">d</span> hex s1 i1', at_en<span data-count="451852">d</span> hex s2 i2') with
+  | <span data-count="22675">t</span>rue, true -&gt; 0
   | <span data-count="21740">t</span>rue, false -&gt; if at_end hex s2 (skip_zeroe<span data-count="21740">s</span> s2 i2') then <span data-count="12137">0</span> else <span data-count="9603">-</span>1
   | <span data-count="827">f</span>alse, true -&gt; if at_end hex s1 (skip_zeroe<span data-count="827">s</span> s1 i1') then <span data-count="723">0</span> else <span data-count="104">1</span>
   | <span data-count="406610">f</span>alse, false -&gt; (
@@ -982,9 +982,9 @@ let rec compare_mantissa_str' hex s1 i1 s2 i2 =
     | <span data-count="7407">n</span> -&gt; n )
 
 let compare_mantissa_str hex s1 s2 =
-  <span data-count="52647">l</span>et s1' = String.uppercase_ascii s1 in
-  <span data-count="52647">l</span>et s2' = String.uppercase_ascii s2 in
-  <span data-count="52647">c</span>ompare_mantissa_str' hex s1' (skip_zeroe<span data-count="52647">s</span> s1' 0) s2' (skip_zeroe<span data-count="52647">s</span> s2' 0)
+  <span data-count="52649">l</span>et s1' = String.uppercase_ascii s1 in
+  <span data-count="52649">l</span>et s2' = String.uppercase_ascii s2 in
+  <span data-count="52649">c</span>ompare_mantissa_str' hex s1' (skip_zeroe<span data-count="52649">s</span> s1' 0) s2' (skip_zeroe<span data-count="52649">s</span> s2' 0)
 
 (*
  * Convert a string to a float in target precision by going through
@@ -996,29 +996,29 @@ let compare_mantissa_str hex s1 s2 =
  *)
 let float_of_string_prevent_double_rounding s =
   (* First parse to a 64 bit float. *)
-  <span data-count="52657">l</span>et z =
-    match float_of_string_opt s with None -&gt; assert false | <span data-count="52657">S</span>ome z -&gt; z
+  <span data-count="52659">l</span>et z =
+    match float_of_string_opt s with None -&gt; assert false | <span data-count="52659">S</span>ome z -&gt; z
   in
   (* If value is already infinite we are done. *)
-  if Float.equal (abs_floa<span data-count="52657">t</span> z) (1.0 /. 0.0) then <span data-count="10">z</span>
+  if Float.equal (abs_floa<span data-count="52659">t</span> z) (1.0 /. 0.0) then <span data-count="10">z</span>
   else
     (* Else, bit twiddling to see what rounding to target precision will do. *)
-    <span data-count="52647">l</span>et open Int64 in
+    <span data-count="52649">l</span>et open Int64 in
     let bits = bits_of_float z in
-    <span data-count="52647">l</span>et lsb = shift_left 1L 0 in
+    <span data-count="52649">l</span>et lsb = shift_left 1L 0 in
     (* Check for tie, i.e. whether the bits right of target LSB are 10000... *)
-    <span data-count="52647">l</span>et tie = shift_right lsb 1 in
-    <span data-count="52647">l</span>et mask = lognot (shift_lef<span data-count="52647">t</span> (-1L) 0) in
+    <span data-count="52649">l</span>et tie = shift_right lsb 1 in
+    <span data-count="52649">l</span>et mask = lognot (shift_lef<span data-count="52649">t</span> (-1L) 0) in
     (* If we have no tie, we are good. *)
-    <span data-count="52647">i</span>f Int64.ne (logan<span data-count="52647">d</span> bits mask) tie then <span data-count="0">z</span>
+    <span data-count="52649">i</span>f Int64.ne (logan<span data-count="52649">d</span> bits mask) tie then <span data-count="0">z</span>
     else
       (* Else, define epsilon to be the value of the tie bit. *)
-      <span data-count="52647">l</span>et exp = float_of_bits (logan<span data-count="52647">d</span> bits 0xfff0_0000_0000_0000L) in
-      <span data-count="52647">l</span>et eps = float_of_bit<span data-count="52647">s</span> (logo<span data-count="52647">r</span> tie (bits_of_floa<span data-count="52647">t</span> exp)) -. exp in
+      <span data-count="52649">l</span>et exp = float_of_bits (logan<span data-count="52649">d</span> bits 0xfff0_0000_0000_0000L) in
+      <span data-count="52649">l</span>et eps = float_of_bit<span data-count="52649">s</span> (logo<span data-count="52649">r</span> tie (bits_of_floa<span data-count="52649">t</span> exp)) -. exp in
       (* Convert 64 bit float back to string to compare to input. *)
       let hex = String.contains s 'x' in
-      <span data-count="52647">l</span>et s' =
-        if not hex then <span data-count="9047">F</span>mt.st<span data-count="9047">r</span> "%.*g" (String.lengt<span data-count="9047">h</span> s) z
+      <span data-count="52649">l</span>et s' =
+        if not hex then <span data-count="9049">F</span>mt.st<span data-count="9049">r</span> "%.*g" (String.lengt<span data-count="9049">h</span> s) z
         else
           <span data-count="43600">l</span>et m =
             logor (logan<span data-count="43600">d</span> bits 0xf_ffff_ffff_ffffL) 0x10_0000_0000_0000L
@@ -1045,12 +1045,12 @@ let float_of_string_prevent_double_rounding s =
       match compare_mantissa_str hex s s' with
       | <span data-count="16139">-</span>1 -&gt; z -. eps
       | <span data-count="222">1</span> -&gt; z +. eps
-      | <span data-count="36286">_</span> -&gt; z
+      | <span data-count="36288">_</span> -&gt; z
 
 let of_signless_string s =
-  <span data-count="66062">i</span>f String.equal s "inf" then <span data-count="5228">p</span>os_inf
-  else <span data-count="60834">i</span>f String.equal s "nan" then <span data-count="4160">p</span>os_nan
-  else <span data-count="56674">i</span>f String.lengt<span data-count="56674">h</span> s &gt; 6 &amp;&amp; <span data-count="42003">S</span>tring.equa<span data-count="42003">l</span> (String.su<span data-count="42003">b</span> s 0 6) "nan:0x" then
+  <span data-count="66064">i</span>f String.equal s "inf" then <span data-count="5228">p</span>os_inf
+  else <span data-count="60836">i</span>f String.equal s "nan" then <span data-count="4160">p</span>os_nan
+  else <span data-count="56676">i</span>f String.lengt<span data-count="56676">h</span> s &gt; 6 &amp;&amp; <span data-count="42003">S</span>tring.equa<span data-count="42003">l</span> (String.su<span data-count="42003">b</span> s 0 6) "nan:0x" then
     <span data-count="4017">l</span>et x = Int64.of_string_exn (String.su<span data-count="4017">b</span> s 4 (String.lengt<span data-count="4017">h</span> s - 4)) in
     <span data-count="4017">i</span>f Int64.eq x Int64.zero then <span data-count="2">F</span>mt.failwith "nan payload must not be zero"
     else <span data-count="4015">i</span>f Int64.ne (Int64.logan<span data-count="4015">d</span> x bare_nan) Int64.zero then
@@ -1059,16 +1059,16 @@ let of_signless_string s =
       <span data-count="0">F</span>mt.failwith "nan payload must not overlap with sign bit"
     else <span data-count="4012">I</span>nt64.logor x bare_nan
   else
-    <span data-count="52657">l</span>et s' = String.concat "" (String.split_on_cha<span data-count="52657">r</span> '_' s) in
-    <span data-count="52657">l</span>et x = of_float (float_of_string_prevent_double_roundin<span data-count="52657">g</span> s') in
-    <span data-count="52657">i</span>f is_inf x then <span data-count="10">F</span>mt.failwith "of_string" else <span data-count="52647">x</span>
+    <span data-count="52659">l</span>et s' = String.concat "" (String.split_on_cha<span data-count="52659">r</span> '_' s) in
+    <span data-count="52659">l</span>et x = of_float (float_of_string_prevent_double_roundin<span data-count="52659">g</span> s') in
+    <span data-count="52659">i</span>f is_inf x then <span data-count="10">F</span>mt.failwith "of_string" else <span data-count="52649">x</span>
 
 let of_string_exn s =
-  <span data-count="66062">i</span>f String.equal s "" then <span data-count="0">F</span>mt.failwith "of_string_exn"
-  else <span data-count="66062">i</span>f Char.equa<span data-count="66062">l</span> s.[0] '+<span data-count="447">'</span> || Char.equa<span data-count="65615">l</span> s.[0] '-<span data-count="23389">'</span> then
+  <span data-count="66064">i</span>f String.equal s "" then <span data-count="0">F</span>mt.failwith "of_string_exn"
+  else <span data-count="66064">i</span>f Char.equa<span data-count="66064">l</span> s.[0] '+<span data-count="447">'</span> || Char.equa<span data-count="65617">l</span> s.[0] '-<span data-count="23389">'</span> then
     <span data-count="23836">l</span>et x = of_signless_string (String.su<span data-count="23836">b</span> s 1 (String.lengt<span data-count="23836">h</span> s - 1)) in
     <span data-count="23831">i</span>f Char.equal s.[0] '+' then <span data-count="447">x</span> else <span data-count="23384">n</span>eg x
-  else <span data-count="42226">o</span>f_signless_string s
+  else <span data-count="42228">o</span>f_signless_string s
 
 let of_string s = <span data-count="0">t</span>ry Some (of_string_ex<span data-count="0">n</span> s) with <span data-count="0">F</span>ailure _ -&gt; None
 

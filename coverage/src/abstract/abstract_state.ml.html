@@ -128,17 +128,17 @@ let pp : t Fmt.t =
     (Abstract_locals.to_list state.locals |&gt; <span data-count="0">L</span>ist.ma<span data-count="0">p</span> snd)
 
 let empty () =
-  <span data-count="75">l</span>et ctx = Abstract_domain.root_context () in
-  <span data-count="75">l</span>et stack = Abstract_stack.empty in
+  <span data-count="77">l</span>et ctx = Abstract_domain.root_context () in
+  <span data-count="77">l</span>et stack = Abstract_stack.empty in
   let locals = Abstract_locals.empty in
   let func_rt = [] in
   let invariant = Abstract_invariant.empty () in
-  <span data-count="75">l</span>et call_stack = [] in
+  <span data-count="77">l</span>et call_stack = [] in
   { ctx; stack; locals; func_rt; invariant; call_stack }
 
 let empty_exec_state ~ctx ~stack =
-  <span data-count="1354">l</span>et invariant = Abstract_invariant.empty () in
-  <span data-count="1354">l</span>et locals = Abstract_locals.empty in
+  <span data-count="1356">l</span>et invariant = Abstract_invariant.empty () in
+  <span data-count="1356">l</span>et locals = Abstract_locals.empty in
   let func_rt = [] in
   let call_stack = [] in
   { ctx; stack; locals; func_rt; invariant; call_stack }

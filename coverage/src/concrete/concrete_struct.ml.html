@@ -96,14 +96,14 @@ type 'value t =
 let fresh_id =
   let obj_id_counter = ref ~<span data-count="979">-</span>1 in
   fun () -&gt;
-    <span data-count="83">i</span>ncr obj_id_counter;
-    <span data-count="83">!</span>obj_id_counter
+    <span data-count="85">i</span>ncr obj_id_counter;
+    <span data-count="85">!</span>obj_id_counter
 
-let new_with type_id fields = <span data-count="83">{</span> obj_id = fresh_i<span data-count="83">d</span> (); type_id; fields }
+let new_with type_id fields = <span data-count="85">{</span> obj_id = fresh_i<span data-count="85">d</span> (); type_id; fields }
 
 let get_type { type_id; _ } = <span data-count="173">S</span>ome type_id
 
-let get_field { fields; _ } idx = <span data-count="28">f</span>ields.(idx)
+let get_field { fields; _ } idx = <span data-count="30">f</span>ields.(idx)
 
 let set_field s idx v = <span data-count="4">s</span>.fields.(idx) &lt;- v
 

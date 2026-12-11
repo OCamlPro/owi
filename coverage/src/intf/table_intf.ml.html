@@ -54,6 +54,7 @@
 <a id="L30"></a><span > </span>
 <a id="L31"></a><span > </span>
 <a id="L32"></a><span > </span>
+<a id="L33"></a><span > </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -90,6 +91,7 @@
 <a href="#L30">30</a>
 <a href="#L31">31</a>
 <a href="#L32">32</a>
+<a href="#L33">33</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -119,7 +121,8 @@ module type T = sig
   val copy :
     t_src:t -&gt; t_dst:t -&gt; src:Int32.t -&gt; dst:Int32.t -&gt; len:Int32.t -&gt; t
 
-  val init : Binary.Table.Type.t -&gt; t
+  (** A new table of the given type, filled with nulls of [null_heap_type]. *)
+  val init : null_heap_type:Binary.heap_type -&gt; Binary.Table.Type.t -&gt; t
 
   val pp : t Fmt.t
 end

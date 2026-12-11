@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <title>text.ml &mdash; Coverage report</title>
-    <meta name="description" content="29.08% coverage in src/ir/text.ml">
+    <meta name="description" content="29.33% coverage in src/ir/text.ml">
     <link rel="stylesheet" href="../../coverage.css"/>
     <script src="../../highlight.pack.js"></script>
     <script>hljs.initHighlightingOnLoad();</script>
@@ -15,7 +15,7 @@
           <span class="dirname">src/ir/</span>text.ml
         </a>
       </h1>
-      <h2>29.08%</h2>
+      <h2>29.33%</h2>
     </div>
     <div id="navbar">
       <span class="unvisited" style="top:1.30%"></span>
@@ -34,7 +34,6 @@
       <span class="unvisited" style="top:5.31%"></span>
       <span class="unvisited" style="top:5.36%"></span>
       <span class="some-visited" style="top:5.85%"></span>
-      <span class="unvisited" style="top:7.36%"></span>
       <span class="unvisited" style="top:7.42%"></span>
       <span class="unvisited" style="top:7.47%"></span>
       <span class="unvisited" style="top:7.53%"></span>
@@ -45,7 +44,6 @@
       <span class="unvisited" style="top:7.85%"></span>
       <span class="unvisited" style="top:7.90%"></span>
       <span class="unvisited" style="top:8.01%"></span>
-      <span class="unvisited" style="top:8.39%"></span>
       <span class="unvisited" style="top:9.31%"></span>
       <span class="some-visited" style="top:9.37%"></span>
       <span class="unvisited" style="top:9.42%"></span>
@@ -716,7 +714,7 @@
 <a id="L133"></a><span > </span>
 <a id="L134"></a><span > </span>
 <a id="L135"></a><span > </span>
-<a id="L136"></a><span class="unvisited"> </span>
+<a id="L136"></a><span class="visited"> </span>
 <a id="L137"></a><span class="unvisited"> </span>
 <a id="L138"></a><span class="unvisited"> </span>
 <a id="L139"></a><span class="unvisited"> </span>
@@ -735,7 +733,7 @@
 <a id="L152"></a><span class="visited"> </span>
 <a id="L153"></a><span class="visited"> </span>
 <a id="L154"></a><span class="visited"> </span>
-<a id="L155"></a><span class="unvisited"> </span>
+<a id="L155"></a><span class="visited"> </span>
 <a id="L156"></a><span class="visited"> </span>
 <a id="L157"></a><span class="visited"> </span>
 <a id="L158"></a><span class="visited"> </span>
@@ -4296,11 +4294,11 @@ type indice =
   | Text of string
   | Raw of int
 
-let pp_id ppf id = <span data-count="394">p</span>f ppf "$%s" id
+let pp_id ppf id = <span data-count="396">p</span>f ppf "$%s" id
 
 let pp_id_opt ppf = function <span data-count="1004">N</span>one -&gt; () | <span data-count="254">S</span>ome i -&gt; pf ppf " %a" pp_id i
 
-let pp_indice ppf = function <span data-count="603">R</span>aw u -&gt; int ppf u | <span data-count="140">T</span>ext i -&gt; pp_id ppf i
+let pp_indice ppf = function <span data-count="612">R</span>aw u -&gt; int ppf u | <span data-count="142">T</span>ext i -&gt; pp_id ppf i
 
 let pp_indice_not0 ppf = function
   | <span data-count="0">T</span>ext i -&gt; pp_id ppf i
@@ -4310,8 +4308,8 @@ let pp_indice_not0 ppf = function
 let pp_indice_opt ppf = function <span data-count="32">N</span>one -&gt; () | <span data-count="3">S</span>ome i -&gt; pp_indice ppf i
 
 let compare_indice id1 id2 =
-  <span data-count="232">m</span>atch (id1, id2) with
-  | <span data-count="225">T</span>ext s1, Text s2 -&gt; String.compare s1 s2
+  <span data-count="243">m</span>atch (id1, id2) with
+  | <span data-count="236">T</span>ext s1, Text s2 -&gt; String.compare s1 s2
   | <span data-count="5">R</span>aw i1, Raw i2 -&gt; Int.compare i1 i2
   | <span data-count="2">T</span>ext _, Raw _ -&gt; 1
   | <span data-count="0">R</span>aw _, Text _ -&gt; -1
@@ -4324,16 +4322,16 @@ type nonrec num_type =
   | V128
 
 let pp_num_type ppf = function
-  | <span data-count="3116">I</span>32 -&gt; pf ppf "i32"
-  | <span data-count="641">I</span>64 -&gt; pf ppf "i64"
-  | <span data-count="706">F</span>32 -&gt; pf ppf "f32"
-  | <span data-count="394">F</span>64 -&gt; pf ppf "f64"
+  | <span data-count="3118">I</span>32 -&gt; pf ppf "i32"
+  | <span data-count="642">I</span>64 -&gt; pf ppf "i64"
+  | <span data-count="707">F</span>32 -&gt; pf ppf "f32"
+  | <span data-count="395">F</span>64 -&gt; pf ppf "f64"
   | <span data-count="1093">V</span>128 -&gt; pf ppf "v128"
 
 let num_type_eq t1 t2 =
-  <span data-count="1659630">m</span>atch (t1, t2) with
-  | <span data-count="1500307">I</span>32, I32 | <span data-count="48058">I</span>64, I64 | <span data-count="47536">F</span>32, F32 | <span data-count="48302">F</span>64, F64 | <span data-count="6236">V</span>128, V128 -&gt; true
-  | <span data-count="9191">(</span><span data-count="3146">I</span>32 | <span data-count="1750">I</span>64 | <span data-count="1314">F</span>32 | <span data-count="2870">F</span>64 | <span data-count="111">V</span>128), _ -&gt; false
+  <span data-count="1659732">m</span>atch (t1, t2) with
+  | <span data-count="1500359">I</span>32, I32 | <span data-count="48060">I</span>64, I64 | <span data-count="47548">F</span>32, F32 | <span data-count="48305">F</span>64, F64 | <span data-count="6236">V</span>128, V128 -&gt; true
+  | <span data-count="9224">(</span><span data-count="3170">I</span>32 | <span data-count="1750">I</span>64 | <span data-count="1319">F</span>32 | <span data-count="2874">F</span>64 | <span data-count="111">V</span>128), _ -&gt; false
 
 let compare_num_type t1 t2 =
   <span data-count="0">l</span>et to_int = function
@@ -4353,7 +4351,7 @@ type nonrec mut =
   | Const
   | Var
 
-let is_mut = function <span data-count="843">C</span>onst -&gt; false | <span data-count="328">V</span>ar -&gt; true
+let is_mut = function <span data-count="853">C</span>onst -&gt; false | <span data-count="328">V</span>ar -&gt; true
 
 let pp_mut fmt = function
   | <span data-count="0">C</span>onst -&gt; Fmt.pf fmt "const"
@@ -4415,7 +4413,7 @@ type heap_type =
   | NoExtern_ht
 
 let pp_heap_type fmt = function
-  | <span data-count="0">T</span>ypeUse id -&gt; pf fmt "%a" pp_indice id
+  | <span data-count="2">T</span>ypeUse id -&gt; pf fmt "%a" pp_indice id
   | <span data-count="0">A</span>ny_ht -&gt; pf fmt "any"
   | <span data-count="0">E</span>q_ht -&gt; pf fmt "eq"
   | <span data-count="0">I</span>31_ht -&gt; pf fmt "i31"
@@ -4430,11 +4428,11 @@ let pp_heap_type fmt = function
   | <span data-count="0">N</span>oExtern_ht -&gt; pf fmt "noextern"
 
 let heap_type_eq t1 t2 =
-  <span data-count="1048">m</span>atch (t1, t2) with
-  | <span data-count="372">F</span>unc_ht, Func_ht
-  | <span data-count="89">E</span>xtern_ht, Extern_ht
-  | <span data-count="51">A</span>ny_ht, Any_ht
-  | <span data-count="0">E</span>q_ht, Eq_ht
+  <span data-count="1081">m</span>atch (t1, t2) with
+  | <span data-count="373">F</span>unc_ht, Func_ht
+  | <span data-count="91">E</span>xtern_ht, Extern_ht
+  | <span data-count="65">A</span>ny_ht, Any_ht
+  | <span data-count="1">E</span>q_ht, Eq_ht
   | <span data-count="4">I</span>31_ht, I31_ht
   | <span data-count="111">S</span>truct_ht, Struct_ht
   | <span data-count="5">A</span>rray_ht, Array_ht
@@ -4444,11 +4442,11 @@ let heap_type_eq t1 t2 =
   | <span data-count="1">N</span>oExn_ht, NoExn_ht
   | <span data-count="7">N</span>oExtern_ht, NoExtern_ht -&gt;
     true
-  | <span data-count="232">T</span>ypeUse id1, TypeUse id2 -&gt; compare_indic<span data-count="232">e</span> id1 id2 = 0
-  | <span data-count="160">_</span>, _ -&gt; false
+  | <span data-count="243">T</span>ypeUse id1, TypeUse id2 -&gt; compare_indic<span data-count="243">e</span> id1 id2 = 0
+  | <span data-count="164">_</span>, _ -&gt; false
 
 let is_subtype_heap_type t1 t2 =
-  <span data-count="244">h</span>eap_type_e<span data-count="244">q</span> t1 t<span data-count="241">2</span>
+  <span data-count="245">h</span>eap_type_e<span data-count="245">q</span> t1 t<span data-count="241">2</span>
   ||
   match (t1, t2) with
   | <span data-count="0">N</span>one_ht, (<span data-count="0">I</span>31_ht | <span data-count="0">S</span>truct_ht | <span data-count="0">A</span>rray_ht | <span data-count="0">E</span>q_ht | <span data-count="0">A</span>ny_ht)
@@ -4459,7 +4457,7 @@ let is_subtype_heap_type t1 t2 =
   | <span data-count="0">N</span>oExn_ht, Exn_ht
   | <span data-count="0">T</span>ypeUse _, Func_ht -&gt;
     true
-  | <span data-count="1">_</span> -&gt; fals<span data-count="2">e</span>
+  | <span data-count="2">_</span> -&gt; fals<span data-count="2">e</span>
 
 let compare_heap_type t1 t2 =
   (* TODO: this is wrong *)
@@ -4506,14 +4504,14 @@ let compare_heap_type t1 t2 =
 type nonrec ref_type = nullable * heap_type
 
 let pp_ref_type ppf (n, ht) =
-  <span data-count="12">m</span>atch n with
-  | <span data-count="2">N</span>o_null -&gt; pf ppf "(ref %a)" pp_heap_type ht
-  | <span data-count="10">N</span>ull -&gt; pf ppf "(ref null %a)" pp_heap_type ht
+  <span data-count="14">m</span>atch n with
+  | <span data-count="3">N</span>o_null -&gt; pf ppf "(ref %a)" pp_heap_type ht
+  | <span data-count="11">N</span>ull -&gt; pf ppf "(ref null %a)" pp_heap_type ht
 
 let ref_type_eq t1 t2 =
-  <span data-count="851">m</span>atch (t1, t2) with
-  | <span data-count="604">(</span>Null, t1), (Null, t2) | <span data-count="200">(</span>No_null, t1), (No_null, t2) -&gt; heap_type_eq t1 t2
-  | <span data-count="47">_</span> -&gt; false
+  <span data-count="891">m</span>atch (t1, t2) with
+  | <span data-count="618">(</span>Null, t1), (Null, t2) | <span data-count="218">(</span>No_null, t1), (No_null, t2) -&gt; heap_type_eq t1 t2
+  | <span data-count="55">_</span> -&gt; false
 
 let is_subtype_ref_type t1 t2 =
   <span data-count="0">m</span>atch (t1, t2) with
@@ -4548,10 +4546,10 @@ let pp_val_type fmt = function
   | <span data-count="0">R</span>ef_type t -&gt; pp_ref_type fmt t
 
 let val_type_eq t1 t2 =
-  <span data-count="45331">m</span>atch (t1, t2) with
-  | <span data-count="43918">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
-  | <span data-count="851">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
-  | <span data-count="562">_</span>, _ -&gt; false
+  <span data-count="45487">m</span>atch (t1, t2) with
+  | <span data-count="44026">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
+  | <span data-count="891">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
+  | <span data-count="570">_</span>, _ -&gt; false
 
 let is_subtype_val_type t1 t2 =
   <span data-count="0">m</span>atch (t1, t2) with
@@ -4583,7 +4581,7 @@ type nonrec param = string option * val_type
 
 let pp_param ppf (id, vt) = <span data-count="248">p</span>f ppf "(param%a %a)" pp_id_opt id pp_val_type vt
 
-let param_eq (_, t1) (_, t2) = <span data-count="24616">v</span>al_type_eq t1 t2
+let param_eq (_, t1) (_, t2) = <span data-count="24673">v</span>al_type_eq t1 t2
 
 let compare_param (_, t1) (_, t2) = <span data-count="0">c</span>ompare_val_type t1 t2
 
@@ -4591,7 +4589,7 @@ type nonrec param_type = param list
 
 let pp_param_type ppf params = <span data-count="124">l</span>ist ~sep:sp pp_param ppf params
 
-let param_type_eq t1 t2 = <span data-count="55337">L</span>ist.equal param_eq t1 t2
+let param_type_eq t1 t2 = <span data-count="55533">L</span>ist.equal param_eq t1 t2
 
 let compare_param_type t1 t2 = <span data-count="0">L</span>ist.compare compare_param t1 t2
 
@@ -4601,7 +4599,7 @@ let pp_result_ ppf vt = <span data-count="127">p</span>f ppf "(result %a)" pp_va
 
 let pp_result_type ppf results = <span data-count="127">l</span>ist ~sep:sp pp_result_ ppf results
 
-let result_type_eq t1 t2 = <span data-count="31349">L</span>ist.equal val_type_eq t1 t2
+let result_type_eq t1 t2 = <span data-count="31488">L</span>ist.equal val_type_eq t1 t2
 
 let compare_result_type t1 t2 = <span data-count="0">L</span>ist.compare compare_val_type t1 t2
 
@@ -4620,7 +4618,7 @@ let pp_func_type ppf (params, results) =
     results
 
 let func_type_eq (pt1, rt1) (pt2, rt2) =
-  <span data-count="55337">p</span>aram_type_e<span data-count="55337">q</span> pt1 pt2 &amp;&amp; <span data-count="31349">r</span>esult_type_eq rt1 rt2
+  <span data-count="55533">p</span>aram_type_e<span data-count="55533">q</span> pt1 pt2 &amp;&amp; <span data-count="31488">r</span>esult_type_eq rt1 rt2
 
 type field_type = mut * storage_type
 

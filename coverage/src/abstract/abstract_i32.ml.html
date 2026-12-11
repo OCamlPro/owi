@@ -246,7 +246,7 @@ let[@inline] to_binary x = <span data-count="181">x</span>
 
 let unknown ctx = <span data-count="96">A</span>bstract_domain.binary_unknown ~size ctx
 
-let eq ctx i1 i2 = <span data-count="1056">A</span>bstract_domain.Binary_Forward.beq ~size ctx i1 i2
+let eq ctx i1 i2 = <span data-count="1058">A</span>bstract_domain.Binary_Forward.beq ~size ctx i1 i2
 
 let ne ctx i1 i2 = <span data-count="16">A</span>bstract_boolean.not ctx (e<span data-count="16">q</span> ctx i1 i2)
 
@@ -259,7 +259,7 @@ let to_boolean ctx x =
   <span data-count="338">A</span>bstract_boolean.not ctx b
 
 let of_int32 ctx i =
-  <span data-count="2795">A</span>bstract_domain.Binary_Forward.biconst ~size (Z.of_int32_unsigne<span data-count="2795">d</span> i) ctx
+  <span data-count="2799">A</span>bstract_domain.Binary_Forward.biconst ~size (Z.of_int32_unsigne<span data-count="2799">d</span> i) ctx
 
 let of_int ctx i = <span data-count="0">A</span>bstract_domain.Binary_Forward.biconst ~size (Z.of_in<span data-count="0">t</span> i) ctx
 

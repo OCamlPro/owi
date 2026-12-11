@@ -649,11 +649,11 @@ let enable () = <span data-count="0">e</span>nabled := true
 let is_enabled () = <span data-count="0">!</span>enabled
 
 let record_wasm_step
-  ?(inputs : (string * Abstract_interpreter_state.t option) list = <span data-count="9575">[</span>])
-  ?(converged : bool option = <span data-count="9579">N</span>one) (kind : kind)
+  ?(inputs : (string * Abstract_interpreter_state.t option) list = <span data-count="9581">[</span>])
+  ?(converged : bool option = <span data-count="9585">N</span>one) (kind : kind)
   (state : Abstract_interpreter_state.t option)
   (instr : Binary.instr Annotated.t) =
-  <span data-count="9653">i</span>f not !enabled then <span data-count="9653">(</span>)
+  <span data-count="9659">i</span>f not !enabled then <span data-count="9659">(</span>)
   else
     <span data-count="0">l</span>et id = !next_id in
     incr next_id;
@@ -687,7 +687,7 @@ let record_wasm_step
     events := Wasm ev :: !events
 
 let record_wasm_jt ~(jm : Abstract_jump_map.t) =
-  <span data-count="5634">i</span>f not !enabled then <span data-count="5634">(</span>)
+  <span data-count="5636">i</span>f not !enabled then <span data-count="5636">(</span>)
   else <span data-count="0">m</span>atch !events with <span data-count="0">W</span>asm ev :: _ -&gt; ev.jm &lt;- jm | _ -&gt; assert false
 
 let record_wasm_warning ~instr_id ~message =
@@ -695,7 +695,7 @@ let record_wasm_warning ~instr_id ~message =
   else <span data-count="0">p</span>ending_warnings := (instr_id, message) :: !pending_warnings
 
 let record_wast_cmd kind cmd =
-  <span data-count="2840">i</span>f not !enabled then <span data-count="2840">(</span>)
+  <span data-count="2848">i</span>f not !enabled then <span data-count="2848">(</span>)
   else
     <span data-count="0">l</span>et id = !next_id in
     incr next_id;
@@ -710,7 +710,7 @@ let record_wast_cmd kind cmd =
     pending_test_res := None
 
 let record_wast_test_res test_res =
-  <span data-count="7670">i</span>f not !enabled then <span data-count="7670">(</span>) else <span data-count="0">p</span>ending_test_res := Some test_res
+  <span data-count="7711">i</span>f not !enabled then <span data-count="7711">(</span>) else <span data-count="0">p</span>ending_test_res := Some test_res
 
 let json_of_string_list l : Yojson.Safe.t =
   <span data-count="0">`</span>List (List.ma<span data-count="0">p</span> (fun s -&gt; <span data-count="0">`</span>String s) l)
