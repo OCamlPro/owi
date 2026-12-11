@@ -11,10 +11,11 @@
 #define ldbltype double
 #endif
 
-__attribute__((import_module("owi"), import_name("abort"))) void
-owi_abort(void);
+__attribute__((import_module("owi"), import_name("assert"))) void
+owi_assert(int);
 
-void abort(void) { owi_abort(); }
+/* A bug, unless wrapped by --testcomp (see __wrap_abort). */
+void abort(void) { owi_assert(0); }
 
 __attribute__((import_module("owi"), import_name("exit"))) void owi_exit(int);
 

@@ -90,8 +90,7 @@ __attribute__((import_module("owi"), import_name("close_scope"))) void owi_close
 
 __attribute__((import_module("owi"), import_name("assume"))) void owi_assume(int);
 __attribute__((import_module("owi"), import_name("assert"))) void owi_assert(int);
-// TODO: do we need these two ? we already have abort and exit in stdlib that are exactly the same
-__attribute__((import_module("owi"), import_name("abort"))) void abort(void);
+// TODO: do we need this one ? we already have exit in stdlib that is exactly the same
 __attribute__((import_module("owi"), import_name("exit"))) void exit(int);
 
 #ifdef __cplusplus
