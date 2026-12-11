@@ -125,8 +125,8 @@ module C = struct
 
     outs
 
-  let files_to_wasm_file ~arch ~eacsl ~entry_point ~includes ~opt_lvl ~out_file
-    ~property ~workspace (files : Fpath.t list) : Fpath.t Result.t =
+  let files_to_wasm_file ~testcomp ~arch ~eacsl ~entry_point ~includes ~opt_lvl
+    ~out_file ~property ~workspace (files : Fpath.t list) : Fpath.t Result.t =
     let includes = Cmd_utils.c_files_location @ includes in
     let* files =
       if eacsl then instrument_files_with_eacsl ~includes files else Ok files
@@ -163,7 +163,9 @@ module C = struct
             ; "-Wl,-mllvm,-wasm-enable-sjlj"
             ; "-Wl,-mllvm,-wasm-use-legacy-eh=false"
             ; "-Wl,-mllvm,-exception-model=wasm"
-            ] )
+            ]
+          (* Test-Comp uses abort() for assumptions: link it to __wrap_abort *)
+          @ if testcomp then [ "-Wl,--wrap=abort" ] else [] )
         %% includes )
     in
 
