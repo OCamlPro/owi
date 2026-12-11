@@ -20,5 +20,6 @@
   multi_model.c
   named.c
   range.c
-  scopes.c)
+  scopes.c
+  setjmp.c)
  (alias quicktest))
