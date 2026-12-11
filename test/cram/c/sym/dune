@@ -16,6 +16,7 @@
   main.c
   malloc_aligned.c
   malloc_zero.c
+  mul_overflow.c
   multi_model.c
   named.c
   range.c
