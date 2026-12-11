@@ -433,6 +433,31 @@ int posix_memalign(void **memptr, size_t alignment, size_t size) { return 0; }
 // TODO: OWI external
 char getchar(void) { return ' '; }
 
-__int128 __multi3(__int128 a, __int128 b) { return a * b; }
+/* Must not use __int128 arithmetic: it compiles to a call to __multi3. */
+typedef union {
+  __int128 all;
+  struct {
+    unsigned long long low; /* little-endian */
+    unsigned long long high;
+  } s;
+} owi_int128_words;
+
+__int128 __multi3(__int128 a, __int128 b) {
+  owi_int128_words x, y, r;
+  x.all = a;
+  y.all = b;
+  /* low * low on 32-bit limbs */
+  unsigned long long mask = 0xffffffffULL;
+  unsigned long long a0 = x.s.low & mask, a1 = x.s.low >> 32;
+  unsigned long long b0 = y.s.low & mask, b1 = y.s.low >> 32;
+  unsigned long long p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0,
+                     p11 = a1 * b1;
+  unsigned long long mid = (p00 >> 32) + (p01 & mask) + (p10 & mask);
+  r.s.low = (p00 & mask) | (mid << 32);
+  r.s.high = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
+  /* cross terms only affect the high word */
+  r.s.high += x.s.high * y.s.low + x.s.low * y.s.high;
+  return r.all;
+}
 
 char *gettext(const char *msgid) { return (char *)msgid; }
