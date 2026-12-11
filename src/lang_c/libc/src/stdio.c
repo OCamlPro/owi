@@ -10,6 +10,8 @@ int fputs(const char *s, FILE *stream) { return 0; }
 
 int putchar(int c) { return 0; }
 
+int fputc(int c, FILE *stream) { return (unsigned char)c; }
+
 int printf(const char *format, ...) { return 0; }
 
 int fprintf(FILE *stream, const char *format, ...) { return 0; }

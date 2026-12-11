@@ -40,6 +40,7 @@ extern FILE *stdin, *stdout, *stderr;
 
 int puts(const char *);
 int fputs(const char *s, FILE *stream);
+int fputc(int c, FILE *stream);
 int putchar(int);
 int printf(const char *format, ...);
 int fprintf(FILE *stream, const char *format, ...);

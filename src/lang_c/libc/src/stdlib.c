@@ -17,6 +17,12 @@ owi_assert(int);
 /* A bug, unless wrapped by --testcomp (see __wrap_abort). */
 void abort(void) { owi_assert(0); }
 
+int abs(int x) { return x < 0 ? -x : x; }
+
+long labs(long x) { return x < 0 ? -x : x; }
+
+long long llabs(long long x) { return x < 0 ? -x : x; }
+
 __attribute__((import_module("owi"), import_name("exit"))) void owi_exit(int);
 
 void exit(int n) { owi_exit(n); }

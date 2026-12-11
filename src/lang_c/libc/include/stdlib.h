@@ -30,6 +30,10 @@ long long int strtoll(const char *nptr, char **endptr, int base);
 unsigned long int strtoul(const char *nptr, char **endptr, int base);
 unsigned long long int strtoull(const char *nptr, char **endptr, int base);
 
+int abs(int);
+long labs(long);
+long long llabs(long long);
+
 void qsort(void *base, size_t nmemb, size_t size, int (*compar)(const void *, const void *));
 
 #ifndef __FRAMAC__
