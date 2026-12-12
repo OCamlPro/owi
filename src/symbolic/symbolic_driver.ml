@@ -55,6 +55,8 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
   (* Various initializations *)
   let bug_stack = Bugs.make () in
   let path_count = Atomic.make 0 in
+  (* A timeout is not a bug: it means the exploration is incomplete. *)
+  let timed_out = Atomic.make false in
   let time_before = (Unix.times ()).tms_utime in
   let module Scheduler =
     ( val Symbolic_parameters.Exploration_strategy.to_work_ds_module ~seed
@@ -98,6 +100,10 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
     let rec at_schedulable (t : _ Symex.Monad.schedulable) write_back =
       match t with
       | Ok _ | Error `Prune -> Atomic.incr path_count
+      | Error (`Trap { Bug.err = `Timeout; _ }) ->
+        Atomic.incr path_count;
+        Atomic.set timed_out true;
+        Scheduler.close sched
       | Error ((`Assertion _ | `Trap _) as bug) ->
         Atomic.incr path_count;
         at_bug bug
@@ -195,5 +201,9 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
 
   Log.info (fun m -> m "Completed paths: %d" (Atomic.get path_count));
 
+  let timed_out = Atomic.get timed_out in
+  if timed_out && count > 0 then
+    Log.warn (fun m -> m "timeout: the exploration is incomplete");
   if count > 0 then Error (`Found_bug count)
+  else if timed_out then Error `Timeout
   else Ok (Log.app (fun m -> m "All OK!"))
