@@ -6,5 +6,5 @@ int main(void) {
     if (s) {
       abort();
     }
-    owi_assert(s);
+    owi_assert(!s);
 }
