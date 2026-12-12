@@ -47,7 +47,19 @@ void *malloc(size_t size) {
   if (off_align != 0) {
     start += (align - off_align);
   }
-  bump_pointer = size + start;
+  // The block must fit in the 32-bit address space.
+  if (size > (unsigned int)-1 - start)
+    return NULL;
+  unsigned int end = start + size;
+  // Grow the memory when the block goes past its end.
+  unsigned long long mem_end =
+      (unsigned long long)__builtin_wasm_memory_size(0) * 65536;
+  if (end > mem_end) {
+    unsigned int pages = (unsigned int)((end - mem_end + 65535) / 65536);
+    if (__builtin_wasm_memory_grow(0, pages) == (size_t)-1)
+      return NULL;
+  }
+  bump_pointer = end;
   return (void *)start;
 }
 
