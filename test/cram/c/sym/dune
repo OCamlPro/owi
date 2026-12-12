@@ -23,6 +23,7 @@
   multi_model.c
   named.c
   range.c
+  realloc.c
   scopes.c
   setjmp.c
   timeout.c
