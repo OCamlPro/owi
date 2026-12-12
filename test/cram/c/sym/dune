@@ -22,5 +22,7 @@
   named.c
   range.c
   scopes.c
-  setjmp.c)
+  setjmp.c
+  timeout.c
+  timeout_bug.c)
  (alias quicktest))
