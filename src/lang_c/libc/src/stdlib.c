@@ -30,13 +30,16 @@ void exit(int n) { owi_exit(n); }
 extern unsigned char __heap_base;
 unsigned int bump_pointer = &__heap_base;
 
+/* C lets malloc(0) return NULL or a unique pointer. By default it returns a
+   unique pointer, as glibc does (issue #602). --malloc-zero=null|both links a
+   definition from libowi that overrides this one. */
+__attribute__((weak)) int __owi_malloc_zero_is_null(void) { return 0; }
+
 void *malloc(size_t size) {
   if (size == 0) {
-    // TODO: this could also be a proper *unique* pointer
-    // that is, calling malloc(0) two times, and freeing the two pointers should
-    // not lead to a double free see issue# 602 and the test added in #604 whose
-    // result should change once this is added
-    return NULL;
+    if (__owi_malloc_zero_is_null())
+      return NULL;
+    size = 1;
   }
   unsigned int start = bump_pointer;
   unsigned int closest_pow2 =

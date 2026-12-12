@@ -2,7 +2,7 @@
 #include <owi.h>
 
 // here, we are testing two things about malloc(0)
-// 1. it may return NULL
+// 1. it may return NULL (C allows it, see --malloc-zero)
 // 2. two pointers from two distinct call to malloc should be different and thus freeing one then the other should not be a double free
 
 void f1(void) {

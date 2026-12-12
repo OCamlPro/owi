@@ -3,8 +3,14 @@
 (* Written by the Owi programmers *)
 
 module C : sig
+  type malloc_zero =
+    | Unique  (** [malloc(0)] returns a unique pointer, as glibc. *)
+    | Null  (** [malloc(0)] returns NULL. *)
+    | Both  (** [malloc(0)] returns NULL or a unique pointer, both explored. *)
+
   val files_to_wasm_file :
-       testcomp:bool
+       malloc_zero:malloc_zero
+    -> testcomp:bool
     -> arch:int
     -> eacsl:bool
     -> entry_point:string option
