@@ -54,6 +54,10 @@ OPTIONS
        -m INT, --arch=INT (absent=32)
            data model
 
+       --malloc-zero=MODE (absent=unique)
+           What malloc(0) returns, C allows both: unique a unique pointer (as
+           glibc), null NULL, or both and explore both.
+
        --model-format=VALUE (absent=scfg)
             The format of the model ("json" or "scfg") 
 

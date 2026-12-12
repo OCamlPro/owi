@@ -246,6 +246,22 @@ let setup_log =
   and+ style_renderer = Fmt_cli.style_renderer ~docs:sdocs () in
   Log.setup ~bench style_renderer log_level
 
+let malloc_zero =
+  let doc =
+    "What malloc(0) returns, C allows both: $(b,unique) a unique pointer (as \
+     glibc), $(b,null) NULL, or $(b,both) and explore both."
+  in
+  Arg.(
+    value
+    & opt
+        (enum
+           [ ("unique", Compile.C.Unique)
+           ; ("null", Compile.C.Null)
+           ; ("both", Compile.C.Both)
+           ] )
+        Compile.C.Unique
+    & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+
 let testcomp =
   let doc = "test-comp mode" in
   Arg.(value & flag & info [ "testcomp" ] ~doc)
@@ -353,6 +369,7 @@ module C = struct
   (* owi c abs *)
   let abs =
     let+ arch
+    and+ malloc_zero
     and+ debug_trace
     and+ eacsl
     and+ entry_point
@@ -364,12 +381,13 @@ module C = struct
     and+ () = setup_log
     and+ unsafe
     and+ workspace in
-    Cmd_c.abs ~arch ~debug_trace ~eacsl ~entry_point ~files ~includes ~opt_lvl
-      ~out_file ~property ~unsafe ~workspace
+    Cmd_c.abs ~arch ~malloc_zero ~debug_trace ~eacsl ~entry_point ~files
+      ~includes ~opt_lvl ~out_file ~property ~unsafe ~workspace
 
   (* owi c fuzz *)
   let fuzz =
     let+ arch
+    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -386,13 +404,14 @@ module C = struct
     and+ unsafe
     and+ workspace in
 
-    Cmd_c.fuzz ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
-      ~property ~rounds ~seed ~testcomp ~timeout ~timeout_instr ~unsafe
-      ~workspace
+    Cmd_c.fuzz ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
+      ~out_file ~property ~rounds ~seed ~testcomp ~timeout ~timeout_instr
+      ~unsafe ~workspace
 
   (* owi c hunt *)
   let hunt =
     let+ arch
+    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -406,12 +425,14 @@ module C = struct
     and+ symbolic_parameters
     and+ testcomp
     and+ workspace in
-    Cmd_c.hunt ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
-      ~property ~rounds ~seed ~symbolic_parameters ~testcomp ~workspace
+    Cmd_c.hunt ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
+      ~out_file ~property ~rounds ~seed ~symbolic_parameters ~testcomp
+      ~workspace
 
   (* owi c run *)
   let run =
     let+ arch
+    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -424,12 +445,13 @@ module C = struct
     and+ timeout_instr
     and+ unsafe
     and+ workspace in
-    Cmd_c.run ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
-      ~property ~timeout ~timeout_instr ~unsafe ~workspace
+    Cmd_c.run ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
+      ~out_file ~property ~timeout ~timeout_instr ~unsafe ~workspace
 
   (* owi c sym *)
   let sym =
     let+ arch
+    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -442,8 +464,8 @@ module C = struct
     and+ symbolic_parameters
     and+ workspace in
 
-    Cmd_c.sym ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
-      ~property ~symbolic_parameters ~testcomp ~workspace
+    Cmd_c.sym ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
+      ~out_file ~property ~symbolic_parameters ~testcomp ~workspace
 end
 
 (* owi c++ *)
