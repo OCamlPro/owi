@@ -4,7 +4,8 @@
 
 module C : sig
   val files_to_wasm_file :
-       arch:int
+       testcomp:bool
+    -> arch:int
     -> eacsl:bool
     -> entry_point:string option
     -> includes:Fpath.t list

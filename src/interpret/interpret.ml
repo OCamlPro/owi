@@ -3053,7 +3053,7 @@ struct
                 if (not stop) && fuel_left < 0 then Atomic.set fuel max_int;
                 stop
             in
-            if stop then Choice.trap (`Msg "timeout") else Choice.return ()
+            if stop then Choice.trap `Timeout else Choice.return ()
           end
           else Choice.return () )
 

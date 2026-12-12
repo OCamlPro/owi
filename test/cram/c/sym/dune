@@ -3,6 +3,7 @@
   %{bin:owi}
   (package owi)
   abort.c
+  abs.c
   assume_properly_checked.c
   bool.c
   char.c
@@ -16,8 +17,12 @@
   main.c
   malloc_aligned.c
   malloc_zero.c
+  mul_overflow.c
   multi_model.c
   named.c
   range.c
-  scopes.c)
+  scopes.c
+  setjmp.c
+  timeout.c
+  timeout_bug.c)
  (alias quicktest))
