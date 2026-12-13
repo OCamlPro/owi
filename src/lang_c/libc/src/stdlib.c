@@ -88,9 +88,13 @@ void *realloc(void *ptr, size_t size) {
 
 void *alloca(size_t size) { return malloc(size); }
 
+/* No need to zero the block: malloc never reuses memory (free does nothing)
+   and fresh Wasm memory is zero. */
 void *calloc(size_t nmemb, size_t size) {
-  // TODO: correctly handle overflow on multiplication
-  return malloc(nmemb * size);
+  size_t total;
+  if (__builtin_mul_overflow(nmemb, size, &total))
+    return NULL;
+  return malloc(total);
 }
 
 char *getenv(const char *name) { return (char *)0; }
