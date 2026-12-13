@@ -1471,7 +1471,9 @@ let pp_array_instr ppf = function
 
 type catch =
   | Catch of indice * indice
+  | Catch_ref of indice * indice
   | Catch_all of indice
+  | Catch_all_ref of indice
 
 (** Instructions *)
 
@@ -1521,6 +1523,7 @@ type instr =
   | Call_ref of indice
   | Try_table of string option * block_type option * catch list * expr
   | Throw of indice
+  | Throw_ref
   (* GC convesion instructions *)
   | Any_convert_extern
   | Extern_convert_any
@@ -1604,7 +1607,10 @@ let rec pp_instr ~short ppf = function
     let pp_catch ppf = function
       | Catch (tag, label) ->
         pf ppf " (catch %a %a)" pp_indice tag pp_indice label
+      | Catch_ref (tag, label) ->
+        pf ppf " (catch_ref %a %a)" pp_indice tag pp_indice label
       | Catch_all label -> pf ppf " (catch_all %a)" pp_indice label
+      | Catch_all_ref label -> pf ppf " (catch_all_ref %a)" pp_indice label
     in
     if short then
       pf ppf "try_table%a%a%a" pp_id_opt id pp_block_type_opt bt
@@ -1613,6 +1619,7 @@ let rec pp_instr ~short ppf = function
       pf ppf "(try_table%a%a%a@\n  @[<v>%a@])" pp_id_opt id pp_block_type_opt bt
         (list ~sep:nop pp_catch) catches (pp_expr ~short) e
   | Throw tag -> pf ppf "throw %a" pp_indice tag
+  | Throw_ref -> pf ppf "throw_ref"
   (* convesion *)
   | Any_convert_extern -> pf ppf "any.convert_extern"
   | Extern_convert_any -> pf ppf "extern.convert_any"

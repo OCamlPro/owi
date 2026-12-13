@@ -186,7 +186,7 @@ module Collect = struct
       from_expr collect e2
     | Br _ | Br_if _ | Br_table _ | Br_on_null _ | Br_on_non_null _ | Return
     | Return_call _ | Return_call_ref _ | Return_call_indirect _ | Call _
-    | Call_indirect _ | Call_ref _ | Throw _
+    | Call_indirect _ | Call_ref _ | Throw _ | Throw_ref
     | Br_on_cast (_, _, _)
     | Br_on_cast_fail (_, _, _) ->
       collect

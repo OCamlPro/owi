@@ -695,7 +695,9 @@ type array_instr =
 
 type catch =
   | Catch of indice * indice
+  | Catch_ref of indice * indice
   | Catch_all of indice
+  | Catch_all_ref of indice
 
 type instr =
   | I32 of i32_instr
@@ -743,6 +745,7 @@ type instr =
   | Call_ref of indice
   | Try_table of string option * block_type option * catch list * expr
   | Throw of indice
+  | Throw_ref
   (* GC convesion instructions *)
   | Any_convert_extern
   | Extern_convert_any

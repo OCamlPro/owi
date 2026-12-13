@@ -436,7 +436,9 @@ val pp_simple_instruction : simple_instruction Fmt.t
 
 type catch =
   | Catch of indice * indice
+  | Catch_ref of indice * indice
   | Catch_all of indice
+  | Catch_all_ref of indice
 
 type instr =
   | Simple of simple_instruction
@@ -461,6 +463,7 @@ type instr =
   | Try_table of
       string option * block_type option * catch list * expr Annotated.t
   | Throw of indice
+  | Throw_ref
 
 and expr = instr Annotated.t list
 

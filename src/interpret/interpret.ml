@@ -215,7 +215,9 @@ struct
               (function
                 | Binary.Catch (t, label) when t = tag -> Some (label, payload)
                 | Catch _ -> None
-                | Catch_all label -> Some (label, []) )
+                | Catch_all label -> Some (label, [])
+                | Catch_ref _ | Catch_all_ref _ ->
+                  (* Rejected by validation for now. *) assert false )
               block.handlers
           in
           match caught with
@@ -3005,6 +3007,7 @@ struct
       match State.throw { state with stack } tag payload with
       | Some next -> next
       | None -> Choice.trap `Uncaught_exception )
+    | Throw_ref -> (* Rejected by validation for now. *) assert false
     | Br_table (inds, i) ->
       let target, stack = Stack.pop_i32 stack in
       let> out = I32.(le_u (I32.of_int (Array.length inds)) target) in

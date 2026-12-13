@@ -1074,7 +1074,9 @@ type simple_instruction =
 
 type catch =
   | Catch of indice * indice
+  | Catch_ref of indice * indice
   | Catch_all of indice
+  | Catch_all_ref of indice
 
 (** Instructions *)
 type instr =
@@ -1101,6 +1103,7 @@ type instr =
   | Try_table of
       string option * block_type option * catch list * expr Annotated.t
   | Throw of indice
+  | Throw_ref
 
 and expr = instr Annotated.t list
 
@@ -1188,7 +1191,10 @@ let rec pp_instr ~short ppf = function
     let pp_catch ppf = function
       | Catch (tag, label) ->
         pf ppf " (catch %a %a)" pp_indice tag pp_indice label
+      | Catch_ref (tag, label) ->
+        pf ppf " (catch_ref %a %a)" pp_indice tag pp_indice label
       | Catch_all label -> pf ppf " (catch_all %a)" pp_indice label
+      | Catch_all_ref label -> pf ppf " (catch_all_ref %a)" pp_indice label
     in
     if short then
       pf ppf "try_table%a%a%a" Text.pp_id_opt id pp_block_type_opt bt
@@ -1197,6 +1203,7 @@ let rec pp_instr ~short ppf = function
       pf ppf "(try_table%a%a%a@\n  @[<v>%a@])" Text.pp_id_opt id
         pp_block_type_opt bt (list ~sep:nop pp_catch) catches (pp_expr ~short) e
   | Throw tag -> pf ppf "throw %a" pp_indice tag
+  | Throw_ref -> pf ppf "throw_ref"
 
 and pp_expr ~short ppf instrs =
   Annotated.iter
@@ -1222,7 +1229,7 @@ and iter_instr f instr =
       | Return_call_indirect (_, _)
       | Return_call_ref _ | Call _
       | Call_indirect (_, _)
-      | Call_ref _ | Throw _ ->
+      | Call_ref _ | Throw _ | Throw_ref ->
         ()
       | Block (_, _, e) | Loop (_, _, e) | Try_table (_, _, _, e) ->
         iter_expr f e

@@ -576,12 +576,16 @@ let rec convert_instr : Binary.instr -> Text.instr = function
         (function
           | Binary.Catch (tag, label) ->
             Text.Catch (convert_indice tag, convert_indice label)
-          | Catch_all label -> Catch_all (convert_indice label) )
+          | Catch_ref (tag, label) ->
+            Text.Catch_ref (convert_indice tag, convert_indice label)
+          | Catch_all label -> Catch_all (convert_indice label)
+          | Catch_all_ref label -> Catch_all_ref (convert_indice label) )
         catches
     in
     let e = convert_expr e in
     Try_table (id, bt, catches, e)
   | Throw tag -> Throw (convert_indice tag)
+  | Throw_ref -> Throw_ref
   | Call_indirect (tbl_i, bt) ->
     let tbl_i = convert_indice tbl_i in
     let bt = convert_block_type bt in
