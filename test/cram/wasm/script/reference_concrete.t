@@ -149,9 +149,11 @@
   $ owi wasm script concrete --no-exhaustion reference/table.wast
   $ owi wasm script concrete --no-exhaustion reference/tag.wast
   $ owi wasm script concrete --no-exhaustion reference/throw.wast
+  $ owi wasm script concrete --no-exhaustion reference/throw_ref.wast
   $ owi wasm script concrete --no-exhaustion reference/token.wast
   $ owi wasm script concrete --no-exhaustion reference/token.wast
   $ owi wasm script concrete --no-exhaustion reference/traps.wast
+  $ owi wasm script concrete --no-exhaustion reference/try_table.wast
   $ owi wasm script concrete --no-exhaustion reference/type.wast
   $ owi wasm script concrete --no-exhaustion reference/unreachable.wast
   $ owi wasm script concrete --no-exhaustion reference/unreached-invalid.wast
