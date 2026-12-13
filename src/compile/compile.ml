@@ -156,6 +156,13 @@ module C = struct
           @ [ (* TODO: allow this behind a flag, this is slooooow *)
               "-Wl,--lto-O0"
             ; Fmt.str "-Wl,-z,stack-size=%s" stack_size
+            ]
+          (* setjmp/longjmp with Wasm exceptions, lowered at link time (LTO),
+             where the exception model must be given explicitly *)
+          @ [ "-mexception-handling"
+            ; "-Wl,-mllvm,-wasm-enable-sjlj"
+            ; "-Wl,-mllvm,-wasm-use-legacy-eh=false"
+            ; "-Wl,-mllvm,-exception-model=wasm"
             ] )
         %% includes )
     in

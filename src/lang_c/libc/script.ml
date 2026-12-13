@@ -12,11 +12,13 @@ let () =
     if Filename.extension c_filename = ".c" then begin
       let filename = Filename.basename c_filename |> Filename.chop_extension in
       let out = Format.sprintf "%s.o" filename in
+      (* -wasm-enable-sjlj defines the __c_longjmp tag thrown by setjmp.c *)
       let n =
         Format.ksprintf Sys.command
           "clang -O3 -ffreestanding --no-standard-libraries --target=wasm32 -c \
            -m32 -Iinclude -Wall -Werror -Wno-int-conversion -Wno-return-type \
-           -fbracket-depth=512 -DWANT_STRTOD_WITHOUT_LONG_DOUBLE -o %s %s"
+           -fbracket-depth=512 -DWANT_STRTOD_WITHOUT_LONG_DOUBLE -mllvm \
+           -wasm-enable-sjlj -mllvm -wasm-use-legacy-eh=false -o %s %s"
           out c_filename
       in
       if n <> 0 then exit n
