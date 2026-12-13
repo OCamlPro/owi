@@ -75,6 +75,7 @@ type err =
   | (* Trap: *)
     `Null_function_reference
   | `Null_i31_reference
+  | `Null_exception_reference
   | `Out_of_bounds_table_access
   | `Out_of_bounds_memory_access
   | `Undefined_element

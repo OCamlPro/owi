@@ -201,7 +201,9 @@ struct
         Choice.return
           (Continue { state with block_stack; pc = block.continue; stack })
 
+    (* [payload] is top-first, like the stack. *)
     let throw (state : t) tag payload =
+      let exn_ref = Value.Ref (Ref.exn tag payload) in
       let rec unwind (state : t) = function
         | [] -> (
           match state.return_state with
@@ -214,10 +216,11 @@ struct
             List.find_map
               (function
                 | Binary.Catch (t, label) when t = tag -> Some (label, payload)
-                | Catch _ -> None
+                | Catch_ref (t, label) when t = tag ->
+                  Some (label, exn_ref :: payload)
+                | Catch _ | Catch_ref _ -> None
                 | Catch_all label -> Some (label, [])
-                | Catch_ref _ | Catch_all_ref _ ->
-                  (* Rejected by validation for now. *) assert false )
+                | Catch_all_ref label -> Some (label, [ exn_ref ]) )
               block.handlers
           in
           match caught with
@@ -3007,7 +3010,14 @@ struct
       match State.throw { state with stack } tag payload with
       | Some next -> next
       | None -> Choice.trap `Uncaught_exception )
-    | Throw_ref -> (* Rejected by validation for now. *) assert false
+    | Throw_ref -> (
+      let r, stack = Stack.pop_as_ref stack in
+      match r with
+      | Ref.Exn (tag, payload) -> (
+        match State.throw { state with stack } tag payload with
+        | Some next -> next
+        | None -> Choice.trap `Uncaught_exception )
+      | _ -> Choice.trap `Null_exception_reference )
     | Br_table (inds, i) ->
       let target, stack = Stack.pop_i32 stack in
       let> out = I32.(le_u (I32.of_int (Array.length inds)) target) in
