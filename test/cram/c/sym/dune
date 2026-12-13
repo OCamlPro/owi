@@ -6,6 +6,7 @@
   abs.c
   assume_properly_checked.c
   bool.c
+  calloc.c
   char.c
   double_free.c
   entry_point.c
