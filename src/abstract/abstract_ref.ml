@@ -61,6 +61,7 @@ type 'value t =
   | Func of int option
   | NullExn
   | NullRef
+  | Exn of int * 'value list
   | I31 of i32
   | NullI31
   | Array of 'value Array.t
@@ -90,7 +91,7 @@ let is_null = function
   | Func None | Extern None | NullExn | NullRef | NullI31 -> true
   | Func (Some _)
   | Extern (Some _)
-  | I31 _ | Array _ | Struct _ | ExternAsAny _ | AnyAsExtern _ ->
+  | Exn _ | I31 _ | Array _ | Struct _ | ExternAsAny _ | AnyAsExtern _ ->
     false
 
 let get_func (r : _ t) : int get_ref =

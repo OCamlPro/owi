@@ -86,6 +86,7 @@ module Ref : sig
     | Func of int option
     | NullExn
     | NullRef
+    | Exn of int * 'value list
     | I31 of i32
     | NullI31
     | Array of 'value Abstract_ref.Array.t

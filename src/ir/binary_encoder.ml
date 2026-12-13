@@ -92,26 +92,18 @@ let write_reftype buf (nullable : Text.nullable) ht =
     write_heaptype buf ht
   | Null -> (
     match ht with
-    | Binary.TypeUse id ->
-      write_char_indice buf '\x63' id;
-      write_indice buf id
+    | Binary.TypeUse id -> write_char_indice buf '\x63' id
     | _ ->
       (* When it's nullable and an abs_heap_type write it directly *)
       write_heaptype buf ht )
 
-let get_char_valtype = function
-  | Binary.Num_type I32 -> '\x7F'
-  | Num_type I64 -> '\x7E'
-  | Num_type F32 -> '\x7D'
-  | Num_type F64 -> '\x7C'
-  | Num_type V128 -> '\x7B'
-  | Ref_type (Null, Func_ht) -> '\x70'
-  | Ref_type (Null, Extern_ht) -> '\x6F'
-  | _ -> assert false
-
-let write_valtype buf vt =
-  let c = get_char_valtype vt in
-  Buffer.add_char buf c
+let write_valtype buf = function
+  | Binary.Num_type I32 -> Buffer.add_char buf '\x7F'
+  | Num_type I64 -> Buffer.add_char buf '\x7E'
+  | Num_type F32 -> Buffer.add_char buf '\x7D'
+  | Num_type F64 -> Buffer.add_char buf '\x7C'
+  | Num_type V128 -> Buffer.add_char buf '\x7B'
+  | Ref_type (nullable, ht) -> write_reftype buf nullable ht
 
 let encode_vector length iter buf datas encode_func =
   let vector_buf = Buffer.create 16 in
@@ -1068,19 +1060,18 @@ let write_locals buf locals =
     List.rev
     @@ List.fold_left
          (fun compressed (_so, local_type) ->
-           let c = get_char_valtype local_type in
            match compressed with
-           | (ch, cnt) :: compressed when Char.equal ch c ->
-             (c, cnt + 1) :: compressed
-           | compressed -> (c, 1) :: compressed )
+           | (t, cnt) :: compressed when Binary.val_type_eq t local_type ->
+             (t, cnt + 1) :: compressed
+           | compressed -> (local_type, 1) :: compressed )
          [] locals
   in
   let len = List.length compressed in
   write_u32_of_int buf len;
   List.iter
-    (fun (char, count) ->
+    (fun (t, count) ->
       write_u32_of_int buf count;
-      Buffer.add_char buf char )
+      write_valtype buf t )
     compressed
 
 let write_element buf ({ typ = nullable, ht; init; mode; _ } : Elem.t) =
