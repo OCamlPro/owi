@@ -1242,15 +1242,10 @@ let read_import input =
   | _c -> parse_fail "malformed import kind"
 
 let read_table input =
-  let* b1, input = read_S7 input in
+  let* b1, input_after_b1 = read_S7 input in
   match b1 with
-  | -0x10 ->
-    let+ limits, input = read_table_limits input in
-    ((limits, ((Text.Null : Text.nullable), Binary.Func_ht), None), input)
-  | -0x11 ->
-    let+ limits, input = read_table_limits input in
-    ((limits, ((Text.Null : Text.nullable), Binary.Extern_ht), None), input)
   | -0x40 -> begin
+    let input = input_after_b1 in
     let* input = check_zero_opcode input in
     let* ref_type, input = read_reftype input in
     let* limits, input = read_table_limits input in
@@ -1265,7 +1260,10 @@ let read_table input =
     in
     ((limits, ref_type, Some value), input)
     end
-  | _ -> parse_fail "malformed reference type: %d  %d" b1 (-0x40)
+  | _ ->
+    let* ref_type, input = read_reftype input in
+    let+ limits, input = read_table_limits input in
+    ((limits, ref_type, None), input)
 
 let read_memory input =
   let+ limits, input = read_memory_limits input in

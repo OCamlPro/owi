@@ -1656,6 +1656,7 @@ struct
       | _ -> false )
     | Ref.NullExn when is_null -> (
       match ht with Exn_ht | NoExn_ht -> true | _ -> false )
+    | Ref.Exn _ -> ( match ht with Exn_ht -> true | _ -> false )
     | Ref.Func (Some func) -> (
       match ht with
       | Func_ht -> true

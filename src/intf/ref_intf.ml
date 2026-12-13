@@ -29,6 +29,8 @@ module type T = sig
     (* TODO: Not sure about these two. *)
     | NullExn
     | NullRef
+    | Exn of int * 'value list
+      (** An exception value: the address of its tag and its payload. *)
     | I31 of i32
     | NullI31
     | Array of 'value Array.t
@@ -41,6 +43,8 @@ module type T = sig
   val null : Binary.heap_type -> 'value t
 
   val func : int -> 'value t
+
+  val exn : int -> 'value list -> 'value t
 
   val extern : 'x Type.Id.t -> 'x -> 'value t
 

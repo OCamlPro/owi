@@ -30,6 +30,7 @@ type 'value t =
   | Func of int option
   | NullExn
   | NullRef
+  | Exn of int * 'value list
   | I31 of i32
   | NullI31
   | Array of 'value Array.t
@@ -42,6 +43,7 @@ let pp fmt = function
   | Extern _ -> pf fmt "externref"
   | Func i -> pf fmt "funcref %a" (Fmt.option Fmt.int) i
   | NullExn -> pf fmt "nullexnref"
+  | Exn _ -> pf fmt "exnref"
   | NullRef -> pf fmt "nullref"
   | I31 i -> pf fmt "i31ref %ld" i
   | NullI31 -> pf fmt "i31ref none"
@@ -61,6 +63,8 @@ let null = function
   | Eq_ht | I31_ht -> NullI31
 
 let func (f : int) = Func (Some f)
+
+let exn (tag : int) (payload : 'value list) : 'value t = Exn (tag, payload)
 
 let extern (type x) (t : x Type.Id.t) (v : x) : _ t = Extern (Some (E (t, v)))
 
@@ -83,7 +87,7 @@ let is_null = function
     true
   | Func (Some _)
   | Extern (Some _)
-  | I31 _ | Array _ | Struct _
+  | Exn _ | I31 _ | Array _ | Struct _
   | ExternAsAny (Some _)
   | AnyAsExtern _ ->
     false
