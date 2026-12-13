@@ -1514,20 +1514,30 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let+ stack = typecheck_expr env expr ~is_loop:true bt ~stack in
     (env, stack)
   | Try_table (_, bt, catches, expr) ->
+    (* Checks that [label] accepts [sent], the values a catch clause branches
+       with (top of stack first). *)
+    let check_catch label sent msg =
+      let* jt = Env.block_type_get label env in
+      let* b = Stack.equal env.modul jt sent in
+      if b then Ok () else Error (`Type_mismatch msg)
+    in
+    let tag_payload tag =
+      let+ _, (pt, _) = Env.tag_get tag env.modul in
+      List.rev_map typ_of_pt pt
+    in
+    let exn_ref = Ref_type (Text.No_null, Binary.Exn_ht) in
     let* () =
       list_iter
         (function
           | Catch (tag, label) ->
-            let* _, (pt, _) = Env.tag_get tag env.modul in
-            let* jt = Env.block_type_get label env in
-            let* b = Stack.equal env.modul jt (List.rev_map typ_of_pt pt) in
-            if b then Ok () else Error (`Type_mismatch "try_table catch")
-          | Catch_all label ->
-            let* jt = Env.block_type_get label env in
-            if List.is_empty jt then Ok ()
-            else Error (`Type_mismatch "try_table catch_all")
-          | Catch_ref _ | Catch_all_ref _ ->
-            Error (`Unimplemented "catch_ref and catch_all_ref") )
+            let* payload = tag_payload tag in
+            check_catch label payload "try_table catch"
+          | Catch_ref (tag, label) ->
+            let* payload = tag_payload tag in
+            check_catch label (exn_ref :: payload) "try_table catch_ref"
+          | Catch_all label -> check_catch label [] "try_table catch_all"
+          | Catch_all_ref label ->
+            check_catch label [ exn_ref ] "try_table catch_all_ref" )
         catches
     in
     let+ stack = typecheck_expr env expr ~is_loop:false bt ~stack in
@@ -1536,7 +1546,11 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let* _, (pt, _) = Env.tag_get tag env.modul in
     let+ _stack = Stack.pop env.modul (List.rev_map typ_of_pt pt) stack in
     (env, [ any ])
-  | Throw_ref -> Error (`Unimplemented "throw_ref")
+  | Throw_ref ->
+    let+ _stack =
+      Stack.pop env.modul [ Ref_type (Text.Null, Binary.Exn_ht) ] stack
+    in
+    (env, [ any ])
   | Call_indirect (tbl_id, bt) ->
     let* _tbl_type = Env.table_type_get tbl_id env.modul in
     let* () =
