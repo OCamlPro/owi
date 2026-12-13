@@ -751,6 +751,19 @@ let from_func func : Text.Module.Field.t list =
     func
   |> Array.to_list
 
+let from_tag tag : Text.Module.Field.t list =
+  Array.map
+    (function
+      | Origin.Local ({ id; typ } : Binary.Tag.t) ->
+        Text.Module.Field.Tag { id; typ = convert_block_type typ }
+      | Imported { modul_name; name; assigned_name; typ } ->
+        let typ =
+          Text.Import.Type.Tag (assigned_name, convert_block_type typ)
+        in
+        Text.Module.Field.Import { modul_name; name; typ } )
+    tag
+  |> Array.to_list
+
 let from_elem elem : Text.Module.Field.t list =
   Array.map
     (fun (elem : Binary.Elem.t) ->
@@ -801,8 +814,16 @@ let from_exports (exports : Binary.Module.Exports.t) : Text.Module.Field.t list
       exports.func
   in
 
+  let tag =
+    Array.map
+      (fun ({ name; id } : Binary.Export.t) ->
+        let id = Some (Text.Raw id) in
+        Text.Module.Field.Export { name; typ = Tag id } )
+      exports.tag
+  in
+
   Array.to_list global @ Array.to_list mem @ Array.to_list table
-  @ Array.to_list func
+  @ Array.to_list func @ Array.to_list tag
 
 let from_start = function
   | None -> []
@@ -819,12 +840,13 @@ let modul
   ; data
   ; start
   ; exports
+  ; tag
   ; _
   } =
   let fields =
     from_type_defs type_defs @ from_global global @ from_table table
-    @ from_mem mem @ from_func func @ from_elem elem @ from_data data
-    @ from_exports exports @ from_start start
+    @ from_mem mem @ from_tag tag @ from_func func @ from_elem elem
+    @ from_data data @ from_exports exports @ from_start start
   in
   let imported, locals =
     List.partition_map
