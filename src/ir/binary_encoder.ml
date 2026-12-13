@@ -215,6 +215,14 @@ let write_func_import buf
   Buffer.add_char buf '\x00';
   write_block_type_idx buf typ
 
+let write_tag_import buf
+  ({ modul_name; name; typ; _ } : Binary.block_type Origin.imported) =
+  write_string buf modul_name;
+  write_string buf name;
+  Buffer.add_char buf '\x04';
+  Buffer.add_char buf '\x00';
+  write_block_type_idx buf typ
+
 let write_fb buf i =
   Buffer.add_char buf '\xFB';
   write_u32_of_int buf i
@@ -1215,16 +1223,17 @@ let encode_type_defs buf types =
       List.iter (fun (_, st) -> encode_sub_type buf st) stl )
 
 (* import: section 2 *)
-let encode_imports buf (funcs, tables, memories, globals) =
+let encode_imports buf (funcs, tables, memories, globals, tags) =
   let imp_buf = Buffer.create 16 in
   let len =
     List.length funcs + List.length tables + List.length memories
-    + List.length globals
+    + List.length globals + List.length tags
   in
   List.iter (write_func_import imp_buf) funcs;
   List.iter (write_table_import imp_buf) tables;
   List.iter (write_memory_import imp_buf) memories;
   List.iter (write_global_import imp_buf) globals;
+  List.iter (write_tag_import imp_buf) tags;
   write_u32_of_int buf len;
   Buffer.add_buffer buf imp_buf
 
@@ -1241,6 +1250,12 @@ let encode_tables buf tables = encode_vector_list buf tables write_table
 (* memory: section 5 *)
 let encode_memories buf memories = encode_vector_list buf memories write_memory
 
+(* tag: section 13, written between memory and global *)
+let encode_tags buf (tags : Binary.Tag.t list) =
+  encode_vector_list buf tags (fun buf tag ->
+    Buffer.add_char buf '\x00';
+    write_block_type_idx buf tag.typ )
+
 (* global: section 6 *)
 let encode_globals buf globals = encode_vector_list buf globals write_global
 
@@ -1249,7 +1264,7 @@ let encode_exports buf ({ global; mem; table; func; tag } : Module.Exports.t) =
   let exp_buf = Buffer.create 16 in
   let len =
     Array.length global + Array.length mem + Array.length table
-    + Array.length func
+    + Array.length func + Array.length tag
   in
   let array_rev_iter f a =
     for i = Array.length a - 1 downto 0 do
@@ -1299,7 +1314,7 @@ let keep_imported values =
     (Array.to_list values)
 
 let encode
-  ({ func; table; global; exports; start; data; mem; type_defs; elem; _ } :
+  ({ func; table; global; exports; start; data; mem; type_defs; elem; tag; _ } :
     Binary.Module.t ) =
   let buf = Buffer.create 256 in
 
@@ -1311,6 +1326,8 @@ let encode
   let imported_tables = keep_imported table in
   let imported_memories = keep_imported mem in
   let imported_globals = keep_imported global in
+  let local_tags = keep_local tag in
+  let imported_tags = keep_imported tag in
 
   Buffer.add_string buf "\x00\x61\x73\x6d";
   (* magic *)
@@ -1318,10 +1335,15 @@ let encode
   (* version *)
   encode_section buf '\x01' encode_type_defs type_defs;
   encode_section buf '\x02' encode_imports
-    (imported_funcs, imported_tables, imported_memories, imported_globals);
+    ( imported_funcs
+    , imported_tables
+    , imported_memories
+    , imported_globals
+    , imported_tags );
   encode_section buf '\x03' encode_functions local_funcs;
   encode_section buf '\x04' encode_tables local_tables;
   encode_section buf '\x05' encode_memories local_memories;
+  encode_section buf '\x0D' encode_tags local_tags;
   encode_section buf '\x06' encode_globals local_globales;
   encode_section buf '\x07' encode_exports exports;
   encode_section buf '\x08' encode_start start;
