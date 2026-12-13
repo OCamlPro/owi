@@ -8,6 +8,7 @@
   $ owi wasm script concrete --no-exhaustion reference/bulk.wast
   $ owi wasm script concrete --no-exhaustion reference/call_indirect.wast
   $ owi wasm script concrete --no-exhaustion reference/call.wast
+  $ owi wasm script concrete --no-exhaustion reference/cast.wast
   $ owi wasm script concrete --no-exhaustion reference/comments.wast
   $ owi wasm script concrete --no-exhaustion reference/const.wast
   $ owi wasm script concrete --no-exhaustion reference/conversions.wast
