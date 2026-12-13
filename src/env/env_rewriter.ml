@@ -337,7 +337,9 @@ let rec rewrite_instruction ~map = function
         (function
           | Binary.Catch (tag, label) ->
             Binary.Catch (get_unsafe tag map.tags, label)
-          | Catch_all _ as c -> c )
+          | Binary.Catch_ref (tag, label) ->
+            Binary.Catch_ref (get_unsafe tag map.tags, label)
+          | (Catch_all _ | Catch_all_ref _) as c -> c )
         catches
     in
     Try_table
@@ -346,6 +348,7 @@ let rec rewrite_instruction ~map = function
       , catches
       , rewrite_expression ~map e )
   | Throw tag -> Throw (get_unsafe tag map.tags)
+  | Throw_ref -> Throw_ref
   | Call_indirect (i, typ) ->
     Call_indirect (get_unsafe i map.tables, rewrite_block_type ~map typ)
   | Return_call_indirect (i, typ) ->

@@ -752,9 +752,16 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
               let* tag = Assigned.find_tag assigned tag in
               let+ label = block_id_to_raw (loop_count, block_ids) label in
               Binary.Catch (tag, label)
+            | Catch_ref (tag, label) ->
+              let* tag = Assigned.find_tag assigned tag in
+              let+ label = block_id_to_raw (loop_count, block_ids) label in
+              Binary.Catch_ref (tag, label)
             | Catch_all label ->
               let+ label = block_id_to_raw (loop_count, block_ids) label in
-              Binary.Catch_all label )
+              Binary.Catch_all label
+            | Catch_all_ref label ->
+              let+ label = block_id_to_raw (loop_count, block_ids) label in
+              Binary.Catch_all_ref label )
           catches
       in
       let+ e = expr e (loop_count, id :: block_ids) in
@@ -762,6 +769,7 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
     | Throw tag ->
       let+ tag = Assigned.find_tag assigned tag in
       Binary.Throw tag
+    | Throw_ref -> Ok Binary.Throw_ref
     | Call_indirect (tbl_i, bt) ->
       let* tbl_i = Assigned.find_table assigned tbl_i in
       let+ _, bt = rewrite_block_type assigned bt in

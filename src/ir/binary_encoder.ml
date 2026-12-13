@@ -1011,14 +1011,22 @@ let rec write_instr buf instr =
           Buffer.add_char buf '\x00';
           write_indice buf tag;
           write_indice buf label
+        | Catch_ref (tag, label) ->
+          Buffer.add_char buf '\x01';
+          write_indice buf tag;
+          write_indice buf label
         | Catch_all label ->
           Buffer.add_char buf '\x02';
+          write_indice buf label
+        | Catch_all_ref label ->
+          Buffer.add_char buf '\x03';
           write_indice buf label )
       catches;
     write_expr buf expr ~end_op_code:None
   | Throw tag ->
     Buffer.add_char buf '\x08';
     write_indice buf tag
+  | Throw_ref -> Buffer.add_char buf '\x0A'
 
 and write_expr buf expr ~end_op_code =
   List.iter (write_instr buf) expr.Annotated.raw;

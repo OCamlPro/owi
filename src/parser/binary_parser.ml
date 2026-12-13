@@ -714,7 +714,7 @@ let rec read_instr types input =
   | '\x08' ->
     let+ tagidx, input = read_indice input in
     (Throw tagidx, input)
-  | '\x0A' -> parse_fail "throw_ref is not supported (exception references)"
+  | '\x0A' -> Ok (Throw_ref, input)
   | '\x1F' ->
     let* bt, input = read_block_type types input in
     let read_catch input =
@@ -724,12 +724,16 @@ let rec read_instr types input =
         let* tagidx, input = read_indice input in
         let+ labelidx, input = read_indice input in
         (Catch (tagidx, labelidx), input)
+      | '\x01' ->
+        let* tagidx, input = read_indice input in
+        let+ labelidx, input = read_indice input in
+        (Catch_ref (tagidx, labelidx), input)
       | '\x02' ->
         let+ labelidx, input = read_indice input in
         (Catch_all labelidx, input)
-      | '\x01' | '\x03' ->
-        parse_fail
-          "catch_ref and catch_all_ref are not supported (exception references)"
+      | '\x03' ->
+        let+ labelidx, input = read_indice input in
+        (Catch_all_ref labelidx, input)
       | c -> parse_fail "illegal catch clause 0x%02X" (Char.code c)
     in
     let* catches, input = vector_no_id read_catch input in

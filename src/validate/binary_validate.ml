@@ -1525,7 +1525,9 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
           | Catch_all label ->
             let* jt = Env.block_type_get label env in
             if List.is_empty jt then Ok ()
-            else Error (`Type_mismatch "try_table catch_all") )
+            else Error (`Type_mismatch "try_table catch_all")
+          | Catch_ref _ | Catch_all_ref _ ->
+            Error (`Unimplemented "catch_ref and catch_all_ref") )
         catches
     in
     let+ stack = typecheck_expr env expr ~is_loop:false bt ~stack in
@@ -1534,6 +1536,7 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let* _, (pt, _) = Env.tag_get tag env.modul in
     let+ _stack = Stack.pop env.modul (List.rev_map typ_of_pt pt) stack in
     (env, [ any ])
+  | Throw_ref -> Error (`Unimplemented "throw_ref")
   | Call_indirect (tbl_id, bt) ->
     let* _tbl_type = Env.table_type_get tbl_id env.modul in
     let* () =
