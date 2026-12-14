@@ -4,7 +4,7 @@
 
 val abs :
      arch:int
-  -> malloc_zero:Compile.C.malloc_zero
+  -> malloc_zero:Malloc_zero.t
   -> debug_trace:string option
   -> eacsl:bool
   -> entry_point:string option
@@ -19,7 +19,7 @@ val abs :
 
 val fuzz :
      arch:int
-  -> malloc_zero:Compile.C.malloc_zero
+  -> malloc_zero:Malloc_zero.t
   -> eacsl:bool
   -> entry_point:string option
   -> files:Fpath.t list
@@ -38,7 +38,7 @@ val fuzz :
 
 val hunt :
      arch:int
-  -> malloc_zero:Compile.C.malloc_zero
+  -> malloc_zero:Malloc_zero.t
   -> eacsl:bool
   -> entry_point:string option
   -> files:Fpath.t list
@@ -55,7 +55,7 @@ val hunt :
 
 val run :
      arch:int
-  -> malloc_zero:Compile.C.malloc_zero
+  -> malloc_zero:Malloc_zero.t
   -> eacsl:bool
   -> entry_point:string option
   -> files:Fpath.t list
@@ -71,7 +71,7 @@ val run :
 
 val sym :
      arch:int
-  -> malloc_zero:Compile.C.malloc_zero
+  -> malloc_zero:Malloc_zero.t
   -> eacsl:bool
   -> entry_point:string option
   -> files:Fpath.t list

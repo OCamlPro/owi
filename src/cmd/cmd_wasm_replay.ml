@@ -119,6 +119,10 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
 
     let in_replay_mode () = Concrete_choice.return 1l
 
+    let malloc_zero_mode () =
+      Concrete_choice.return
+        (Malloc_zero.to_int32 (Atomic.get Malloc_zero.mode))
+
     let rec make_str_null_terminated m accu i =
       let open Concrete_choice in
       let* p = Concrete_memory.load_8_u m i in
@@ -177,6 +181,7 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
     ; ("assume", Extern_func (i32 ^->. unit, assume))
     ; ("assert", Extern_func (i32 ^->. unit, assert'))
     ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
+    ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
     ; ("print_char", Extern_func (i32 ^->. unit, print_char))
     ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
     ; ( "cov_label_set"

@@ -255,11 +255,11 @@ let malloc_zero =
     value
     & opt
         (enum
-           [ ("unique", Compile.C.Unique)
-           ; ("null", Compile.C.Null)
-           ; ("both", Compile.C.Both)
+           [ ("unique", Malloc_zero.Unique)
+           ; ("null", Malloc_zero.Null)
+           ; ("both", Malloc_zero.Both)
            ] )
-        Compile.C.Both
+        Malloc_zero.Both
     & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
 
 let testcomp =
