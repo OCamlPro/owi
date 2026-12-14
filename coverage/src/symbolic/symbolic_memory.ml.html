@@ -534,17 +534,17 @@ type t =
   }
 
 let address a =
-  <span data-count="712735">l</span>et open Symbolic_choice in
+  <span data-count="712616">l</span>et open Symbolic_choice in
   match Smtml.Typed.view a with
-  | <span data-count="712616">V</span>al (Bitv bv) -&gt; return (Smtml.Bitvector.to_int3<span data-count="712626">2</span> bv)
+  | <span data-count="712497">V</span>al (Bitv bv) -&gt; return (Smtml.Bitvector.to_int3<span data-count="712498">2</span> bv)
   | <span data-count="121">_</span> -&gt; select_i32 a
 
 let empty_byte = Smtml.Typed.Bitv8.<span data-count="991">v</span> (Smtml.Bitvector.of_int<span data-count="991">8</span> 0)
 
 let load_byte a { data; _ } =
-  <span data-count="358640">m</span>atch Map.find_opt a data with <span data-count="4364">N</span>one -&gt; empty_byte | <span data-count="354310">S</span>ome v -&gt; v
+  <span data-count="358604">m</span>atch Map.find_opt a data with <span data-count="4384">N</span>one -&gt; empty_byte | <span data-count="354247">S</span>ome v -&gt; v
 
-let replace_byte a (v : Smtml.Typed.Bitv8.t) data = <span data-count="3210467">M</span>ap.add a v data
+let replace_byte a (v : Smtml.Typed.Bitv8.t) data = <span data-count="3210354">M</span>ap.add a v data
 
 let page_size = 65_536
 
@@ -566,26 +566,26 @@ let grow m delta =
   in
   <span data-count="2">{</span> m with size }
 
-let size { size; _ } = <span data-count="687179">S</span>ymbolic_i32.mul size page_size_i32
+let size { size; _ } = <span data-count="687055">S</span>ymbolic_i32.mul size page_size_i32
 
 let size_in_pages { size; _ } = <span data-count="4">s</span>ize
 
 let load_8_s m a =
-  <span data-count="564">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="564">s</span> a in
-  <span data-count="564">l</span>et v = load_byte a m in
-  <span data-count="564">S</span>mtml.Typed.Bitv32.of_int8_s v
+  <span data-count="566">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="567">s</span> a in
+  <span data-count="567">l</span>et v = load_byte a m in
+  <span data-count="567">S</span>mtml.Typed.Bitv32.of_int8_s v
 
 let load_8_u m a =
-  <span data-count="3577">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="3577">s</span> a in
-  <span data-count="3580">l</span>et v = load_byte a m in
-  <span data-count="3580">S</span>mtml.Typed.Bitv32.of_int8_u v
+  <span data-count="3481">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="3481">s</span> a in
+  <span data-count="3484">l</span>et v = load_byte a m in
+  <span data-count="3484">S</span>mtml.Typed.Bitv32.of_int8_u v
 
 let load_16_unchecked m a : Smtml.Typed.Bitv16.t =
-  <span data-count="177268">l</span>et lsb = load_byte a m in
-  <span data-count="177266">l</span>et msb = load_byte (Int32.ad<span data-count="177266">d</span> a 1l) m in
-  <span data-count="177275">S</span>mtml.Typed.Bitv8.concat msb lsb
+  <span data-count="177291">l</span>et lsb = load_byte a m in
+  <span data-count="177290">l</span>et msb = load_byte (Int32.ad<span data-count="177289">d</span> a 1l) m in
+  <span data-count="177294">S</span>mtml.Typed.Bitv8.concat msb lsb
 
 let load_16_s m a =
   <span data-count="2">l</span>et open Symbolic_choice in
@@ -600,15 +600,15 @@ let load_16_u m a =
   <span data-count="2">S</span>mtml.Typed.Bitv32.of_int16_u v
 
 let load_32_unchecked m a : Smtml.Typed.Bitv32.t =
-  <span data-count="88638">l</span>et low = load_16_unchecked m a in
-  <span data-count="88635">l</span>et high = load_16_unchecked m (Int32.ad<span data-count="88634">d</span> a 2l) in
-  <span data-count="88635">S</span>mtml.Typed.Bitv16.concat high low
+  <span data-count="88640">l</span>et low = load_16_unchecked m a in
+  <span data-count="88643">l</span>et high = load_16_unchecked m (Int32.ad<span data-count="88645">d</span> a 2l) in
+  <span data-count="88644">S</span>mtml.Typed.Bitv16.concat high low
 
 let load_32 m a =
-  <span data-count="88321">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="88322">s</span> a in
-  <span data-count="88346">l</span>et v = load_32_unchecked m a in
-  <span data-count="88345">S</span>mtml.Typed.simplify v
+  <span data-count="88329">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="88325">s</span> a in
+  <span data-count="88351">l</span>et v = load_32_unchecked m a in
+  <span data-count="88351">S</span>mtml.Typed.simplify v
 
 let load_64_unchecked m a : Smtml.Typed.Bitv64.t =
   <span data-count="146">l</span>et low = load_32_unchecked m a in
@@ -631,12 +631,12 @@ let load_128 m a =
   <span data-count="0">l</span>oad_128_unchecked m a
 
 let store_8 m ~addr v =
-  <span data-count="29019">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="29019">s</span> addr in
-  <span data-count="29019">l</span>et data =
-    replace_byte addr (Smtml.Typed.Bitv32.extrac<span data-count="29019">t</span> v ~high:7 ~low:0) m.data
+  <span data-count="28999">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="28999">s</span> addr in
+  <span data-count="28999">l</span>et data =
+    replace_byte addr (Smtml.Typed.Bitv32.extrac<span data-count="28999">t</span> v ~high:7 ~low:0) m.data
   in
-  <span data-count="29019">{</span> m with data }
+  <span data-count="28999">{</span> m with data }
 
 let store_16 m ~addr v =
   <span data-count="6">l</span>et open Symbolic_choice in
@@ -649,26 +649,26 @@ let store_16 m ~addr v =
   <span data-count="6">{</span> m with data }
 
 let store_byte_list data start_addr bytes =
-  <span data-count="591131">l</span>et rec loop data offset = function
-    | <span data-count="591130">[</span>] -&gt; data
-    | <span data-count="3181473">b</span>yte :: remaining -&gt;
+  <span data-count="591116">l</span>et rec loop data offset = function
+    | <span data-count="591118">[</span>] -&gt; data
+    | <span data-count="3181401">b</span>yte :: remaining -&gt;
       let addr = Int32.add start_addr offset in
-      <span data-count="3181444">l</span>et data = replace_byte addr byte data in
-      <span data-count="3181478">l</span>oop data (Int32.ad<span data-count="3181474">d</span> offset 1l) remaining
+      <span data-count="3181400">l</span>et data = replace_byte addr byte data in
+      <span data-count="3181403">l</span>oop data (Int32.ad<span data-count="3181404">d</span> offset 1l) remaining
   in
   loop data 0l bytes
 
 let store_32 m ~addr v =
-  <span data-count="386868">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="386865">s</span> addr in
-  <span data-count="386878">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv32.to_byte<span data-count="386884">s</span> v) in
-  <span data-count="386883">{</span> m with data }
+  <span data-count="386860">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="386861">s</span> addr in
+  <span data-count="386875">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv32.to_byte<span data-count="386877">s</span> v) in
+  <span data-count="386878">{</span> m with data }
 
 let store_64 m ~(addr : Symbolic_i32.t) v =
-  <span data-count="204247">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="204246">s</span> addr in
-  <span data-count="204245">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv64.to_byte<span data-count="204247">s</span> v) in
-  <span data-count="204247">{</span> m with data }
+  <span data-count="204238">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="204238">s</span> addr in
+  <span data-count="204239">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv64.to_byte<span data-count="204239">s</span> v) in
+  <span data-count="204239">{</span> m with data }
 
 let store_128 m ~(addr : Symbolic_i32.t) v =
   <span data-count="0">l</span>et open Symbolic_choice in

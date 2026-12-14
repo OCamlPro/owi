@@ -151,31 +151,31 @@ let rotate_right = ext_rotate_right
 let rotate_left = ext_rotate_left
 
 let to_boolean (e : t) : Symbolic_boolean.t =
-  <span data-count="320551">m</span>atch Smtml.Typed.view e with
-  | <span data-count="307224">V</span>al (Bitv bv) -&gt;
-    if Smtml.Bitvector.eqz bv then <span data-count="111989">S</span>ymbolic_boolean.false_
-    else <span data-count="195239">S</span>ymbolic_boolean.true_
+  <span data-count="320453">m</span>atch Smtml.Typed.view e with
+  | <span data-count="307122">V</span>al (Bitv bv) -&gt;
+    if Smtml.Bitvector.eqz bv then <span data-count="111930">S</span>ymbolic_boolean.false_
+    else <span data-count="195192">S</span>ymbolic_boolean.true_
   | <span data-count="0">S</span>ymbol { ty = Ty_bool; _ } -&gt; Smtml.Typed.Bitv32.to_bool e
-  | <span data-count="12659">C</span>vtop (_, OfBool, cond) -&gt; Smtml.Typed.Unsafe.wrap cond
-  | <span data-count="670">_</span> -&gt; Smtml.Typed.Bitv32.to_bool e
+  | <span data-count="12661">C</span>vtop (_, OfBool, cond) -&gt; Smtml.Typed.Unsafe.wrap cond
+  | <span data-count="669">_</span> -&gt; Smtml.Typed.Bitv32.to_bool e
 
 let of_boolean (e : Symbolic_boolean.t) : t =
-  <span data-count="243321">m</span>atch Smtml.Typed.view e with
-  | <span data-count="120750">V</span>al True -&gt; one
-  | <span data-count="108180">V</span>al False -&gt; zero
-  | <span data-count="14391">_</span> -&gt; Smtml.Typed.Bitv32.of_bool e
+  <span data-count="243208">m</span>atch Smtml.Typed.view e with
+  | <span data-count="120697">V</span>al True -&gt; one
+  | <span data-count="108119">V</span>al False -&gt; zero
+  | <span data-count="14392">_</span> -&gt; Smtml.Typed.Bitv32.of_bool e
 
 let boolify e =
-  <span data-count="40082">m</span>atch Smtml.Typed.view e with
-  | <span data-count="38979">V</span>al (Bitv bv) when Smtml.Bitvector.eq<span data-count="38979">z</span> bv -&gt; <span data-count="269">S</span>ome Symbolic_boolean.false_
-  | <span data-count="38710">V</span>al (Bitv bv) when Smtml.Bitvector.eq_on<span data-count="38710">e</span> bv -&gt; <span data-count="721">S</span>ome Symbolic_boolean.true_
+  <span data-count="40090">m</span>atch Smtml.Typed.view e with
+  | <span data-count="38986">V</span>al (Bitv bv) when Smtml.Bitvector.eq<span data-count="38986">z</span> bv -&gt; <span data-count="269">S</span>ome Symbolic_boolean.false_
+  | <span data-count="38717">V</span>al (Bitv bv) when Smtml.Bitvector.eq_on<span data-count="38716">e</span> bv -&gt; <span data-count="723">S</span>ome Symbolic_boolean.true_
   | <span data-count="666">C</span>vtop (_, OfBool, cond) -&gt; Some (Smtml.Typed.Unsafe.wra<span data-count="666">p</span> cond)
-  | <span data-count="38426">_</span> -&gt; None
+  | <span data-count="38432">_</span> -&gt; None
 
 let logand e1 e2 =
-  <span data-count="19941">m</span>atch (boolif<span data-count="19941">y</span> e1, boolif<span data-count="19941">y</span> e2) with
+  <span data-count="19945">m</span>atch (boolif<span data-count="19945">y</span> e1, boolif<span data-count="19945">y</span> e2) with
   | <span data-count="613">S</span>ome b1, Some b2 -&gt; of_boolean (Symbolic_boolean.and<span data-count="613">_</span> b1 b2)
-  | <span data-count="19328">_</span> -&gt; Smtml.Typed.Bitv32.logand e1 e2
+  | <span data-count="19332">_</span> -&gt; Smtml.Typed.Bitv32.logand e1 e2
 
 let logor e1 e2 =
   <span data-count="100">m</span>atch (boolif<span data-count="100">y</span> e1, boolif<span data-count="100">y</span> e2) with
@@ -183,12 +183,12 @@ let logor e1 e2 =
   | <span data-count="56">_</span> -&gt; Smtml.Typed.Bitv32.logor e1 e2
 
 let eq_concrete (e : t) (c : Int32.t) : Symbolic_boolean.t =
-  <span data-count="1045">l</span>et c = of_int32 c in
-  <span data-count="1045">S</span>mtml.Typed.Bitv32.eq c e
+  <span data-count="630">l</span>et c = of_int32 c in
+  <span data-count="630">S</span>mtml.Typed.Bitv32.eq c e
 
 let min_int = of_int3<span data-count="991">2</span> Int32.min_int
 
-let eqz (v : t) = <span data-count="200907">e</span>q v zero
+let eqz (v : t) = <span data-count="200914">e</span>q v zero
 
 let ( = ) = eq
 
