@@ -100,13 +100,14 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
     let rec at_schedulable (t : _ Symex.Monad.schedulable) write_back =
       match t with
       | Ok _ | Error `Prune -> Atomic.incr path_count
-      | Error (`Trap { Bug.err = `Timeout; _ }) ->
+      | Error ((`Assertion _ | `Trap _) as bug) -> begin
         Atomic.incr path_count;
-        Atomic.set timed_out true;
-        Scheduler.close sched
-      | Error ((`Assertion _ | `Trap _) as bug) ->
-        Atomic.incr path_count;
-        at_bug bug
+        match bug with
+        | `Trap { Bug.err = `Timeout; _ } ->
+          Atomic.set timed_out true;
+          Scheduler.close sched
+        | _ -> at_bug bug
+        end
       | Yield (prio, f) -> write_back (prio, f)
       | Choice (m1, m2) ->
         at_schedulable m1 write_back;
