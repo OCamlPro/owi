@@ -964,7 +964,10 @@ module Wasm = struct
     and+ () = setup_log
     and+ source_file
     and+ invoke_with_symbols
-    and+ entry_point in
+    and+ entry_point
+    and+ malloc_zero in
+    (* TODO: is there a cleaner/more convenient way to do this? *)
+    Malloc_zero.mode := malloc_zero;
     Cmd_wasm_replay.cmd ~unsafe ~replay_file ~source_file ~entry_point
       ~invoke_with_symbols
 
