@@ -129,7 +129,10 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
         | Some Smtml.Value.True -> Concrete_choice.return 1l
         | Some False -> Concrete_choice.return 0l
         | Some _ | None ->
-          Log.err (fun m -> m "malloc_zero_is_null is not in the model.");
+          Log.err (fun m ->
+            m
+              "malloc_zero_is_null is not in the model: replay with the \
+               --malloc-zero mode the model was produced with." );
           exit 121l )
 
     let rec make_str_null_terminated m accu i =
