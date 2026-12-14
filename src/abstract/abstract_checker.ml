@@ -76,7 +76,6 @@ and check_instr ({ raw; uuid; _ } : Binary.instr Annotated.t)
     check_expr ~invariants ~env expr_else
   | Loop (_str_opt, _bt, expr) | Try_table (_str_opt, _bt, _, expr) ->
     check_expr ~invariants ~env expr
-  | Throw _ | Throw_ref -> ()
   | Call idx ->
     let func = Env.Abstract.get_func ~env idx in
     begin match func with
@@ -92,7 +91,7 @@ and check_instr ({ raw; uuid; _ } : Binary.instr Annotated.t)
   | Return_call_indirect (_, _)
   | Return_call_ref _
   | Call_indirect (_, _)
-  | Call_ref _ ->
+  | Call_ref _ | Throw _ | Throw_ref ->
     ()
 
 let check_module ~(env : Env.Abstract.t) ~(modul : Env.Abstract.modul)

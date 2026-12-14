@@ -183,6 +183,12 @@ let v128 = Num_type V128
 
 let any = Any
 
+(* [(ref exn)] *)
+let ref_exn = Ref_type (Text.No_null, Binary.Exn_ht)
+
+(* [(ref null exn)] *)
+let exnref = Ref_type (Text.Null, Binary.Exn_ht)
+
 let itype = function Text.S32 -> i32 | S64 -> i64
 
 let ftype = function Text.S32 -> f32 | S64 -> f64
@@ -1490,6 +1496,13 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
     in
     (env, stack)
 
+(* Checks that [label] accepts [sent], the values a catch clause branches with
+   (top of stack first). *)
+let check_catch env label sent msg =
+  let* jt = Env.block_type_get label env in
+  let* b = Stack.equal env.modul jt sent in
+  if b then Ok () else Error (`Type_mismatch msg)
+
 let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t)
   : (Env.t * stack) Result.t =
   Log.debug (fun m -> m "stack             : %a" Stack.pp stack);
@@ -1514,30 +1527,22 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let+ stack = typecheck_expr env expr ~is_loop:true bt ~stack in
     (env, stack)
   | Try_table (_, bt, catches, expr) ->
-    (* Checks that [label] accepts [sent], the values a catch clause branches
-       with (top of stack first). *)
-    let check_catch label sent msg =
-      let* jt = Env.block_type_get label env in
-      let* b = Stack.equal env.modul jt sent in
-      if b then Ok () else Error (`Type_mismatch msg)
-    in
     let tag_payload tag =
       let+ _, (pt, _) = Env.tag_get tag env.modul in
       List.rev_map typ_of_pt pt
     in
-    let exn_ref = Ref_type (Text.No_null, Binary.Exn_ht) in
     let* () =
       list_iter
         (function
           | Catch (tag, label) ->
             let* payload = tag_payload tag in
-            check_catch label payload "try_table catch"
+            check_catch env label payload "try_table catch"
           | Catch_ref (tag, label) ->
             let* payload = tag_payload tag in
-            check_catch label (exn_ref :: payload) "try_table catch_ref"
-          | Catch_all label -> check_catch label [] "try_table catch_all"
+            check_catch env label (ref_exn :: payload) "try_table catch_ref"
+          | Catch_all label -> check_catch env label [] "try_table catch_all"
           | Catch_all_ref label ->
-            check_catch label [ exn_ref ] "try_table catch_all_ref" )
+            check_catch env label [ ref_exn ] "try_table catch_all_ref" )
         catches
     in
     let+ stack = typecheck_expr env expr ~is_loop:false bt ~stack in
@@ -1547,9 +1552,7 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let+ _stack = Stack.pop env.modul (List.rev_map typ_of_pt pt) stack in
     (env, [ any ])
   | Throw_ref ->
-    let+ _stack =
-      Stack.pop env.modul [ Ref_type (Text.Null, Binary.Exn_ht) ] stack
-    in
+    let+ _stack = Stack.pop env.modul [ exnref ] stack in
     (env, [ any ])
   | Call_indirect (tbl_id, bt) ->
     let* _tbl_type = Env.table_type_get tbl_id env.modul in
