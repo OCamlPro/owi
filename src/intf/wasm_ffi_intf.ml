@@ -36,7 +36,7 @@ module type S0 = sig
 
   val assert' : i32 -> unit t
 
-  val abort : unit -> unit t
+  val prune : unit -> unit t
 
   val exit : i32 -> unit t
 

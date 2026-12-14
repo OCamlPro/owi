@@ -112,9 +112,9 @@ module M :
     let+ () = assume (Symbolic_i32.lt x hi) in
     x
 
-  let abort () : unit Symbolic_choice.t = Symbolic_choice.prune ()
+  let prune () : unit Symbolic_choice.t = Symbolic_choice.prune ()
 
-  let exit (_p : Symbolic_i32.t) : unit Symbolic_choice.t = abort ()
+  let exit (_p : Symbolic_i32.t) : unit Symbolic_choice.t = prune ()
 
   let in_replay_mode () =
     Symbolic_choice.return @@ Symbolic_i32.of_boolean Symbolic_boolean.false_
@@ -143,7 +143,7 @@ module M :
       let id = Bitvector.to_int32 id in
       let ptr = Bitvector.to_int32 ptr in
       Mutex.protect cov_lock @@ fun () ->
-      if Hashtbl.mem covered_labels id || in_seacoral_store id then abort ()
+      if Hashtbl.mem covered_labels id || in_seacoral_store id then prune ()
       else
         let* chars = make_str_null_terminated m [] ptr in
         let str = String.init (Array.length chars) (Array.get chars) in
@@ -201,7 +201,7 @@ let owi =
   ; ( "open_scope_of_length"
     , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length) )
   ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
-  ; ("abort", Extern_func (unit ^->. unit, abort))
+  ; ("prune", Extern_func (unit ^->. unit, prune))
   ; ("exit", Extern_func (i32 ^->. unit, exit))
   ]
 
@@ -263,7 +263,7 @@ let proc_exit (code : Symbolic_i32.t) =
   let open Symbolic_choice in
   let* code = select_i32 code in
   Log.app (fun m -> m "proc_exit called with code=%ld" code);
-  if Concrete_i32.eq code 0l then abort ()
+  if Concrete_i32.eq code 0l then prune ()
   else trap (`Proc_exit (Concrete_i32.to_int code))
 
 let random_get _ _ =

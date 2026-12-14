@@ -96,8 +96,8 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
           m "Got value %a but expected a v128 value." Concrete_value.pp v );
         assert false
 
-    let abort () =
-      Log.err (fun m -> m "Unexpected abort call.");
+    let prune () =
+      Log.err (fun m -> m "Unexpected prune call.");
       exit 121
 
     let exit (n : Concrete_value.i32) = exit (Int32.to_int n)
@@ -187,7 +187,7 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
       , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length)
       )
     ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
-    ; ("abort", Extern_func (unit ^->. unit, abort))
+    ; ("prune", Extern_func (unit ^->. unit, prune))
     ; ("exit", Extern_func (i32 ^->. unit, exit))
     ]
   in

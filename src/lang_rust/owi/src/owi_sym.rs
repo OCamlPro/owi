@@ -17,7 +17,7 @@ mod sys {
         // Logic and Control
         pub(super) fn assume(condition: i32);
         pub(super) fn assert(condition: i32);
-        pub(super) fn abort() -> !;
+        pub(super) fn prune() -> !;
 
         // Utilities
         pub(super) fn in_replay_mode() -> i32;
@@ -65,7 +65,7 @@ pub fn write_to_stdout(s: &[u8]) {
 
 pub fn stop_exploration() -> ! {
     unsafe {
-        sys::abort();
+        sys::prune();
     }
 }
 

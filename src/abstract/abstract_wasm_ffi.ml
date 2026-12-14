@@ -28,7 +28,7 @@ module M :
 
   let exit _code = map_state (fun _ -> None)
 
-  let abort () = map_state (fun _ -> None)
+  let prune () = map_state (fun _ -> None)
 
   let symbol_invisible_bool () =
     fold_state (fun { ctx; _ } -> Abstract_i32.unknown ctx)
@@ -99,6 +99,6 @@ let owi =
   ; ( "open_scope_of_length"
     , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length) )
   ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
-  ; ("abort", Extern_func (unit ^->. unit, abort))
+  ; ("prune", Extern_func (unit ^->. unit, prune))
   ; ("exit", Extern_func (i32 ^->. unit, exit))
   ]
