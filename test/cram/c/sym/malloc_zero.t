@@ -85,5 +85,6 @@ The model can be replayed:
 In a concrete run, only unique and null are allowed:
   $ owi c run ./malloc_zero.c --entry-point=f1 -O0 --malloc-zero=both
   Usage: owi c run [--help] [OPTION]… FILE…
-  owi: option --malloc-zero: invalid value both, expected either unique or null
+  owi: option '--malloc-zero': invalid value 'both', expected either 'unique'
+       or 'null'
   [124]

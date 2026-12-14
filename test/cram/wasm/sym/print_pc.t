@@ -76,14 +76,14 @@
                                    32 -> Extern <code>; 33 -> Extern <code>;
                                    34 -> Extern <code>; 35 -> Extern <code>;
                                    36 -> Extern <code>; 37 -> Extern <code>;
-                                   38 -> Extern <code>; 44 -> Wasm <code>;
-                                   45 -> Wasm <code>}
+                                   38 -> Extern <code>; 39 -> Extern <code>;
+                                   45 -> Wasm <code>; 46 -> Wasm <code>}
                        globals: {}
                        memories: {}
                        tables: {}
                        datas: {}
                        elems: {}
-                       initialization_codes: {2 -> call 45}
+                       initialization_codes: {2 -> call 46}
                        exported_functions: {0 -> {"args_get" -> 0;
                                                   "args_sizes_get" -> 1;
                                                   "clock_time_get" -> 4;
@@ -107,23 +107,24 @@
                                                   "random_get" -> 20};
                                             1 -> {"assert" -> 29;
                                                   "assume" -> 28;
-                                                  "close_scope" -> 36;
-                                                  "cov_label_is_covered" -> 33;
-                                                  "cov_label_set" -> 32;
-                                                  "exit" -> 38;
+                                                  "close_scope" -> 37;
+                                                  "cov_label_is_covered" -> 34;
+                                                  "cov_label_set" -> 33;
+                                                  "exit" -> 39;
                                                   "f32_symbol" -> 23;
                                                   "f64_symbol" -> 24;
                                                   "i32_symbol" -> 21;
                                                   "i64_symbol" -> 22;
                                                   "in_replay_mode" -> 30;
                                                   "invisible_bool_symbol" -> 26;
-                                                  "open_scope_null_terminated" -> 34;
-                                                  "open_scope_of_length" -> 35;
-                                                  "print_char" -> 31;
-                                                  "prune" -> 37;
+                                                  "malloc_zero_is_null" -> 31;
+                                                  "open_scope_null_terminated" -> 35;
+                                                  "open_scope_of_length" -> 36;
+                                                  "print_char" -> 32;
+                                                  "prune" -> 38;
                                                   "range_symbol" -> 27;
                                                   "v128_symbol" -> 25};
-                                            2 -> {"f" -> 44}}
+                                            2 -> {"f" -> 45}}
                        exported_globals: {}
                        exported_memories: {}
                        exported_tables: {}
@@ -134,12 +135,12 @@
                        type_groups: <TODO>
   owi: [INFO] interpreting ...
   owi: [INFO] stack         : [  ]
-  owi: [INFO] running instr : call 45 (executed 0 times)
+  owi: [INFO] running instr : call 46 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : call 21 (executed 0 times)
   owi: [INFO] stack         : [ symbol_0 ]
-  owi: [INFO] running instr : call 44 (executed 0 times)
+  owi: [INFO] running instr : call 45 (executed 0 times)
   owi: [INFO] calling func  : func f
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : local.get 0 (executed 0 times)
