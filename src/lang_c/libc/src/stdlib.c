@@ -63,6 +63,8 @@ void *malloc(size_t size) {
   return (void *)start;
 }
 
+/* free does nothing, so malloc always returns fresh (zeroed) memory, which
+   calloc relies on. If free ever recycles blocks, calloc must zero them. */
 void free(void *ptr) {}
 
 void *realloc(void *ptr, size_t size) {
