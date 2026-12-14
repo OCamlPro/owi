@@ -5,6 +5,8 @@
 type t =
   { num_symbols : int
   ; symbol_scopes : Symbol_scope.t
+  ; named_symbols : unit Smtml.Symbol.Map.t
+      (* TODO: add a set in the smtml side. (technically, this is now only used once so maybe we can get rid of it entirely, but it might be useful to have it) *)
   ; pc : Symex.Path_condition.t
       (** Breadcrumbs represent the list of choices that were made so far. They
           identify one given symbolic execution trace. *)
@@ -18,6 +20,7 @@ type t =
 let init () =
   let num_symbols = 0 in
   let symbol_scopes = Symbol_scope.empty in
+  let named_symbols = Smtml.Symbol.Map.empty in
   let pc = Symex.Path_condition.empty in
   let breadcrumbs = [] in
   let labels = [] in
@@ -26,6 +29,7 @@ let init () =
   let priority = Prio.dummy in
   { num_symbols
   ; symbol_scopes
+  ; named_symbols
   ; pc
   ; breadcrumbs
   ; labels
@@ -39,6 +43,13 @@ let add_symbol s t =
   let num_symbols = succ t.num_symbols in
   let symbol_scopes = symbol s t.symbol_scopes in
   { t with symbol_scopes; num_symbols }
+
+let add_named_symbol s t =
+  if Smtml.Symbol.Map.mem s t.named_symbols then t
+  else
+    let named_symbols = Smtml.Symbol.Map.add s () t.named_symbols in
+    let symbol_scopes = Symbol_scope.symbol s t.symbol_scopes in
+    { t with named_symbols; symbol_scopes }
 
 let add_already_checked_condition_to_pc c t =
   let pc = Symex.Path_condition.add_checked_sat_condition c t.pc in

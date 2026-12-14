@@ -7,7 +7,6 @@ type t =
   | Null
   | Both
 
-let mode = Atomic.make Both
+let mode = ref Both
 
-(* Must match the MALLOC_ZERO_* values of libc's stdlib.c. *)
-let to_int32 = function Unique -> 0l | Null -> 1l | Both -> 2l
+let symbol = Smtml.Symbol.make_const Ty_bool "malloc_zero_is_null"

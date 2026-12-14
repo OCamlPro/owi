@@ -4,7 +4,8 @@
 
 open Syntax
 
-let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
+let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
+  (model, malloc_zero_is_null) =
   let next =
     let next = ref ~-1 in
     fun () ->
@@ -119,9 +120,17 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
 
     let in_replay_mode () = Concrete_choice.return 1l
 
-    let malloc_zero_mode () =
-      Concrete_choice.return
-        (Malloc_zero.to_int32 (Atomic.get Malloc_zero.mode))
+    let malloc_zero_is_null () =
+      match !Malloc_zero.mode with
+      | Unique -> Concrete_choice.return 0l
+      | Null -> Concrete_choice.return 1l
+      | Both -> (
+        match malloc_zero_is_null with
+        | Some Smtml.Value.True -> Concrete_choice.return 1l
+        | Some False -> Concrete_choice.return 0l
+        | Some _ | None ->
+          Log.err (fun m -> m "malloc_zero_is_null is not in the model.");
+          exit 121l )
 
     let rec make_str_null_terminated m accu i =
       let open Concrete_choice in
@@ -181,7 +190,7 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
     ; ("assume", Extern_func (i32 ^->. unit, assume))
     ; ("assert", Extern_func (i32 ^->. unit, assert'))
     ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
-    ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
+    ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
     ; ("print_char", Extern_func (i32 ^->. unit, print_char))
     ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
     ; ( "cov_label_set"
@@ -220,7 +229,14 @@ let parse_model replay_file =
   | Error (`Msg msg) -> Error (`Invalid_model msg)
   | Error _ as e -> e
   | Ok model ->
-    let bindings = Smtml.Model.get_bindings model in
+    (* Read by name, not with the other symbols *)
+    let malloc_zero_is_null = Smtml.Model.evaluate model Malloc_zero.symbol in
+    let bindings =
+      Smtml.Model.get_bindings model
+      |> List.filter (fun (sym, _v) ->
+        not (Smtml.Symbol.equal sym Malloc_zero.symbol) )
+    in
+    (* TODO: is there a better/smarter way to get this value? *)
     let+ model =
       list_map
         (fun (_sym, v) ->
@@ -245,7 +261,7 @@ let parse_model replay_file =
                  (Fmt.str "unexpected value type: %a" Smtml.Value.pp v) ) )
         bindings
     in
-    Array.of_list model
+    (Array.of_list model, malloc_zero_is_null)
 
 let cmd ~unsafe ~replay_file ~source_file ~entry_point ~invoke_with_symbols =
   let* model = parse_model replay_file in

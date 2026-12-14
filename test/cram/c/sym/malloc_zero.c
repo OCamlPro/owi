@@ -50,3 +50,10 @@ void h(void) {
     owi_assert(!c);
   }
 }
+
+void k(void) {
+  void *a = malloc(0);
+  void *b = malloc(0);
+  // on a given path, malloc(0) always does the same
+  owi_assert((a == NULL) == (b == NULL));
+}

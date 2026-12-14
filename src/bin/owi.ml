@@ -262,6 +262,21 @@ let malloc_zero =
         Malloc_zero.Both
     & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
 
+(* For concrete modes (run, fuzz), which can not explore both.
+
+TODO: fuzz should probably select it at the start? *)
+let malloc_zero_concrete =
+  let doc =
+    "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
+     pointer (as glibc), and $(b,null) returns NULL."
+  in
+  Arg.(
+    value
+    & opt
+        (enum [ ("unique", Malloc_zero.Unique); ("null", Malloc_zero.Null) ])
+        Malloc_zero.Unique
+    & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+
 let testcomp =
   let doc = "test-comp mode" in
   Arg.(value & flag & info [ "testcomp" ] ~doc)
@@ -387,7 +402,7 @@ module C = struct
   (* owi c fuzz *)
   let fuzz =
     let+ arch
-    and+ malloc_zero
+    and+ malloc_zero = malloc_zero_concrete
     and+ eacsl
     and+ entry_point
     and+ files
@@ -432,7 +447,7 @@ module C = struct
   (* owi c run *)
   let run =
     let+ arch
-    and+ malloc_zero
+    and+ malloc_zero = malloc_zero_concrete
     and+ eacsl
     and+ entry_point
     and+ files
