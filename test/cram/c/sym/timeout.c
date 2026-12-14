@@ -4,7 +4,8 @@
 int main(void) {
   int n = owi_int();
   volatile int i = 0;
-  while (i != n)
+  while (i != n) {
     i++;
+  }
   return 0;
 }
