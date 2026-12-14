@@ -15,6 +15,11 @@ struct jmp_buf_impl {
 _Static_assert(sizeof(struct jmp_buf_impl) <= sizeof(jmp_buf),
                "jmp_buf is too small");
 
+/* Since clang 22, the runtime must define the tag thrown by longjmp. */
+#if __clang_major__ >= 22
+__asm__(".globl __c_longjmp\n.tagtype __c_longjmp i32\n__c_longjmp:\n");
+#endif
+
 void __wasm_setjmp(void *env, unsigned int label, void *func_invocation_id) {
   struct jmp_buf_impl *jb = env;
   if (label == 0 || func_invocation_id == 0)
