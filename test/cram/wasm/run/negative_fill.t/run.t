@@ -7,7 +7,7 @@ This one is from https://github.com/OCamlPro/owi/issues/1132
   owi: [INFO] linking      ...
   owi: [INFO] interpreting ...
   owi: [INFO] stack         : [  ]
-  owi: [INFO] running instr : call 0 (executed 0 times)
+  owi: [INFO] running instr : call 4 (executed 0 times)
   owi: [INFO] calling func  : func main
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : i32.const 5 (executed 0 times)
