@@ -53,7 +53,7 @@ OPTIONS
        -m INT, --arch=INT (absent=32)
            data model
 
-       --malloc-zero=MODE (absent=unique)
+       --malloc-zero=MODE (absent=both)
            What malloc(0) returns, C allows both: unique a unique pointer (as
            glibc), null NULL, or both and explore both.
 

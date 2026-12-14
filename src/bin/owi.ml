@@ -259,7 +259,7 @@ let malloc_zero =
            ; ("null", Compile.C.Null)
            ; ("both", Compile.C.Both)
            ] )
-        Compile.C.Unique
+        Compile.C.Both
     & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
 
 let testcomp =
