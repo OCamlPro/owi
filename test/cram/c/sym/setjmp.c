@@ -8,8 +8,9 @@ jmp_buf b;
 void fail(int code) { longjmp(b, code); }
 
 int depth(int n, int code) {
-  if (n == 0)
+  if (n == 0) {
     fail(code);
+  }
   return depth(n - 1, code) + 1;
 }
 
@@ -21,8 +22,9 @@ void simple(void) {
     owi_assert(c == 3 && x > 10);
     return;
   }
-  if (x > 10)
+  if (x > 10) {
     fail(3);
+  }
   owi_assert(x <= 10);
 }
 
@@ -77,22 +79,25 @@ void many(void) {
       continue;
     }
   }
-  if (n < 6)
+  if (n < 6) {
     longjmp(bufs[n], 1);
+  }
   owi_assert(n == 6);
 }
 
 static jmp_buf env;
 
 static void check(int x) {
-  if (x > 10)
+  if (x > 10) {
     longjmp(env, 1);
+  }
 }
 
 int main(void) {
   int x = owi_int();
-  if (setjmp(env))
+  if (setjmp(env)) {
     return 1;
+  }
   check(x);
   return 0;
 }
@@ -100,6 +105,7 @@ int main(void) {
 /* a longjmp that reaches no setjmp is a bug */
 void uncaught(void) {
   int x = owi_int();
-  if (x == 42)
+  if (x == 42) {
     fail(1);
+  }
 }
