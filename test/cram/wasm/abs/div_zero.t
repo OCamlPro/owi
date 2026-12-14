@@ -5,7 +5,7 @@
   owi: [INFO] linking      ...
   owi: [INFO] stack         : [  ]
   owi: [INFO] locals        : [  ]
-  owi: [INFO] running instr : call 19
+  owi: [INFO] running instr : call 20
   owi: [INFO] calling func  : func start
   owi: [INFO] stack         : [  ]
   owi: [INFO] locals        : [ (0 -> i32 {0}) ]
