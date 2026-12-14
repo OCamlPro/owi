@@ -304,7 +304,7 @@ type t =
   }
 
 let get_min : Binary.Mem.Type.limits -&gt; int = function
-  | <span data-count="842">I</span>32 { min; _ } -&gt; Int32.to_int min
+  | <span data-count="844">I</span>32 { min; _ } -&gt; Int32.to_int min
   | <span data-count="0">I</span>64 { min; _ } -&gt; min
 
 let set_min (limits : Binary.Mem.Type.limits) new_min : Binary.Mem.Type.limits =
@@ -314,8 +314,8 @@ let set_min (limits : Binary.Mem.Type.limits) new_min : Binary.Mem.Type.limits =
 
 let init limits : t =
   (* TODO: overflow check? (page_size * limits.min) / page_size = limits.min? *)
-  <span data-count="776">l</span>et data = Bytes.make (page_size * get_mi<span data-count="776">n</span> limits) '\x00' in
-  <span data-count="776">{</span> limits; data }
+  <span data-count="778">l</span>et data = Bytes.make (page_size * get_mi<span data-count="778">n</span> limits) '\x00' in
+  <span data-count="778">{</span> limits; data }
 
 let update_memory mem data =
   <span data-count="66">l</span>et limits =

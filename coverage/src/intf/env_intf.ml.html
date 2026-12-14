@@ -106,6 +106,8 @@
 <a id="L82"></a><span > </span>
 <a id="L83"></a><span > </span>
 <a id="L84"></a><span > </span>
+<a id="L85"></a><span > </span>
+<a id="L86"></a><span > </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -194,6 +196,8 @@
 <a href="#L82">82</a>
 <a href="#L83">83</a>
 <a href="#L84">84</a>
+<a href="#L85">85</a>
+<a href="#L86">86</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -259,6 +263,8 @@ module type T = sig
   val set_global : env:t -&gt; int -&gt; value -&gt; t
 
   val get_func : env:t -&gt; int -&gt; extern_func Kind.func
+
+  val get_tag : env:t -&gt; int -&gt; Binary.Tag.t
 
   val get_exported_func :
        env:t

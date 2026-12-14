@@ -1513,8 +1513,8 @@ end = struct
     }
 
   let link_function ~(env : t) id (link_state : link_state) = function
-    | <span data-count="12452">O</span>rigin.Local func -&gt;
-      let address = Allocator.next_ke<span data-count="12452">y</span> env.functions + id in
+    | <span data-count="12460">O</span>rigin.Local func -&gt;
+      let address = Allocator.next_ke<span data-count="12460">y</span> env.functions + id in
       let functions =
         let func : _ Kind.func = Kind.Wasm func in
         (address, func) :: link_state.functions
@@ -1523,34 +1523,34 @@ end = struct
         let functions =
           IntMap.add id address link_state.rewrite_map.functions
         in
-        <span data-count="12452">{</span> link_state.rewrite_map with functions }
+        <span data-count="12460">{</span> link_state.rewrite_map with functions }
       in
       Ok { link_state with rewrite_map; functions }
-    | <span data-count="5194">I</span>mported ({ name; typ; _ } as import) -&gt;
+    | <span data-count="5216">I</span>mported ({ name; typ; _ } as import) -&gt;
       let* func, address =
-        load_impor<span data-count="5194">t</span> ~(env : t) ~import env.exported_functions env.functions
+        load_impor<span data-count="5216">t</span> ~(env : t) ~import env.exported_functions env.functions
       in
       (* comparing their types *)
-      <span data-count="5182">l</span>et* () =
+      <span data-count="5204">l</span>et* () =
         let expected_type_id =
           Option.map
-            (fun id -&gt; <span data-count="3604">i</span>d + link_state.rewrite_map.type_base_id)
-            (fs<span data-count="5182">t</span> typ)
+            (fun id -&gt; <span data-count="3626">i</span>d + link_state.rewrite_map.type_base_id)
+            (fs<span data-count="5204">t</span> typ)
         in
-        <span data-count="5182">l</span>et _, expected_ft = typ in
+        <span data-count="5204">l</span>et _, expected_ft = typ in
         let got_type_id, got_ft =
           match (func : _ Kind.func) with
           | <span data-count="197">K</span>ind.Wasm f -&gt; f.type_f
-          | <span data-count="4985">K</span>ind.Extern f -&gt; (None, Extern_func.to_func_typ<span data-count="4985">e</span> f)
+          | <span data-count="5007">K</span>ind.Extern f -&gt; (None, Extern_func.to_func_typ<span data-count="5007">e</span> f)
         in
         let type_matches =
           match (expected_type_id, got_type_id) with
           | <span data-count="191">S</span>ome expected, Some got -&gt;
             Binary.is_subtyp<span data-count="191">e</span> env.types env.type_groups env.types
               env.type_groups ~got ~expected
-          | <span data-count="4991">_</span> -&gt; Binary.func_type_e<span data-count="4991">q</span> expected_ft got_ft
+          | <span data-count="5013">_</span> -&gt; Binary.func_type_e<span data-count="5013">q</span> expected_ft got_ft
         in
-        if type_matches then <span data-count="5156">O</span>k ()
+        if type_matches then <span data-count="5178">O</span>k ()
         else
           <span data-count="26">l</span>et msg =
             Fmt.str "%s: expected: %a got: %a" name Binary.pp_func_type
@@ -1558,23 +1558,23 @@ end = struct
           in
           <span data-count="26">E</span>rror (`Incompatible_import_type msg)
       in
-      <span data-count="5156">l</span>et rewrite_map =
+      <span data-count="5178">l</span>et rewrite_map =
         let functions =
           IntMap.add id address link_state.rewrite_map.functions
         in
-        <span data-count="5156">{</span> link_state.rewrite_map with functions }
+        <span data-count="5178">{</span> link_state.rewrite_map with functions }
       in
       Ok { link_state with rewrite_map }
 
   let link_global ctx ~get_const_type ~get_const_global ~(env : t) id link_state
       = function
-    | <span data-count="1598">O</span>rigin.Local ({ init; typ; id = _ } : Binary.Global.t) -&gt;
-      let address = Allocator.next_ke<span data-count="1598">y</span> env.globals + id in
+    | <span data-count="1606">O</span>rigin.Local ({ init; typ; id = _ } : Binary.Global.t) -&gt;
+      let address = Allocator.next_ke<span data-count="1606">y</span> env.globals + id in
       let value =
         let e =
           Env_rewriter.rewrite_expression init ~map:link_state.rewrite_map
         in
-        <span data-count="1598">C</span>onstexpr_eval.exp<span data-count="1598">r</span> ctx ~get_const_type ~get_const_global
+        <span data-count="1606">C</span>onstexpr_eval.exp<span data-count="1606">r</span> ctx ~get_const_type ~get_const_global
           e.Annotated.raw
       in
       let globals =
@@ -1583,7 +1583,7 @@ end = struct
       in
       let rewrite_map =
         let globals = IntMap.add id address link_state.rewrite_map.globals in
-        <span data-count="1598">{</span> link_state.rewrite_map with globals }
+        <span data-count="1606">{</span> link_state.rewrite_map with globals }
       in
       Ok { link_state with globals; rewrite_map }
     | <span data-count="111">I</span>mported ({ name; typ; _ } as import) -&gt;
@@ -1611,15 +1611,15 @@ end = struct
       Ok { link_state with rewrite_map }
 
   let link_memory ~(env : t) id link_state = function
-    | <span data-count="1051">O</span>rigin.Local (_label, typ) -&gt;
-      let address = Allocator.next_ke<span data-count="1051">y</span> env.memories + id in
+    | <span data-count="1053">O</span>rigin.Local (_label, typ) -&gt;
+      let address = Allocator.next_ke<span data-count="1053">y</span> env.memories + id in
       let memories =
         let memory = Memory.init typ in
-        <span data-count="1051">(</span>address, memory) :: link_state.memories
+        <span data-count="1053">(</span>address, memory) :: link_state.memories
       in
       let rewrite_map =
         let memories = IntMap.add id address link_state.rewrite_map.memories in
-        <span data-count="1051">{</span> link_state.rewrite_map with memories }
+        <span data-count="1053">{</span> link_state.rewrite_map with memories }
       in
       Ok { link_state with memories; rewrite_map }
     | <span data-count="139">I</span>mported ({ name; typ; _ } as import) -&gt;
@@ -1641,24 +1641,24 @@ end = struct
       Ok { link_state with rewrite_map }
 
   let link_table ~(env : t) id link_state = function
-    | <span data-count="867">O</span>rigin.Local { Binary.Table.typ; init; _ } -&gt;
-      let address = Allocator.next_ke<span data-count="867">y</span> env.tables + id in
+    | <span data-count="869">O</span>rigin.Local { Binary.Table.typ; init; _ } -&gt;
+      let address = Allocator.next_ke<span data-count="869">y</span> env.tables + id in
       let null_heap_type =
         let _limits, (_nullable, ht) = typ in
         let ht =
           Env_rewriter.rewrite_heap_type ~map:link_state.rewrite_map ht
         in
-        <span data-count="867">B</span>inary.abstract_heap_typ<span data-count="867">e</span> (fun id -&gt; <span data-count="14">e</span>nv.types.(id)) ht
+        <span data-count="869">B</span>inary.abstract_heap_typ<span data-count="869">e</span> (fun id -&gt; <span data-count="14">e</span>nv.types.(id)) ht
       in
       let table = Table.init ~null_heap_type typ in
-      <span data-count="867">l</span>et tables = (address, table) :: link_state.tables in
+      <span data-count="869">l</span>et tables = (address, table) :: link_state.tables in
       let rewrite_map =
         let tables = IntMap.add id address link_state.rewrite_map.tables in
-        <span data-count="867">{</span> link_state.rewrite_map with tables }
+        <span data-count="869">{</span> link_state.rewrite_map with tables }
       in
       let initialization_code =
         match init with
-        | <span data-count="843">N</span>one -&gt; link_state.initialization_code
+        | <span data-count="845">N</span>one -&gt; link_state.initialization_code
         | <span data-count="24">S</span>ome expr -&gt;
           let len = Int32.of_int (Table.siz<span data-count="24">e</span> table) in
           <span data-count="24">l</span>ink_state.initialization_code
@@ -1755,21 +1755,21 @@ end = struct
       Ok { link_state with elems; rewrite_map; initialization_code }
 
   let link_tag ~(env : t) id (link_state : link_state) = function
-    | <span data-count="5">O</span>rigin.Local tag -&gt;
-      let address = Allocator.next_ke<span data-count="5">y</span> env.tags + id in
+    | <span data-count="18">O</span>rigin.Local tag -&gt;
+      let address = Allocator.next_ke<span data-count="18">y</span> env.tags + id in
       let tags = (address, tag) :: link_state.tags in
       let rewrite_map =
         let tags = IntMap.add id address link_state.rewrite_map.tags in
-        <span data-count="5">{</span> link_state.rewrite_map with tags }
+        <span data-count="18">{</span> link_state.rewrite_map with tags }
       in
       Ok { link_state with tags; rewrite_map }
-    | <span data-count="7">I</span>mported ({ name; typ; _ } as import) -&gt;
-      let* tag, address = load_impor<span data-count="7">t</span> ~env ~import env.exported_tags env.tags in
+    | <span data-count="16">I</span>mported ({ name; typ; _ } as import) -&gt;
+      let* tag, address = load_impor<span data-count="16">t</span> ~env ~import env.exported_tags env.tags in
       (* comparing their types *)
-      <span data-count="5">l</span>et* () =
+      <span data-count="14">l</span>et* () =
         let _, typ = typ in
         let _, actual_type = tag.typ in
-        if Binary.func_type_eq typ actual_type then <span data-count="2">O</span>k ()
+        if Binary.func_type_eq typ actual_type then <span data-count="11">O</span>k ()
         else
           <span data-count="3">l</span>et msg =
             Fmt.str "%s: expected: %a got: %a" name Binary.pp_func_type typ
@@ -1778,24 +1778,24 @@ end = struct
           <span data-count="3">E</span>rror (`Incompatible_import_type msg)
       in
       (* adding new table to the address map *)
-      <span data-count="2">l</span>et rewrite_map =
+      <span data-count="11">l</span>et rewrite_map =
         let tags = IntMap.add id address link_state.rewrite_map.tags in
-        <span data-count="2">{</span> link_state.rewrite_map with tags }
+        <span data-count="11">{</span> link_state.rewrite_map with tags }
       in
       Ok { link_state with rewrite_map }
 
   let link_binary_module ~(env : t) ~name ~(modul : Binary.Module.t) :
     t Result.t =
-    <span data-count="3100">L</span>og.info (fun m -&gt; <span data-count="35">m</span> "linking      ...");
+    <span data-count="3113">L</span>og.info (fun m -&gt; <span data-count="35">m</span> "linking      ...");
 
     (* This is the first step where we simply allocate the env values for functions, globals, memories etc.
      Each one is given a unique address in a global space, and we maintain a map from (module id, {func,global,...} id) to env address. *)
-    <span data-count="3100">l</span>et new_module = get_next_module ~env in
+    <span data-count="3113">l</span>et new_module = get_next_module ~env in
 
     (* type_base_id: the number all previously identified types from the modules
      that were treated before *)
     let type_base_id = Array.length env.types in
-    <span data-count="3100">l</span>et link_state : link_state =
+    <span data-count="3113">l</span>et link_state : link_state =
       let rewrite_map : Env_rewriter.t =
         { Env_rewriter.empty with type_base_id }
       in
@@ -1807,32 +1807,32 @@ end = struct
         (Env_rewriter.rewrite_sub_type ~map:link_state.rewrite_map)
         modul.types
     in
-    <span data-count="3100">l</span>et type_groups =
+    <span data-count="3113">l</span>et type_groups =
       let module_groups =
-        Binary.compute_type_groups modul.type_defs (Array.lengt<span data-count="3100">h</span> modul.types)
+        Binary.compute_type_groups modul.type_defs (Array.lengt<span data-count="3113">h</span> modul.types)
       in
-      <span data-count="3100">A</span>rray.ma<span data-count="3100">p</span>
+      <span data-count="3113">A</span>rray.ma<span data-count="3113">p</span>
         (fun (lo, size) -&gt;
-          <span data-count="8153">(</span>Env_rewriter.rewrite_type_i<span data-count="8153">d</span> ~map:link_state.rewrite_map lo, size) )
+          <span data-count="8200">(</span>Env_rewriter.rewrite_type_i<span data-count="8200">d</span> ~map:link_state.rewrite_map lo, size) )
         module_groups
     in
 
     let types = Array.append env.types types in
-    <span data-count="3100">l</span>et type_groups = Array.append env.type_groups type_groups in
+    <span data-count="3113">l</span>et type_groups = Array.append env.type_groups type_groups in
     (* We need to compute the updated environment with the new types and type
      groups earlier so that we can use it for imported functions *)
-    <span data-count="3100">l</span>et env = { env with types; type_groups } in
+    <span data-count="3113">l</span>et env = { env with types; type_groups } in
 
     (* functions *)
     let* link_state =
-      array_fold_left<span data-count="3100">i</span> (link_function ~env) link_state modul.func
+      array_fold_left<span data-count="3113">i</span> (link_function ~env) link_state modul.func
     in
 
     (* tags *)
     (* TODO *)
 
     (* TODO: I'm not sure about this *)
-    <span data-count="3062">l</span>et get_const_type id = <span data-count="20">A</span>rray.get types id in
+    <span data-count="3075">l</span>et get_const_type id = <span data-count="20">A</span>rray.get types id in
 
     let get_const_global ~(env : t) globals id =
       (* we should only make visible previously defined immutable globals and imported immutable globals. *)
@@ -1848,46 +1848,46 @@ end = struct
 
     (* globals *)
     let* link_state =
-      array_fold_left<span data-count="3062">i</span>
+      array_fold_left<span data-count="3075">i</span>
         (fun id link_state -&gt;
-          <span data-count="1709">l</span>ink_global env.context ~get_const_type
-            ~get_const_global:(get_const_globa<span data-count="1709">l</span> ~env link_state.globals)
+          <span data-count="1717">l</span>ink_global env.context ~get_const_type
+            ~get_const_global:(get_const_globa<span data-count="1717">l</span> ~env link_state.globals)
             ~env id link_state )
         link_state modul.global
     in
     (* memories *)
-    <span data-count="3007">l</span>et* link_state =
-      array_fold_left<span data-count="3007">i</span> (link_memory ~env) link_state modul.mem
+    <span data-count="3020">l</span>et* link_state =
+      array_fold_left<span data-count="3020">i</span> (link_memory ~env) link_state modul.mem
     in
     (* tables *)
-    <span data-count="2962">l</span>et* link_state =
-      array_fold_left<span data-count="2962">i</span> (link_table ~env) link_state modul.table
+    <span data-count="2975">l</span>et* link_state =
+      array_fold_left<span data-count="2975">i</span> (link_table ~env) link_state modul.table
     in
     (* tags *)
     (* TODO: rewrite tags later using tags_map, it has not been done for now... *)
-    <span data-count="2947">l</span>et* link_state = array_fold_left<span data-count="2947">i</span> (link_tag ~env) link_state modul.tag in
+    <span data-count="2960">l</span>et* link_state = array_fold_left<span data-count="2960">i</span> (link_tag ~env) link_state modul.tag in
 
     (* initialization code *)
     (* 1. data *)
-    <span data-count="2942">l</span>et _n, link_state =
+    <span data-count="2955">l</span>et _n, link_state =
       Array.fold_left
         (fun (i, link_state) data -&gt; <span data-count="726">(</span>i + 1, link_dat<span data-count="726">a</span> ~env i link_state data))
         (0, link_state) modul.data
     in
 
     (* 2. elem *)
-    <span data-count="2942">l</span>et* link_state : link_state =
-      array_fold_left<span data-count="2942">i</span>
-        (link_ele<span data-count="2942">m</span> env.context ~get_const_type
-           ~get_const_global:(get_const_globa<span data-count="2942">l</span> ~env link_state.globals)
+    <span data-count="2955">l</span>et* link_state : link_state =
+      array_fold_left<span data-count="2955">i</span>
+        (link_ele<span data-count="2955">m</span> env.context ~get_const_type
+           ~get_const_global:(get_const_globa<span data-count="2955">l</span> ~env link_state.globals)
            ~env )
         link_state modul.elem
     in
 
     (* 3. start function *)
-    <span data-count="2942">l</span>et initialization_code =
+    <span data-count="2955">l</span>et initialization_code =
       match modul.Binary.Module.start with
-      | <span data-count="2348">N</span>one -&gt; link_state.initialization_code
+      | <span data-count="2361">N</span>one -&gt; link_state.initialization_code
       | <span data-count="594">S</span>ome func -&gt;
         link_state.initialization_code @ [ Annotated.dumm<span data-count="594">y</span> (Binary.Call func) ]
     in
@@ -1899,32 +1899,32 @@ end = struct
     let env =
       List.fold_left
         (fun (env : t) (address, func) -&gt;
-          <span data-count="12451">m</span>atch (func : Extern_func.t Kind.func) with
-          | <span data-count="12451">K</span>ind.Wasm func -&gt;
+          <span data-count="12459">m</span>atch (func : Extern_func.t Kind.func) with
+          | <span data-count="12459">K</span>ind.Wasm func -&gt;
             let func =
               Env_rewriter.rewrite_binary_func ~map:link_state.rewrite_map func
             in
-            <span data-count="12451">l</span>et functions = Allocator.add_manual address func env.functions in
-            <span data-count="12451">{</span> env with functions }
+            <span data-count="12459">l</span>et functions = Allocator.add_manual address func env.functions in
+            <span data-count="12459">{</span> env with functions }
           | Kind.Extern _idx -&gt; assert false )
         env link_state.functions
     in
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, global) -&gt;
-          <span data-count="1598">l</span>et globals = Allocator.add_manual address global env.globals in
-          <span data-count="1598">{</span> env with globals } )
+          <span data-count="1606">l</span>et globals = Allocator.add_manual address global env.globals in
+          <span data-count="1606">{</span> env with globals } )
         env link_state.globals
     in
 
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, memory) -&gt;
-          <span data-count="1051">l</span>et memories = Allocator.add_manual address memory env.memories in
-          <span data-count="1051">{</span> env with memories } )
+          <span data-count="1053">l</span>et memories = Allocator.add_manual address memory env.memories in
+          <span data-count="1053">{</span> env with memories } )
         env link_state.memories
     in
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, data) -&gt;
           <span data-count="726">l</span>et data = Data.of_string data in
@@ -1933,7 +1933,7 @@ end = struct
         env link_state.datas
     in
 
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, elem) -&gt;
           <span data-count="967">l</span>et elem = Elem.init elem in
@@ -1942,93 +1942,93 @@ end = struct
         env link_state.elems
     in
 
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, table) -&gt;
           (* TODO: missing rewriting here! *)
-          <span data-count="867">l</span>et tables = Allocator.add_manual address table env.tables in
-          <span data-count="867">{</span> env with tables } )
+          <span data-count="869">l</span>et tables = Allocator.add_manual address table env.tables in
+          <span data-count="869">{</span> env with tables } )
         env link_state.tables
     in
 
-    <span data-count="2942">l</span>et env =
+    <span data-count="2955">l</span>et env =
       List.fold_left
         (fun (env : t) (address, tag) -&gt;
           (* TODO: missing rewriting here! *)
-          <span data-count="5">l</span>et tags = Allocator.add_manual address tag env.tags in
-          <span data-count="5">{</span> env with tags } )
+          <span data-count="18">l</span>et tags = Allocator.add_manual address tag env.tags in
+          <span data-count="18">{</span> env with tags } )
         env link_state.tags
     in
 
     (* check that there is not two exports with the same names *)
-    <span data-count="2942">l</span>et* () =
+    <span data-count="2955">l</span>et* () =
       let names = Hashtbl.create 512 in
-      <span data-count="2942">l</span>et check_one { Binary.Export.name; _ } =
-        <span data-count="12108">i</span>f Hashtbl.mem names name then <span data-count="20">E</span>rror `Duplicate_export_name
-        else <span data-count="12088">b</span>egin
+      <span data-count="2955">l</span>et check_one { Binary.Export.name; _ } =
+        <span data-count="12154">i</span>f Hashtbl.mem names name then <span data-count="20">E</span>rror `Duplicate_export_name
+        else <span data-count="12134">b</span>egin
           Hashtbl.add names name ();
-          <span data-count="12088">O</span>k ()
+          <span data-count="12134">O</span>k ()
         end
       in
-      let check exports = <span data-count="14672">a</span>rray_iter check_one exports in
-      let* () = chec<span data-count="2942">k</span> modul.exports.func in
-      <span data-count="2940">l</span>et* () = chec<span data-count="2940">k</span> modul.exports.global in
-      <span data-count="2936">l</span>et* () = chec<span data-count="2936">k</span> modul.exports.mem in
-      <span data-count="2931">l</span>et* () = chec<span data-count="2931">k</span> modul.exports.table in
-      <span data-count="2923">l</span>et* () = chec<span data-count="2923">k</span> modul.exports.tag in
-      <span data-count="2922">O</span>k ()
+      let check exports = <span data-count="14737">a</span>rray_iter check_one exports in
+      let* () = chec<span data-count="2955">k</span> modul.exports.func in
+      <span data-count="2953">l</span>et* () = chec<span data-count="2953">k</span> modul.exports.global in
+      <span data-count="2949">l</span>et* () = chec<span data-count="2949">k</span> modul.exports.mem in
+      <span data-count="2944">l</span>et* () = chec<span data-count="2944">k</span> modul.exports.table in
+      <span data-count="2936">l</span>et* () = chec<span data-count="2936">k</span> modul.exports.tag in
+      <span data-count="2935">O</span>k ()
     in
 
-    <span data-count="2922">l</span>et export_array_to_string_map a address_map =
-      <span data-count="14610">A</span>rray.fold_left
+    <span data-count="2935">l</span>et export_array_to_string_map a address_map =
+      <span data-count="14675">A</span>rray.fold_left
         (fun map { Binary.Export.name; id } -&gt;
-          <span data-count="12068">m</span>atch IntMap.find_opt id address_map with
+          <span data-count="12114">m</span>atch IntMap.find_opt id address_map with
           | None -&gt; assert false
-          | <span data-count="12068">S</span>ome addr -&gt; StringMap.add name addr map )
+          | <span data-count="12114">S</span>ome addr -&gt; StringMap.add name addr map )
         StringMap.empty a
     in
     let add_exports new_module exports exported_map =
-      <span data-count="14610">i</span>f StringMap.is_empty exports then <span data-count="11688">e</span>xported_map
-      else <span data-count="2922">I</span>ntMap.add new_module exports exported_map
+      <span data-count="14675">i</span>f StringMap.is_empty exports then <span data-count="11741">e</span>xported_map
+      else <span data-count="2934">I</span>ntMap.add new_module exports exported_map
     in
     let exported_functions =
       add_exports new_module
-        (export_array_to_string_ma<span data-count="2922">p</span> modul.exports.func
+        (export_array_to_string_ma<span data-count="2935">p</span> modul.exports.func
            link_state.rewrite_map.functions )
         env.exported_functions
     in
-    <span data-count="2922">l</span>et exported_globals =
+    <span data-count="2935">l</span>et exported_globals =
       add_exports new_module
-        (export_array_to_string_ma<span data-count="2922">p</span> modul.exports.global
+        (export_array_to_string_ma<span data-count="2935">p</span> modul.exports.global
            link_state.rewrite_map.globals )
         env.exported_globals
     in
-    <span data-count="2922">l</span>et exported_memories =
+    <span data-count="2935">l</span>et exported_memories =
       add_exports new_module
-        (export_array_to_string_ma<span data-count="2922">p</span> modul.exports.mem
+        (export_array_to_string_ma<span data-count="2935">p</span> modul.exports.mem
            link_state.rewrite_map.memories )
         env.exported_memories
     in
-    <span data-count="2922">l</span>et exported_tables =
+    <span data-count="2935">l</span>et exported_tables =
       add_exports new_module
-        (export_array_to_string_ma<span data-count="2922">p</span> modul.exports.table
+        (export_array_to_string_ma<span data-count="2935">p</span> modul.exports.table
            link_state.rewrite_map.tables )
         env.exported_tables
     in
-    <span data-count="2922">l</span>et exported_tags =
+    <span data-count="2935">l</span>et exported_tags =
       add_exports new_module
-        (export_array_to_string_ma<span data-count="2922">p</span> modul.exports.tag
+        (export_array_to_string_ma<span data-count="2935">p</span> modul.exports.tag
            link_state.rewrite_map.tags )
         (* TODO: use rewrite_map.tags instead *)
         env.exported_tags
     in
-    <span data-count="2922">l</span>et last_module = Some new_module in
+    <span data-count="2935">l</span>et last_module = Some new_module in
     let initialization_codes =
       let initialization_code =
         Env_rewriter.rewrite_expression ~map:link_state.rewrite_map
-          (Annotated.dumm<span data-count="2922">y</span> initialization_code)
+          (Annotated.dumm<span data-count="2935">y</span> initialization_code)
       in
-      <span data-count="2922">I</span>ntMap.ad<span data-count="2922">d</span> new_module initialization_code.Annotated.raw
+      <span data-count="2935">I</span>ntMap.ad<span data-count="2935">d</span> new_module initialization_code.Annotated.raw
         env.initialization_codes
     in
 
@@ -2046,7 +2046,7 @@ end = struct
 
     let env =
       match name with
-      | <span data-count="2916">N</span>one -&gt; env
+      | <span data-count="2929">N</span>one -&gt; env
       | <span data-count="6">S</span>ome name -&gt;
         let registered_modules =
           StringMap.add name new_module env.registered_modules
@@ -2056,14 +2056,14 @@ end = struct
 
     let env =
       match modul.id with
-      | <span data-count="2591">N</span>one -&gt; env
-      | <span data-count="331">S</span>ome id -&gt;
+      | <span data-count="2602">N</span>one -&gt; env
+      | <span data-count="333">S</span>ome id -&gt;
         let raw_names = StringMap.add id new_module env.raw_names in
-        <span data-count="331">{</span> env with raw_names }
+        <span data-count="333">{</span> env with raw_names }
     in
 
     Log.debug (fun m -&gt; <span data-count="1">m</span> "env is: %a" pp env);
-    <span data-count="2922">O</span>k env
+    <span data-count="2935">O</span>k env
 end
 </code></pre>
       </div>

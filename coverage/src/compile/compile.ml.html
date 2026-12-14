@@ -1966,7 +1966,7 @@ module Llvm = struct
   let err_output =
     match Logs.Src.level Log.main_src with
     | Some (<span data-count="0">L</span>ogs.Debug | <span data-count="0">L</span>ogs.Info) -&gt; Bos.OS.Cmd.err_run_out
-    | <span data-count="0">N</span>one | <span data-count="979">S</span>ome _ -&gt; Bos.OS.Cmd.err_null
+    | <span data-count="0">N</span>one | <span data-count="981">S</span>ome _ -&gt; Bos.OS.Cmd.err_null
 
   let bitcode_of_input ~workspace ~llvm_as_bin file : Fpath.t Result.t =
     <span data-count="5">m</span>atch Fpath.get_ext ~multi:false file with
@@ -2109,34 +2109,34 @@ end
 module Wasm = struct
   module Text = struct
     let until_text_validate ~unsafe m =
-      <span data-count="10487">i</span>f unsafe then <span data-count="2">O</span>k m else <span data-count="10485">T</span>ext_validate.modul m
+      <span data-count="10523">i</span>f unsafe then <span data-count="2">O</span>k m else <span data-count="10521">T</span>ext_validate.modul m
 
     let until_group ~unsafe m =
-      <span data-count="5284">l</span>et+ m = until_text_validat<span data-count="5284">e</span> ~unsafe m in
-      <span data-count="5258">G</span>rouped.of_text m
+      <span data-count="5302">l</span>et+ m = until_text_validat<span data-count="5302">e</span> ~unsafe m in
+      <span data-count="5276">G</span>rouped.of_text m
 
     let until_assign ~unsafe m =
-      <span data-count="5284">l</span>et* m = until_grou<span data-count="5284">p</span> ~unsafe m in
-      <span data-count="5258">l</span>et+ assigned = Assigned.of_groupe<span data-count="5258">d</span> m in
-      <span data-count="5222">(</span>m, assigned)
+      <span data-count="5302">l</span>et* m = until_grou<span data-count="5302">p</span> ~unsafe m in
+      <span data-count="5276">l</span>et+ assigned = Assigned.of_groupe<span data-count="5276">d</span> m in
+      <span data-count="5240">(</span>m, assigned)
 
     let until_binary ~unsafe m =
-      <span data-count="5284">l</span>et* m, assigned = until_assig<span data-count="5284">n</span> ~unsafe m in
-      <span data-count="5222">R</span>ewrite.modul m assigned
+      <span data-count="5302">l</span>et* m, assigned = until_assig<span data-count="5302">n</span> ~unsafe m in
+      <span data-count="5240">R</span>ewrite.modul m assigned
 
     let until_validate ~unsafe m =
-      <span data-count="5203">l</span>et* m = until_text_validat<span data-count="5203">e</span> ~unsafe m in
-      <span data-count="5183">l</span>et* m = until_binar<span data-count="5183">y</span> ~unsafe m in
-      <span data-count="5137">i</span>f unsafe then <span data-count="1">O</span>k m
+      <span data-count="5221">l</span>et* m = until_text_validat<span data-count="5221">e</span> ~unsafe m in
+      <span data-count="5201">l</span>et* m = until_binar<span data-count="5201">y</span> ~unsafe m in
+      <span data-count="5155">i</span>f unsafe then <span data-count="1">O</span>k m
       else
-        <span data-count="5136">l</span>et+ () = Binary_validate.modu<span data-count="5136">l</span> m in
-        <span data-count="2663">m</span>
+        <span data-count="5154">l</span>et+ () = Binary_validate.modu<span data-count="5154">l</span> m in
+        <span data-count="2676">m</span>
 
     let until_concrete_link ~unsafe ~name env m =
-      <span data-count="4677">l</span>et* modul = until_validat<span data-count="4677">e</span> ~unsafe m in
-      <span data-count="2379">l</span>et* env = Env.Concrete.link_binary_module ~env ~name ~modul in
-      <span data-count="2201">l</span>et+ modul = Env.Concrete.get_last_module ~env in
-      <span data-count="2201">(</span>modul, env)
+      <span data-count="4695">l</span>et* modul = until_validat<span data-count="4695">e</span> ~unsafe m in
+      <span data-count="2392">l</span>et* env = Env.Concrete.link_binary_module ~env ~name ~modul in
+      <span data-count="2214">l</span>et+ modul = Env.Concrete.get_last_module ~env in
+      <span data-count="2214">(</span>modul, env)
 
     let until_symbolic_link ~unsafe ~name env m =
       <span data-count="0">l</span>et* modul = until_validat<span data-count="0">e</span> ~unsafe m in

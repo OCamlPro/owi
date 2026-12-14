@@ -195,14 +195,14 @@ type t =
   }
 
 let pp_data =
-  Fmt.brace<span data-count="979">s</span>
-    (Fmt.iter_binding<span data-count="979">s</span> ~sep:Fmt.semi Array.iteri (fun ppf (i, v) -&gt;
+  Fmt.brace<span data-count="981">s</span>
+    (Fmt.iter_binding<span data-count="981">s</span> ~sep:Fmt.semi Array.iteri (fun ppf (i, v) -&gt;
        <span data-count="0">F</span>mt.pf ppf "%d -&gt; %a" i Concrete_ref.pp v ) )
 
 let pp ppf t = <span data-count="0">F</span>mt.pf ppf "%a" pp_data t.data
 
 let get_min : Binary.Table.Type.limits -&gt; int = function
-  | <span data-count="648">I</span>32 { min; _ } -&gt; Int32.to_int min
+  | <span data-count="650">I</span>32 { min; _ } -&gt; Int32.to_int min
   | <span data-count="0">I</span>64 { min; _ } -&gt; Int64.to_int min
 
 let max_size t =
@@ -219,10 +219,10 @@ let max_size t =
 let get_type { limits; typ; _ } = <span data-count="53">(</span>limits, typ)
 
 let init ~null_heap_type (typ : Binary.Table.Type.t) : t =
-  <span data-count="648">l</span>et limits, ref_type = typ in
+  <span data-count="650">l</span>et limits, ref_type = typ in
   let null = Concrete_ref.null null_heap_type in
-  <span data-count="648">l</span>et table = Array.make (get_mi<span data-count="648">n</span> limits) null in
-  <span data-count="648">{</span> limits; typ = ref_type; data = table }
+  <span data-count="650">l</span>et table = Array.make (get_mi<span data-count="650">n</span> limits) null in
+  <span data-count="650">{</span> limits; typ = ref_type; data = table }
 
 let update table data = <span data-count="31">t</span>able.data &lt;- data
 

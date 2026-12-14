@@ -319,14 +319,14 @@ struct
 
   let from_lexbuf =
     let parser = MenhirLib.Convert.Simplified.traditional2revised M.rule in
-    <span data-count="2937">f</span>un buf -&gt;
-      <span data-count="1767">L</span>og.info (fun m -&gt; <span data-count="29">m</span> "parsing      ...");
-      <span data-count="1767">l</span>et provider () =
-        <span data-count="1717130">l</span>et tok = Text_lexer.token buf in
-        <span data-count="1716540">l</span>et start, stop = Sedlexing.lexing_positions buf in
-        <span data-count="1716540">(</span>tok, start, stop)
+    <span data-count="2943">f</span>un buf -&gt;
+      <span data-count="1769">L</span>og.info (fun m -&gt; <span data-count="29">m</span> "parsing      ...");
+      <span data-count="1769">l</span>et provider () =
+        <span data-count="1717960">l</span>et tok = Text_lexer.token buf in
+        <span data-count="1717370">l</span>et start, stop = Sedlexing.lexing_positions buf in
+        <span data-count="1717370">(</span>tok, start, stop)
       in
-      try Ok (parse<span data-count="634">r</span> provider) with
+      try Ok (parse<span data-count="636">r</span> provider) with
       | <span data-count="399">T</span>ext.Parse_fail msg -&gt; Error (`Parse_fail msg)
       | <span data-count="0">T</span>ext_lexer.Empty_annotation_id -&gt; Error `Empty_annotation_id
       | <span data-count="6">T</span>ext_lexer.Empty_identifier -&gt; Error `Empty_identifier
@@ -362,16 +362,16 @@ struct
       | <span data-count="6">S</span>edlexing.MalFormed -&gt; Error (`Malformed_utf8_encoding "")
 
   let from_file filename =
-    <span data-count="550">l</span>et open Syntax in
+    <span data-count="552">l</span>et open Syntax in
     let* res =
-      Bos.OS.File.with_i<span data-count="550">c</span> filename
+      Bos.OS.File.with_i<span data-count="552">c</span> filename
         (fun chan () -&gt;
-          <span data-count="550">l</span>et lb = Sedlexing.Utf8.from_channel chan in
-          <span data-count="550">S</span>edlexing.set_filename lb (Fpath.to_strin<span data-count="550">g</span> filename);
-          <span data-count="550">f</span>rom_lexbuf lb )
+          <span data-count="552">l</span>et lb = Sedlexing.Utf8.from_channel chan in
+          <span data-count="552">S</span>edlexing.set_filename lb (Fpath.to_strin<span data-count="552">g</span> filename);
+          <span data-count="552">f</span>rom_lexbuf lb )
         ()
     in
-    <span data-count="550">r</span>es
+    <span data-count="552">r</span>es
 
   let from_string s = <span data-count="1217">f</span>rom_lexbuf (Sedlexing.Utf8.from_strin<span data-count="1217">g</span> s)
 

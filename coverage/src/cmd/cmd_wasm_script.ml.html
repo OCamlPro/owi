@@ -90,12 +90,12 @@
 open Syntax
 
 let run_file exec filename =
-  <span data-count="268">l</span>et* script = Parse.Text.Script.from_fil<span data-count="268">e</span> filename in
-  <span data-count="267">e</span>xec script
+  <span data-count="270">l</span>et* script = Parse.Text.Script.from_fil<span data-count="270">e</span> filename in
+  <span data-count="269">e</span>xec script
 
 let cmd_concrete ~files ~no_exhaustion =
-  <span data-count="244">l</span>et exec = Script.exec ~no_exhaustion in
-  list_iter (run_fil<span data-count="244">e</span> exec) files
+  <span data-count="246">l</span>et exec = Script.exec ~no_exhaustion in
+  list_iter (run_fil<span data-count="246">e</span> exec) files
 
 let cmd_symbolic ~files ~no_exhaustion =
   <span data-count="0">l</span>et exec = Script_symbolic.exec ~no_exhaustion in
