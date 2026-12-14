@@ -99,6 +99,9 @@ module M :
 
   let in_replay_mode () = Concrete_choice.return 0l
 
+  let malloc_zero_mode () =
+    Concrete_choice.return (Malloc_zero.to_int32 (Atomic.get Malloc_zero.mode))
+
   let cov_label_is_covered _id =
     (* TODO: implement properly *)
     Concrete_choice.return 0l
@@ -136,6 +139,7 @@ let owi =
   ; ("assume", Extern_func (i32 ^->. unit, assume))
   ; ("assert", Extern_func (i32 ^->. unit, assert'))
   ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
+  ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
   ; ("print_char", Extern_func (i32 ^->. unit, print_char))
   ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
   ; ( "cov_label_set"

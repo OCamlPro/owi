@@ -42,6 +42,8 @@ module type S0 = sig
 
   val in_replay_mode : unit -> i32 t
 
+  val malloc_zero_mode : unit -> i32 t
+
   val print_char : i32 -> unit t
 
   val cov_label_is_covered : i32 -> i32 t

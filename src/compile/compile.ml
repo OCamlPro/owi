@@ -125,14 +125,8 @@ module C = struct
 
     outs
 
-  type malloc_zero =
-    | Unique  (** [malloc(0)] returns a unique pointer, as glibc. *)
-    | Null  (** [malloc(0)] returns NULL. *)
-    | Both  (** [malloc(0)] returns NULL or a unique pointer, both explored. *)
-
-  let files_to_wasm_file ~malloc_zero ~testcomp ~arch ~eacsl ~entry_point
-    ~includes ~opt_lvl ~out_file ~property ~workspace (files : Fpath.t list) :
-    Fpath.t Result.t =
+  let files_to_wasm_file ~testcomp ~arch ~eacsl ~entry_point ~includes ~opt_lvl
+    ~out_file ~property ~workspace (files : Fpath.t list) : Fpath.t Result.t =
     let includes = Cmd_utils.c_files_location @ includes in
     let* files =
       if eacsl then instrument_files_with_eacsl ~includes files else Ok files
@@ -180,28 +174,7 @@ module C = struct
     let out = Option.value ~default:Fpath.(workspace / "a.out.wasm") out_file in
     let* libc = Cmd_utils.find_installed_c_file (Fpath.v "libc.wasm") in
     let* libowi = Cmd_utils.find_installed_c_file (Fpath.v "libowi.wasm") in
-    (* Overrides the default behaviour of malloc(0) in libc. *)
-    let* malloc_zero =
-      match malloc_zero with
-      | Unique -> Ok None
-      | Null ->
-        let+ f =
-          Cmd_utils.find_installed_c_file (Fpath.v "malloc_zero_null.o")
-        in
-        Some f
-      | Both ->
-        let+ f =
-          Cmd_utils.find_installed_c_file (Fpath.v "malloc_zero_both.o")
-        in
-        Some f
-    in
-
     let clang : Bos.Cmd.t =
-      let files =
-        match malloc_zero with
-        | None -> files
-        | Some malloc_zero -> malloc_zero :: files
-      in
       let files =
         Bos.Cmd.of_list (List.map Fpath.to_string (libc :: libowi :: files))
       in

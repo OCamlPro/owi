@@ -16,17 +16,9 @@
  (action
   (run ./script.exe %{deps})))
 
-(rule
- (targets malloc_zero_null.o malloc_zero_both.o)
- (deps
-  (:c src/malloc_zero_null.c src/malloc_zero_both.c)
-  (glob_files include/*.h))
- (action
-  (run ./script.exe %{c})))
-
 (install
  (package owi)
  (section
   (site
    (owi c_files)))
- (files libowi.wasm malloc_zero_null.o malloc_zero_both.o))
+ (files libowi.wasm))

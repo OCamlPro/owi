@@ -124,6 +124,7 @@
   kind
   label
   log
+  malloc_zero
   memory_intf
   model
   multicore
