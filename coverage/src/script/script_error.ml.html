@@ -211,9 +211,9 @@
 (* Written by the Owi programmers *)
 
 let check_error ~expected ~got : unit Result.t =
-  <span data-count="7502">l</span>et ok =
-    String.equa<span data-count="7502">l</span> (Result.err_to_strin<span data-count="7502">g</span> got) expecte<span data-count="1758">d</span>
-    || String.starts_wit<span data-count="5744">h</span> ~prefix:expected (Result.err_to_strin<span data-count="5744">g</span> got<span data-count="5675">)</span>
+  <span data-count="7529">l</span>et ok =
+    String.equa<span data-count="7529">l</span> (Result.err_to_strin<span data-count="7529">g</span> got) expecte<span data-count="1772">d</span>
+    || String.starts_wit<span data-count="5757">h</span> ~prefix:expected (Result.err_to_strin<span data-count="5757">g</span> got<span data-count="5688">)</span>
     ||
     match got with
     | (<span data-count="0">`</span>Msg s | <span data-count="53">`</span>Parse_fail s)
@@ -267,25 +267,25 @@ let check_error ~expected ~got : unit Result.t =
   if not ok then <span data-count="0">b</span>egin
     Error (`Failed_with_but_expected (got, expected))
   end
-  else <span data-count="7502">O</span>k ()
+  else <span data-count="7529">O</span>k ()
 
 let check_exception ~got =
-  <span data-count="7">m</span>atch got with
+  <span data-count="19">m</span>atch got with
   | <span data-count="0">O</span>k _ -&gt;
     Abstract_trace.record_wast_test_res
       (Fail { expected = "uncaught exception"; got = "no exception" });
     <span data-count="0">E</span>rror `Bad_result
-  | <span data-count="7">E</span>rror got -&gt; check_error ~expected:"uncaught exception" ~got
+  | <span data-count="19">E</span>rror got -&gt; check_error ~expected:"uncaught exception" ~got
 
 let check_result ~expected ~got =
-  <span data-count="6374">m</span>atch got with
+  <span data-count="6387">m</span>atch got with
   | <span data-count="22">O</span>k _whatever -&gt;
     Abstract_trace.record_wast_test_res Ok;
     <span data-count="22">O</span>k ()
-  | <span data-count="6352">E</span>rror got -&gt;
+  | <span data-count="6365">E</span>rror got -&gt;
     Abstract_trace.record_wast_test_res
-      (Fail { expected; got = Result.err_to_strin<span data-count="6352">g</span> got });
-    <span data-count="6352">c</span>heck_error ~expected ~got
+      (Fail { expected; got = Result.err_to_strin<span data-count="6365">g</span> got });
+    <span data-count="6365">c</span>heck_error ~expected ~got
 </code></pre>
       </div>
     </div>

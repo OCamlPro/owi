@@ -251,7 +251,7 @@
 open Syntax
 
 let run_file ~entry_point ~symbolic_parameters ~source_file =
-  <span data-count="429">l</span>et { Symbolic_parameters.unsafe
+  <span data-count="436">l</span>et { Symbolic_parameters.unsafe
       ; invoke_with_symbols
       ; exploration_strategy = _
       ; generate_abstract_invariant
@@ -263,17 +263,17 @@ let run_file ~entry_point ~symbolic_parameters ~source_file =
       } =
     symbolic_parameters
   in
-  let* modul = Compile.Wasm.File.until_validat<span data-count="429">e</span> ~unsafe source_file in
+  let* modul = Compile.Wasm.File.until_validat<span data-count="436">e</span> ~unsafe source_file in
   (* TODO: enable this once the smart strategy is fully implemented
   ( match exploration_strategy with
   | Smart -&gt; Cmd_call_graph.compute_distances m entry_point
   | _ -&gt; () );
   *)
-  <span data-count="428">l</span>et* modul =
-    Cmd_utils.set_entry_poin<span data-count="428">t</span> entry_point invoke_with_symbols modul
+  <span data-count="435">l</span>et* modul =
+    Cmd_utils.set_entry_poin<span data-count="435">t</span> entry_point invoke_with_symbols modul
   in
 
-  <span data-count="427">l</span>et* abstract_invariant =
+  <span data-count="434">l</span>et* abstract_invariant =
     if generate_abstract_invariant then
       <span data-count="1">l</span>et* env = Cmd_wasm_abs.en<span data-count="1">v</span> () in
       <span data-count="1">l</span>et+ modul, env =
@@ -284,24 +284,24 @@ let run_file ~entry_point ~symbolic_parameters ~source_file =
         state.invariant
       with <span data-count="0">A</span>bstract_interpreter_control_flow.RecursiveFunctionCall -&gt;
         Abstract_invariant.empty ()
-    else <span data-count="426">O</span>k (Abstract_invariant.empt<span data-count="426">y</span> ())
+    else <span data-count="433">O</span>k (Abstract_invariant.empt<span data-count="433">y</span> ())
   in
 
-  <span data-count="427">l</span>et env = Env.Symbolic.empty ~context:() in
+  <span data-count="434">l</span>et env = Env.Symbolic.empty ~context:() in
   let* env =
-    Env.Symbolic.link_extern_modul<span data-count="427">e</span> ~env ~name:"wasi_snapshot_preview1"
+    Env.Symbolic.link_extern_modul<span data-count="434">e</span> ~env ~name:"wasi_snapshot_preview1"
       Symbolic_wasm_ffi.wasi_snapshot_preview1
   in
-  <span data-count="427">l</span>et* env =
-    Env.Symbolic.link_extern_modul<span data-count="427">e</span> ~env ~name:"owi" Symbolic_wasm_ffi.owi
+  <span data-count="434">l</span>et* env =
+    Env.Symbolic.link_extern_modul<span data-count="434">e</span> ~env ~name:"owi" Symbolic_wasm_ffi.owi
   in
-  <span data-count="427">l</span>et+ modul, env =
+  <span data-count="434">l</span>et+ modul, env =
     (* unsafe is set to true because the module was already validated before *)
-    Compile.Wasm.Binary.until_symbolic_lin<span data-count="427">k</span> env ~unsafe:true ~name:None modul
+    Compile.Wasm.Binary.until_symbolic_lin<span data-count="434">k</span> env ~unsafe:true ~name:None modul
   in
-  <span data-count="427">l</span>et module Parameters = struct
+  <span data-count="434">l</span>et module Parameters = struct
     let throw_away_trap =
-      match fail_mode with <span data-count="4">A</span>ssertion_only -&gt; true | <span data-count="421">B</span>oth | <span data-count="2">T</span>rap_only -&gt; false
+      match fail_mode with <span data-count="4">A</span>ssertion_only -&gt; true | <span data-count="428">B</span>oth | <span data-count="2">T</span>rap_only -&gt; false
 
     let timeout = timeout
 
@@ -312,7 +312,7 @@ let run_file ~entry_point ~symbolic_parameters ~source_file =
     let abstract_invariant = abstract_invariant
   end in
   let module I = Interpret.Symbolic (Parameters) in
-  Benchmark.with_utime @@ fun () -&gt; <span data-count="427">I</span>.modul ~env ~modul
+  Benchmark.with_utime @@ fun () -&gt; <span data-count="434">I</span>.modul ~env ~modul
 
 (* NB: This function propagates potential errors (Result.err) occurring
              during evaluation (OS, syntax error, etc.), except for Trap and Assert,
@@ -321,7 +321,7 @@ let run_file ~entry_point ~symbolic_parameters ~source_file =
 let cmd ~entry_point ~source_file ~(symbolic_parameters : Symbolic_parameters.t)
   ~workspace =
   (* deterministic_result_order implies no_stop_at_failure *)
-  <span data-count="429">l</span>et no_stop_at_failure =
+  <span data-count="436">l</span>et no_stop_at_failure =
     (* TODO: move this somewhere else *)
     symbolic_parameters.deterministic_result_orde<span data-count="47">r</span>
     || symbolic_parameters.no_stop_at_failur<span data-count="136">e</span>
@@ -331,7 +331,7 @@ let cmd ~entry_point ~source_file ~(symbolic_parameters : Symbolic_parameters.t)
     run_file ~symbolic_parameters ~source_file ~entry_point
   in
 
-  <span data-count="427">l</span>et { Symbolic_parameters.exploration_strategy
+  <span data-count="434">l</span>et { Symbolic_parameters.exploration_strategy
       ; fail_mode
       ; workers
       ; no_worker_isolation

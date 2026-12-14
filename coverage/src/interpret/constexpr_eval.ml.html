@@ -483,30 +483,30 @@ module Make (Value : Value_intf.T) :
     | <span data-count="9">P</span>ack_type _ -&gt; I32 (Value.I32.of_int3<span data-count="9">2</span> 0l)
 
   let i32_instr stack : Binary.i32_instr -&gt; _ = function
-    | <span data-count="623">C</span>onst i -&gt; Stack.push_i32 stack (Value.I32.of_int3<span data-count="623">2</span> i)
+    | <span data-count="633">C</span>onst i -&gt; Stack.push_i32 stack (Value.I32.of_int3<span data-count="633">2</span> i)
     | <span data-count="2">A</span>dd -&gt; Stack.apply_i32_i32_i32 stack Value.I32.add
     | <span data-count="1">S</span>ub -&gt; Stack.apply_i32_i32_i32 stack Value.I32.sub
     | <span data-count="1">M</span>ul -&gt; Stack.apply_i32_i32_i32 stack Value.I32.mul
     | _ -&gt; assert false
 
   let i64_instr stack : Binary.i64_instr -&gt; _ = function
-    | <span data-count="271">C</span>onst i -&gt; Stack.push_i64 stack (Value.I64.of_int6<span data-count="271">4</span> i)
+    | <span data-count="274">C</span>onst i -&gt; Stack.push_i64 stack (Value.I64.of_int6<span data-count="274">4</span> i)
     | <span data-count="2">A</span>dd -&gt; Stack.apply_i64_i64_i64 stack Value.I64.add
     | <span data-count="1">S</span>ub -&gt; Stack.apply_i64_i64_i64 stack Value.I64.sub
     | <span data-count="1">M</span>ul -&gt; Stack.apply_i64_i64_i64 stack Value.I64.mul
     | _ -&gt; assert false
 
   let simple_instruction ~get_const_type ~get_const_global stack = function
-    | <span data-count="627">B</span>inary.I32 i -&gt; i32_instr stack i
-    | <span data-count="275">B</span>inary.I64 i -&gt; i64_instr stack i
-    | <span data-count="269">F</span>32 (Const f) -&gt; Stack.push_f32 stack (Value.F32.of_float3<span data-count="269">2</span> f)
-    | <span data-count="258">F</span>64 (Const f) -&gt;
-      Stack.push_f64 stack (Value.F64.of_floa<span data-count="258">t</span> (Float64.to_floa<span data-count="258">t</span> f))
+    | <span data-count="637">B</span>inary.I32 i -&gt; i32_instr stack i
+    | <span data-count="278">B</span>inary.I64 i -&gt; i64_instr stack i
+    | <span data-count="272">F</span>32 (Const f) -&gt; Stack.push_f32 stack (Value.F32.of_float3<span data-count="272">2</span> f)
+    | <span data-count="261">F</span>64 (Const f) -&gt;
+      Stack.push_f64 stack (Value.F64.of_floa<span data-count="261">t</span> (Float64.to_floa<span data-count="261">t</span> f))
     | <span data-count="14">V</span>128 (Const v) -&gt; Stack.push_v128 stack (Value.V128.of_concret<span data-count="14">e</span> v)
-    | <span data-count="56">R</span>ef (Null t) -&gt;
+    | <span data-count="57">R</span>ef (Null t) -&gt;
       let t = Binary.abstract_heap_type get_const_type t in
-      <span data-count="56">S</span>tack.push_ref stack (Value.Ref.nul<span data-count="56">l</span> t)
-    | <span data-count="2785">R</span>ef (Func id) -&gt;
+      <span data-count="57">S</span>tack.push_ref stack (Value.Ref.nul<span data-count="57">l</span> t)
+    | <span data-count="2786">R</span>ef (Func id) -&gt;
       let value = Value.Ref (Func (Some id)) in
       Stack.push stack value
     | <span data-count="11">G</span>lobal (Get id) -&gt;
@@ -586,8 +586,8 @@ module Make (Value : Value_intf.T) :
       assert false
 
   let instr ~get_const_type ~get_const_global stack instr =
-    <span data-count="4351">m</span>atch instr.Annotated.raw with
-    | <span data-count="4351">B</span>inary.Simple i -&gt;
+    <span data-count="4372">m</span>atch instr.Annotated.raw with
+    | <span data-count="4372">B</span>inary.Simple i -&gt;
       simple_instruction ~get_const_type ~get_const_global stack i
     | _ -&gt;
       (* typechecking ensures this can not happen *)
@@ -595,19 +595,19 @@ module Make (Value : Value_intf.T) :
 
   (* TODO: the modul parameter can probably be removed *)
   let expr _ctx ~get_const_type ~get_const_global (e : Binary.expr) : Value.t =
-    <span data-count="4262">l</span>et stack =
+    <span data-count="4283">l</span>et stack =
       List.fold_left (instr ~get_const_type ~get_const_global) Stack.empty e
     in
-    <span data-count="4262">m</span>atch stack with
+    <span data-count="4283">m</span>atch stack with
     | [] | _ :: _ :: _ -&gt;
       (* typechecking ensures this can not happen *)
       assert false
-    | <span data-count="4262">[</span> result ] -&gt; result
+    | <span data-count="4283">[</span> result ] -&gt; result
 
   let ref_expr ctx ~get_const_type ~get_const_global (e : Binary.expr) :
     Value.t Value.Ref.t =
-    <span data-count="2785">m</span>atch expr ctx ~get_const_type ~get_const_global e with
-    | <span data-count="2785">R</span>ef v -&gt; v
+    <span data-count="2786">m</span>atch expr ctx ~get_const_type ~get_const_global e with
+    | <span data-count="2786">R</span>ef v -&gt; v
     | _ -&gt; assert false
 end
 

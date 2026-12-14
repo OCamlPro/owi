@@ -18,7 +18,7 @@
       <h2>92.86%</h2>
     </div>
     <div id="navbar">
-      <span class="unvisited" style="bottom:17.08%"></span>
+      <span class="unvisited" style="bottom:17.13%"></span>
     </div>
     <div id="report">
       <div id="lines-layer">
@@ -601,30 +601,30 @@
 <a id="L576"></a><span > </span>
 <a id="L577"></a><span > </span>
 <a id="L578"></a><span > </span>
-<a id="L579"></a><span class="visited"> </span>
+<a id="L579"></a><span > </span>
 <a id="L580"></a><span > </span>
-<a id="L581"></a><span class="visited"> </span>
-<a id="L582"></a><span > </span>
+<a id="L581"></a><span > </span>
+<a id="L582"></a><span class="visited"> </span>
 <a id="L583"></a><span > </span>
 <a id="L584"></a><span class="visited"> </span>
 <a id="L585"></a><span > </span>
-<a id="L586"></a><span class="visited"> </span>
+<a id="L586"></a><span > </span>
 <a id="L587"></a><span class="visited"> </span>
 <a id="L588"></a><span > </span>
-<a id="L589"></a><span > </span>
-<a id="L590"></a><span > </span>
-<a id="L591"></a><span class="visited"> </span>
-<a id="L592"></a><span class="visited"> </span>
-<a id="L593"></a><span class="visited"> </span>
-<a id="L594"></a><span > </span>
+<a id="L589"></a><span class="visited"> </span>
+<a id="L590"></a><span class="visited"> </span>
+<a id="L591"></a><span > </span>
+<a id="L592"></a><span > </span>
+<a id="L593"></a><span > </span>
+<a id="L594"></a><span class="visited"> </span>
 <a id="L595"></a><span class="visited"> </span>
 <a id="L596"></a><span class="visited"> </span>
-<a id="L597"></a><span class="unvisited"> </span>
+<a id="L597"></a><span > </span>
 <a id="L598"></a><span class="visited"> </span>
 <a id="L599"></a><span class="visited"> </span>
-<a id="L600"></a><span > </span>
-<a id="L601"></a><span > </span>
-<a id="L602"></a><span > </span>
+<a id="L600"></a><span class="unvisited"> </span>
+<a id="L601"></a><span class="visited"> </span>
+<a id="L602"></a><span class="visited"> </span>
 <a id="L603"></a><span > </span>
 <a id="L604"></a><span > </span>
 <a id="L605"></a><span > </span>
@@ -742,7 +742,11 @@
 <a id="L717"></a><span > </span>
 <a id="L718"></a><span > </span>
 <a id="L719"></a><span > </span>
-<a id="L720"></a><span class="visited"> </span>
+<a id="L720"></a><span > </span>
+<a id="L721"></a><span > </span>
+<a id="L722"></a><span > </span>
+<a id="L723"></a><span > </span>
+<a id="L724"></a><span class="visited"> </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -1467,6 +1471,10 @@
 <a href="#L718">718</a>
 <a href="#L719">719</a>
 <a href="#L720">720</a>
+<a href="#L721">721</a>
+<a href="#L722">722</a>
+<a href="#L723">723</a>
+<a href="#L724">724</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -1514,6 +1522,8 @@ let keywords : (string * Text_parser.token) Array.t =
    ; ("call_ref", CALL_REF)
    ; ("catch", CATCH)
    ; ("catch_all", CATCH_ALL)
+   ; ("catch_all_ref", CATCH_ALL_REF)
+   ; ("catch_ref", CATCH_REF)
    ; ("data", DATA)
    ; ("data.drop", DATA_DROP)
    ; ("declare", DECLARE)
@@ -1841,6 +1851,7 @@ let keywords : (string * Text_parser.token) Array.t =
    ; ("tag", TAG)
    ; ("then", THEN)
    ; ("throw", THROW)
+   ; ("throw_ref", THROW_REF)
    ; ("try_table", TRY_TABLE)
    ; ("type", TYPE)
    ; ("unreachable", UNREACHABLE)
@@ -2046,24 +2057,24 @@ let keywords : (string * Text_parser.token) Array.t =
    ; ("(", LPAR)
   |]
 
-let string_to_token = Hashtbl.creat<span data-count="981">e</span> 512
+let string_to_token = Hashtbl.creat<span data-count="991">e</span> 512
 
-let token_to_string = Hashtbl.creat<span data-count="981">e</span> 512
+let token_to_string = Hashtbl.creat<span data-count="991">e</span> 512
 
 let () =
-  Array.ite<span data-count="981">r</span>
+  Array.ite<span data-count="991">r</span>
     (fun (k, v) -&gt;
-      <span data-count="560151">H</span>ashtbl.add string_to_token k v;
-      <span data-count="560151">H</span>ashtbl.add token_to_string v k )
+      <span data-count="568834">H</span>ashtbl.add string_to_token k v;
+      <span data-count="568834">H</span>ashtbl.add token_to_string v k )
     keywords
 
 let token_to_string t =
-  <span data-count="143">m</span>atch Hashtbl.find_opt token_to_string t with
-  | <span data-count="112">S</span>ome s -&gt; s
-  | <span data-count="31">N</span>one -&gt; (
+  <span data-count="145">m</span>atch Hashtbl.find_opt token_to_string t with
+  | <span data-count="113">S</span>ome s -&gt; s
+  | <span data-count="32">N</span>one -&gt; (
     match t with
     | <span data-count="2">N</span>UM s -&gt; Fmt.str "%s" s
-    | <span data-count="20">I</span>D s -&gt; Fmt.str "$%s" s
+    | <span data-count="21">I</span>D s -&gt; Fmt.str "$%s" s
     | <span data-count="0">N</span>AME s -&gt; Fmt.str "%S" s
     | <span data-count="5">E</span>OF -&gt; "EOF"
     | <span data-count="4">E</span>QUAL -&gt; "="
@@ -2075,9 +2086,9 @@ let token_to_string t =
     | V128_LOAD32_SPLAT | V128_LOAD32_LANE | V128_LOAD32X2_U | V128_LOAD32X2_S
     | V128_LOAD16_SPLAT | V128_LOAD16_LANE | V128_LOAD16X4_U | V128_LOAD16X4_S
     | V128_LOAD | V128_CONST | V128_BITSELECT | V128_ANY_TRUE | V128_ANDNOT
-    | V128_AND | V128 | UNREACHABLE | TYPE | TRY_TABLE | THROW | THEN | TAG
-    | TABLE_SIZE | TABLE_SET | TABLE_INIT | TABLE_GROW | TABLE_GET | TABLE_FILL
-    | TABLE_COPY | TABLE | SUB | STRUCT_SET | STRUCT_REF
+    | V128_AND | V128 | UNREACHABLE | TYPE | TRY_TABLE | THROW_REF | THROW
+    | THEN | TAG | TABLE_SIZE | TABLE_SET | TABLE_INIT | TABLE_GROW | TABLE_GET
+    | TABLE_FILL | TABLE_COPY | TABLE | SUB | STRUCT_SET | STRUCT_REF
     | STRUCT_NEW_CANON_DEFAULT | STRUCT_NEW_CANON | STRUCT_GET_U | STRUCT_GET_S
     | STRUCT_GET | STRUCT | START | SELECT | RPAR | RETURN_CALL_REF
     | RETURN_CALL_INDIRECT | RETURN_CALL | RETURN | RESULT | REGISTER | REF_TEST
@@ -2176,18 +2187,19 @@ let token_to_string t =
     | F32X4_CEIL | F32X4_ADD | F32X4_ABS | F32X4 | F32X2_CONVERT_I32X4_U | F32
     | EXTERN_REF | EXTERN_CONVERT_ANY | EXTERN | EXPORT | EXN_REF | EXN | EQ_REF
     | EQ | END | ELSE | ELEM_DROP | ELEM | DROP | DEFINITION | DECLARE
-    | DATA_DROP | DATA | CATCH_ALL | CATCH | CALL_REF | CALL_INDIRECT | CALL
-    | BR_TABLE | BR_ON_NULL | BR_ON_NON_NULL | BR_ON_CAST_FAIL | BR_ON_CAST
-    | BR_IF | BR | BLOCK | BINARY | ASSERT_UNLINKABLE | ASSERT_TRAP
-    | ASSERT_RETURN | ASSERT_MALFORMED | ASSERT_INVALID | ASSERT_EXHAUSTION
-    | ASSERT_EXCEPTION | ARRAY_SET | ARRAY_REF | ARRAY_NEW_CANON_FIXED
-    | ARRAY_NEW_CANON_ELEM | ARRAY_NEW_CANON_DEFAULT | ARRAY_NEW_CANON_DATA
-    | ARRAY_NEW_CANON | ARRAY_LEN | ARRAY_INIT_ELEM | ARRAY_INIT_DATA
-    | ARRAY_GET_U | ARRAY_GET_S | ARRAY_GET | ARRAY_FILL | ARRAY_COPY | ARRAY
-    | ANY_REF | ANY_CONVERT_EXTERN | ANY | ALIGN -&gt;
+    | DATA_DROP | DATA | CATCH_REF | CATCH_ALL_REF | CATCH_ALL | CATCH
+    | CALL_REF | CALL_INDIRECT | CALL | BR_TABLE | BR_ON_NULL | BR_ON_NON_NULL
+    | BR_ON_CAST_FAIL | BR_ON_CAST | BR_IF | BR | BLOCK | BINARY
+    | ASSERT_UNLINKABLE | ASSERT_TRAP | ASSERT_RETURN | ASSERT_MALFORMED
+    | ASSERT_INVALID | ASSERT_EXHAUSTION | ASSERT_EXCEPTION | ARRAY_SET
+    | ARRAY_REF | ARRAY_NEW_CANON_FIXED | ARRAY_NEW_CANON_ELEM
+    | ARRAY_NEW_CANON_DEFAULT | ARRAY_NEW_CANON_DATA | ARRAY_NEW_CANON
+    | ARRAY_LEN | ARRAY_INIT_ELEM | ARRAY_INIT_DATA | ARRAY_GET_U | ARRAY_GET_S
+    | ARRAY_GET | ARRAY_FILL | ARRAY_COPY | ARRAY | ANY_REF | ANY_CONVERT_EXTERN
+    | ANY | ALIGN -&gt;
       assert false )
 
-let string_to_token s = <span data-count="475669">H</span>ashtbl.find_opt string_to_token s
+let string_to_token s = <span data-count="477124">H</span>ashtbl.find_opt string_to_token s
 </code></pre>
       </div>
     </div>

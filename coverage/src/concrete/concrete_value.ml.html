@@ -385,11 +385,11 @@ let pp ppf =
   | <span data-count="0">V</span>128 v -&gt; pf ppf "v128.const %a" V128.pp v
   | <span data-count="0">R</span>ef r -&gt; pf ppf "ref %a" Ref.pp r
 
-let of_script_const ~ty = <span data-count="82272">f</span>unction
-  | <span data-count="12307">(</span>Const_I32 v : Wast.const) -&gt; (I32 v : t)
-  | <span data-count="1258">C</span>onst_I64 v -&gt; I64 v
-  | <span data-count="11798">C</span>onst_F32 v -&gt; F32 v
-  | <span data-count="11984">C</span>onst_F64 v -&gt; F64 v
+let of_script_const ~ty = <span data-count="82323">f</span>unction
+  | <span data-count="12343">(</span>Const_I32 v : Wast.const) -&gt; (I32 v : t)
+  | <span data-count="1265">C</span>onst_I64 v -&gt; I64 v
+  | <span data-count="11802">C</span>onst_F32 v -&gt; F32 v
+  | <span data-count="11988">C</span>onst_F64 v -&gt; F64 v
   | <span data-count="44871">C</span>onst_V128 v -&gt; V128 v
   | <span data-count="37">C</span>onst_extern i -&gt; Ref (Concrete_ref.exter<span data-count="37">n</span> ty i)
   | <span data-count="1">C</span>onst_host i -&gt;
@@ -405,18 +405,18 @@ let of_script_const ~ty = <span data-count="82272">f</span>unction
 
 let equal_script_result =
   let compare_f32 (script_result : Wast.result_f32) v =
-    <span data-count="31283">m</span>atch script_result with
-    | <span data-count="27182">C</span>oncrete f -&gt;
-      F32.e<span data-count="27182">q</span> f <span data-count="25619">v</span> || String.equal (F32.to_strin<span data-count="1563">g</span> f) (F32.to_strin<span data-count="1563">g</span> v)
+    <span data-count="31287">m</span>atch script_result with
+    | <span data-count="27186">C</span>oncrete f -&gt;
+      F32.e<span data-count="27186">q</span> f <span data-count="25623">v</span> || String.equal (F32.to_strin<span data-count="1563">g</span> f) (F32.to_strin<span data-count="1563">g</span> v)
     | <span data-count="2005">N</span>an_canon -&gt; F32.is_pos_na<span data-count="2005">n</span> <span data-count="1081">v</span> || F32.is_neg_nan v
     | <span data-count="2096">N</span>an_arith -&gt;
       let pos_nan = F32.to_bits F32.pos_nan in
       <span data-count="2096">I</span>32.eq (I32.logan<span data-count="2096">d</span> (F32.to_bit<span data-count="2096">s</span> v) pos_nan) pos_nan
   in
   let compare_f64 (script_result : Wast.result_f64) v =
-    <span data-count="17625">m</span>atch script_result with
-    | <span data-count="15092">C</span>oncrete f -&gt;
-      F64.e<span data-count="15092">q</span> f <span data-count="14266">v</span> || String.equal (F64.to_strin<span data-count="826">g</span> f) (F64.to_strin<span data-count="826">g</span> v)
+    <span data-count="17629">m</span>atch script_result with
+    | <span data-count="15096">C</span>oncrete f -&gt;
+      F64.e<span data-count="15096">q</span> f <span data-count="14270">v</span> || String.equal (F64.to_strin<span data-count="826">g</span> f) (F64.to_strin<span data-count="826">g</span> v)
     | <span data-count="1242">N</span>an_canon -&gt; F64.is_pos_na<span data-count="1242">n</span> <span data-count="669">v</span> || F64.is_neg_nan v
     | <span data-count="1291">N</span>an_arith -&gt;
       let pos_nan = F64.to_bits F64.pos_nan in
@@ -441,11 +441,11 @@ let equal_script_result =
       compare_f6<span data-count="6850">4</span> a a' &amp;&amp; <span data-count="6850">c</span>ompare_f64 b b'
   in
   fun ~ty script_result v -&gt;
-    <span data-count="46519">m</span>atch (script_result, v) with
-    | <span data-count="13778">W</span>ast.Result_I32 n, I32 n' -&gt; I32.eq n n'
-    | <span data-count="1179">R</span>esult_I64 n, I64 n' -&gt; I64.eq n n'
-    | <span data-count="3903">R</span>esult_F32 script_result, F32 v -&gt; compare_f32 script_result v
-    | <span data-count="3925">R</span>esult_F64 script_result, F64 v -&gt; compare_f64 script_result v
+    <span data-count="46578">m</span>atch (script_result, v) with
+    | <span data-count="13819">W</span>ast.Result_I32 n, I32 n' -&gt; I32.eq n n'
+    | <span data-count="1186">R</span>esult_I64 n, I64 n' -&gt; I64.eq n n'
+    | <span data-count="3907">R</span>esult_F32 script_result, F32 v -&gt; compare_f32 script_result v
+    | <span data-count="3929">R</span>esult_F64 script_result, F64 v -&gt; compare_f64 script_result v
     | <span data-count="23581">R</span>esult_V128 script_result, V128 v -&gt; compare_v128 script_result v
     | <span data-count="13">(</span> Result_null None
       , Ref (<span data-count="2">N</span>ullRef | <span data-count="2">N</span>ullExn | <span data-count="7">F</span>unc None | <span data-count="2">E</span>xtern None | <span data-count="0">N</span>ullI31) ) -&gt;
@@ -472,7 +472,7 @@ let equal_script_result =
       | <span data-count="0">N</span>one -&gt; false
       | <span data-count="2">S</span>ome n' -&gt; n = n'
       end
-    | <span data-count="19">R</span>esult_func_ref, Ref (Func _) -&gt;
+    | <span data-count="22">R</span>esult_func_ref, Ref (Func _) -&gt;
       (* TODO: FIX! This is probably unsound! *)
       true
     | <span data-count="0">(</span> ( <span data-count="0">R</span>esult_I32 _ | <span data-count="0">R</span>esult_I64 _ | <span data-count="0">R</span>esult_F32 _ | <span data-count="0">R</span>esult_F64 _

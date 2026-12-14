@@ -307,11 +307,11 @@ module Make (M : sig
 end) =
 struct
   let pp_pos fmt ((p1, p2) : Lexing.position * Lexing.position) =
-    <span data-count="144">i</span>f p1.pos_lnum = p2.pos_lnum then
-      <span data-count="144">i</span>f p1.pos_cnum = p2.pos_cnum then
+    <span data-count="146">i</span>f p1.pos_lnum = p2.pos_lnum then
+      <span data-count="146">i</span>f p1.pos_cnum = p2.pos_cnum then
         <span data-count="5">F</span>mt.pf fmt "line %d, character %d" p1.pos_lnum (p1.pos_cnum - p1.pos_bol)
       else
-        <span data-count="139">F</span>mt.pf fmt "line %d, character %d-%d" p1.pos_lnum
+        <span data-count="141">F</span>mt.pf fmt "line %d, character %d-%d" p1.pos_lnum
           (p1.pos_cnum - p1.pos_bol) (p2.pos_cnum - p2.pos_bol)
     else
       <span data-count="0">F</span>mt.pf fmt "line %d, character %d to line %d, character %d" p1.pos_lnum
@@ -319,14 +319,14 @@ struct
 
   let from_lexbuf =
     let parser = MenhirLib.Convert.Simplified.traditional2revised M.rule in
-    <span data-count="2943">f</span>un buf -&gt;
-      <span data-count="1769">L</span>og.info (fun m -&gt; <span data-count="29">m</span> "parsing      ...");
-      <span data-count="1769">l</span>et provider () =
-        <span data-count="1717960">l</span>et tok = Text_lexer.token buf in
-        <span data-count="1717370">l</span>et start, stop = Sedlexing.lexing_positions buf in
-        <span data-count="1717370">(</span>tok, start, stop)
+    <span data-count="2973">f</span>un buf -&gt;
+      <span data-count="1774">L</span>og.info (fun m -&gt; <span data-count="29">m</span> "parsing      ...");
+      <span data-count="1774">l</span>et provider () =
+        <span data-count="1722652">l</span>et tok = Text_lexer.token buf in
+        <span data-count="1722062">l</span>et start, stop = Sedlexing.lexing_positions buf in
+        <span data-count="1722062">(</span>tok, start, stop)
       in
-      try Ok (parse<span data-count="636">r</span> provider) with
+      try Ok (parse<span data-count="639">r</span> provider) with
       | <span data-count="399">T</span>ext.Parse_fail msg -&gt; Error (`Parse_fail msg)
       | <span data-count="0">T</span>ext_lexer.Empty_annotation_id -&gt; Error `Empty_annotation_id
       | <span data-count="6">T</span>ext_lexer.Empty_identifier -&gt; Error `Empty_identifier
@@ -338,12 +338,12 @@ struct
       | <span data-count="4">T</span>ext_lexer.Unclosed_comment -&gt; Error `Unclosed_comment
       | <span data-count="0">T</span>ext_lexer.Unclosed_string -&gt; Error `Unclosed_string
       | <span data-count="565">T</span>ext_lexer.Unknown_operator msg -&gt; Error (`Lexer_unknown_operator msg)
-      | <span data-count="144">T</span>ext_parser.Error -&gt;
+      | <span data-count="146">T</span>ext_parser.Error -&gt;
         let msg =
           match Text_lexer.lexer buf () with
-          | <span data-count="143">t</span>ok, pos1, pos2 -&gt;
-            Fmt.st<span data-count="143">r</span> "%S in %a"
-              (Text_keywords.token_to_strin<span data-count="143">g</span> tok)
+          | <span data-count="145">t</span>ok, pos1, pos2 -&gt;
+            Fmt.st<span data-count="145">r</span> "%S in %a"
+              (Text_keywords.token_to_strin<span data-count="145">g</span> tok)
               pp_pos (pos1, pos2)
           | exception
               ( <span data-count="0">T</span>ext_lexer.Empty_annotation_id | <span data-count="0">T</span>ext_lexer.Empty_identifier
@@ -362,18 +362,18 @@ struct
       | <span data-count="6">S</span>edlexing.MalFormed -&gt; Error (`Malformed_utf8_encoding "")
 
   let from_file filename =
-    <span data-count="552">l</span>et open Syntax in
+    <span data-count="555">l</span>et open Syntax in
     let* res =
-      Bos.OS.File.with_i<span data-count="552">c</span> filename
+      Bos.OS.File.with_i<span data-count="555">c</span> filename
         (fun chan () -&gt;
-          <span data-count="552">l</span>et lb = Sedlexing.Utf8.from_channel chan in
-          <span data-count="552">S</span>edlexing.set_filename lb (Fpath.to_strin<span data-count="552">g</span> filename);
-          <span data-count="552">f</span>rom_lexbuf lb )
+          <span data-count="555">l</span>et lb = Sedlexing.Utf8.from_channel chan in
+          <span data-count="555">S</span>edlexing.set_filename lb (Fpath.to_strin<span data-count="555">g</span> filename);
+          <span data-count="555">f</span>rom_lexbuf lb )
         ()
     in
-    <span data-count="552">r</span>es
+    <span data-count="555">r</span>es
 
-  let from_string s = <span data-count="1217">f</span>rom_lexbuf (Sedlexing.Utf8.from_strin<span data-count="1217">g</span> s)
+  let from_string s = <span data-count="1219">f</span>rom_lexbuf (Sedlexing.Utf8.from_strin<span data-count="1219">g</span> s)
 
   let from_channel c = <span data-count="0">f</span>rom_lexbuf (Sedlexing.Utf8.from_channe<span data-count="0">l</span> c)
 end
@@ -403,17 +403,17 @@ module Binary = struct
 end
 
 let guess_from_file file =
-  <span data-count="502">L</span>og.bench_fn "parsing time" @@ fun () -&gt;
-  <span data-count="502">m</span>atch Fpath.get_ext ~multi:false file with
+  <span data-count="509">L</span>og.bench_fn "parsing time" @@ fun () -&gt;
+  <span data-count="509">m</span>atch Fpath.get_ext ~multi:false file with
   | <span data-count="258">"</span>.wat" -&gt;
     let+ m = Text.Module.from_fil<span data-count="258">e</span> file in
     <span data-count="257">K</span>ind.Wat m
   | <span data-count="0">"</span>.wast" -&gt;
     let+ m = Text.Script.from_fil<span data-count="0">e</span> file in
     <span data-count="0">K</span>ind.Wast m
-  | <span data-count="244">"</span>.wasm" -&gt;
-    let+ m = Binary.Module.from_fil<span data-count="244">e</span> file in
-    <span data-count="244">K</span>ind.Wasm m
+  | <span data-count="251">"</span>.wasm" -&gt;
+    let+ m = Binary.Module.from_fil<span data-count="251">e</span> file in
+    <span data-count="251">K</span>ind.Wasm m
   | <span data-count="0">e</span>xt -&gt; Error (`Unsupported_file_extension ext)
 </code></pre>
       </div>

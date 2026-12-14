@@ -84,6 +84,10 @@
 <a id="L60"></a><span > </span>
 <a id="L61"></a><span > </span>
 <a id="L62"></a><span > </span>
+<a id="L63"></a><span > </span>
+<a id="L64"></a><span > </span>
+<a id="L65"></a><span > </span>
+<a id="L66"></a><span > </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -150,6 +154,10 @@
 <a href="#L60">60</a>
 <a href="#L61">61</a>
 <a href="#L62">62</a>
+<a href="#L63">63</a>
+<a href="#L64">64</a>
+<a href="#L65">65</a>
+<a href="#L66">66</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -182,6 +190,8 @@ module type T = sig
     (* TODO: Not sure about these two. *)
     | NullExn
     | NullRef
+    | Exn of int * 'value list
+      (** An exception value: the address of its tag and its payload. *)
     | I31 of i32
     | NullI31
     | Array of 'value Array.t
@@ -194,6 +204,8 @@ module type T = sig
   val null : Binary.heap_type -&gt; 'value t
 
   val func : int -&gt; 'value t
+
+  val exn : int -&gt; 'value list -&gt; 'value t
 
   val extern : 'x Type.Id.t -&gt; 'x -&gt; 'value t
 
