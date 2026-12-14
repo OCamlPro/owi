@@ -116,10 +116,14 @@ module M :
 
   let exit (_p : Symbolic_i32.t) : unit Symbolic_choice.t = prune ()
 
-  let malloc_zero_mode () =
-    Symbolic_choice.return
-    @@ Symbolic_i32.of_int32
-         (Malloc_zero.to_int32 (Atomic.get Malloc_zero.mode))
+  let malloc_zero_is_null () =
+    match !Malloc_zero.mode with
+    | Unique -> Symbolic_choice.return (Symbolic_i32.of_int32 0l)
+    | Null -> Symbolic_choice.return (Symbolic_i32.of_int32 1l)
+    | Both ->
+      (* The same symbol for every call, so a path never mixes both. *)
+      Symbolic_choice.with_named_symbol Malloc_zero.symbol (fun sym ->
+        Symbolic_i32.of_boolean (Smtml.Typed.Bool.symbol sym) )
 
   let in_replay_mode () =
     Symbolic_choice.return @@ Symbolic_i32.of_boolean Symbolic_boolean.false_
@@ -197,7 +201,7 @@ let owi =
   ; ("assume", Extern_func (i32 ^->. unit, assume))
   ; ("assert", Extern_func (i32 ^->. unit, assert'))
   ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
-  ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
+  ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
   ; ("print_char", Extern_func (i32 ^->. unit, print_char))
   ; ( "cov_label_set"
     , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, cov_label_set) )

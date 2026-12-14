@@ -31,31 +31,13 @@ extern unsigned char __heap_base;
 unsigned int bump_pointer = &__heap_base;
 
 /* malloc(0) may return NULL or a unique pointer: owi's --malloc-zero option
-   chooses. Values must match Malloc_zero.to_int32. */
-#define MALLOC_ZERO_UNIQUE 0
-#define MALLOC_ZERO_NULL 1
-#define MALLOC_ZERO_BOTH 2
-
-__attribute__((import_module("owi"), import_name("malloc_zero_mode"))) int
-owi_malloc_zero_mode(void);
-
-/* From libowi. */
-_Bool owi_named_bool(const char *name);
-
-static int malloc_zero_is_null(void) {
-  switch (owi_malloc_zero_mode()) {
-  case MALLOC_ZERO_NULL:
-    return 1;
-  case MALLOC_ZERO_BOTH:
-    return owi_named_bool("malloc_zero_is_null");
-  default:
-    return 0;
-  }
-}
+   chooses. */
+__attribute__((import_module("owi"), import_name("malloc_zero_is_null"))) int
+owi_malloc_zero_is_null(void);
 
 void *malloc(size_t size) {
   if (size == 0) {
-    if (malloc_zero_is_null()) {
+    if (owi_malloc_zero_is_null()) {
       return NULL;
     }
     size = 1;

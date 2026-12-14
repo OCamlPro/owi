@@ -40,36 +40,50 @@ are explored:
   $ owi c sym ./malloc_zero.c --entry-point=f1 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol symbol_0 i32 1 malloc_zero_is_null
+    symbol malloc_zero_is_null bool true
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=f2 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol symbol_0 i32 0 malloc_zero_is_null
+    symbol malloc_zero_is_null bool false
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=g1 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol symbol_0 i32 1 malloc_zero_is_null
+    symbol malloc_zero_is_null bool true
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=g2 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol symbol_0 i32 0 malloc_zero_is_null
-    symbol symbol_1 i32 0 malloc_zero_is_null
+    symbol malloc_zero_is_null bool false
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=h -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol symbol_0 i32 0 malloc_zero_is_null
+    symbol malloc_zero_is_null bool false
   }
   owi: [ERROR] Reached problem!
   [13]
+On a given path, every malloc(0) returns the same kind of value:
+  $ owi c sym ./malloc_zero.c --entry-point=k -w1 -O0
+  All OK!
+The model can be replayed:
+  $ owi c sym ./malloc_zero.c --entry-point=f1 -w1 -O0 -o f1.wasm --model-out-file=model.scfg
+  owi: [ERROR] Assert failure: false
+  owi: [ERROR] Reached problem!
+  [13]
+  $ owi wasm replay --replay-file=model.scfg f1.wasm --entry-point=f1
+  Assertion failure was correctly reached!
+In a concrete run, only unique and null are allowed:
+  $ owi c run ./malloc_zero.c --entry-point=f1 -O0 --malloc-zero=both
+  Usage: owi c run [--help] [OPTION]… FILE…
+  owi: option --malloc-zero: invalid value both, expected either unique or null
+  [124]

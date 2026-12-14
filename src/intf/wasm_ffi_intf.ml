@@ -42,7 +42,7 @@ module type S0 = sig
 
   val in_replay_mode : unit -> i32 t
 
-  val malloc_zero_mode : unit -> i32 t
+  val malloc_zero_is_null : unit -> i32 t
 
   val print_char : i32 -> unit t
 

@@ -61,10 +61,12 @@ module M :
 
   let in_replay_mode () = fold_state @@ fun { ctx; _ } -> Abstract_i32.zero ctx
 
-  let malloc_zero_mode () =
+  let malloc_zero_is_null () =
     fold_state @@ fun { ctx; _ } ->
-    Abstract_i32.of_int32 ctx
-      (Malloc_zero.to_int32 (Atomic.get Malloc_zero.mode))
+    match !Malloc_zero.mode with
+    | Unique -> Abstract_i32.zero ctx
+    | Null -> Abstract_i32.of_int32 ctx 1l
+    | Both -> Abstract_i32.unknown ctx
 
   let print_char _c = return ()
 
@@ -95,7 +97,7 @@ let owi =
   ; ("assume", Extern_func (i32 ^->. unit, assume))
   ; ("assert", Extern_func (i32 ^->. unit, assert'))
   ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
-  ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
+  ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
   ; ("print_char", Extern_func (i32 ^->. unit, print_char))
   ; ( "cov_label_set"
     , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, cov_label_set) )

@@ -20,6 +20,9 @@ val with_new_invisible_symbol : Smtml.Ty.t -> (Smtml.Symbol.t -> 'b) -> 'b t
 
 val with_new_symbol : Smtml.Ty.t -> (Smtml.Symbol.t -> 'b) -> 'b t
 
+(** Like [with_new_symbol], but with the given symbol. *)
+val with_named_symbol : Smtml.Symbol.t -> (Smtml.Symbol.t -> 'b) -> 'b t
+
 val add_label : int * string -> unit t
 
 val open_scope : string -> unit t
