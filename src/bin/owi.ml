@@ -248,8 +248,8 @@ let setup_log =
 
 let malloc_zero =
   let doc =
-    "What malloc(0) returns, C allows both: $(b,unique) a unique pointer (as \
-     glibc), $(b,null) NULL, or $(b,both) and explore both."
+    "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
+     pointer (as glibc), $(b,null) returns NULL, and $(b,both) explores both."
   in
   Arg.(
     value

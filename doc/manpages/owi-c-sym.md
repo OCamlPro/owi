@@ -54,8 +54,8 @@ OPTIONS
            data model
 
        --malloc-zero=MODE (absent=both)
-           What malloc(0) returns, C allows both: unique a unique pointer (as
-           glibc), null NULL, or both and explore both.
+           What malloc(0) returns, C allows either: unique returns a unique
+           pointer (as glibc), null returns NULL, and both explores both.
 
        --model-format=VALUE (absent=scfg)
             The format of the model ("json" or "scfg") 
