@@ -39,12 +39,10 @@ $ opam install owi
 $ opam install z3
 ```
 
-Building Owi and analysing C or C++ need clang and `wasm-ld` 21 or later.
-
 If you don't have `opam`, you can install it following the [how to install opam] guide.
 
 If you can't or don't want to use `opam`, you can build the package with `dune build -p owi @install` but you'll first have to install the dependencies by yourself.
-You can find the list of dependencies in the `dune-project` file.
+You can find the list of dependencies in the `owi.opam` file under the `depends` field and the list of system dependencies under the `depexts` field of the same file.
 
 ### Development version
 
