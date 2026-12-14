@@ -105,8 +105,7 @@
                                                   "poll_oneoff" -> 18;
                                                   "proc_exit" -> 19;
                                                   "random_get" -> 20};
-                                            1 -> {"abort" -> 37;
-                                                  "assert" -> 29;
+                                            1 -> {"assert" -> 29;
                                                   "assume" -> 28;
                                                   "close_scope" -> 36;
                                                   "cov_label_is_covered" -> 33;
@@ -121,6 +120,7 @@
                                                   "open_scope_null_terminated" -> 34;
                                                   "open_scope_of_length" -> 35;
                                                   "print_char" -> 31;
+                                                  "prune" -> 37;
                                                   "range_symbol" -> 27;
                                                   "v128_symbol" -> 25};
                                             2 -> {"f" -> 44}}

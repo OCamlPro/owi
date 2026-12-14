@@ -13,7 +13,7 @@ module M :
      and type f32 := Concrete_value.f32
      and type f64 := Concrete_value.f64
      and type v128 := Concrete_value.v128 = struct
-  let abort () =
+  let prune () =
     Log.debug (fun m -> m "ABORT");
     let open Concrete_choice in
     let* state = fold_state Fun.id in
@@ -23,7 +23,7 @@ module M :
     Log.debug (fun m -> m "ASSUME");
     if not @@ Prelude.Int32.equal 0l (Concrete_i32.to_int32 b) then
       Concrete_choice.return ()
-    else abort ()
+    else prune ()
 
   let assert' n =
     Log.debug (fun m -> m "ASSERT");
@@ -81,7 +81,7 @@ module M :
   let exit (_n : Concrete_value.i32) =
     (* TODO: handle n as a potential error? *)
     Log.debug (fun m -> m "EXIT");
-    abort ()
+    prune ()
 
   let symbol_range min max =
     (* TODO: ensure min <= max *)
@@ -145,6 +145,6 @@ let owi =
   ; ( "open_scope_of_length"
     , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length) )
   ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
-  ; ("abort", Extern_func (unit ^->. unit, abort))
+  ; ("prune", Extern_func (unit ^->. unit, prune))
   ; ("exit", Extern_func (i32 ^->. unit, exit))
   ]

@@ -2,10 +2,10 @@
 
 /* With --testcomp, abort() is linked to this: Test-Comp tasks use it for
    assumptions (assume_abort_if_not), so it cuts the path. */
-__attribute__((import_module("owi"), import_name("abort"))) void
-owi_stop_path(void);
+__attribute__((import_module("owi"), import_name("prune"))) void
+owi_prune_current_path(void);
 
-void __wrap_abort(void) { owi_stop_path(); }
+void __wrap_abort(void) { owi_prune_current_path(); }
 
 /* =============
  * basic symbols

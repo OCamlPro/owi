@@ -42,8 +42,9 @@ int klee_int(const char *name) {
 
 void klee_silent_exit(int status) { exit(status); }
 
-__attribute__((import_module("owi"), import_name("abort"))) void abort(void);
-void klee_abort() { abort(); }
+__attribute__((import_module("owi"), import_name("prune"))) void
+owi_prune_current_path(void);
+void klee_abort() { owi_prune_current_path(); }
 void klee_report_error(const char *file, int line, const char *message,
                        const char *suffix) {
   owi_assert(0);
