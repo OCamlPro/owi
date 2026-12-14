@@ -15,34 +15,37 @@ struct jmp_buf_impl {
 _Static_assert(sizeof(struct jmp_buf_impl) <= sizeof(jmp_buf),
                "jmp_buf is too small");
 
-/* Since clang 22, the runtime must define the tag thrown by longjmp. */
+/* Since clang 22, the runtime must define the tag thrown by longjmp.
+   TODO: remove this conditional once clang 22 or later is available on the
+   platforms we support. */
 #if __clang_major__ >= 22
 __asm__(".globl __c_longjmp\n.tagtype __c_longjmp i32\n__c_longjmp:\n");
 #endif
 
 void __wasm_setjmp(void *env, unsigned int label, void *func_invocation_id) {
   struct jmp_buf_impl *jb = env;
-  if (label == 0 || func_invocation_id == 0)
+  if (label == 0 || func_invocation_id == 0) {
     __builtin_trap();
+  }
   jb->func_invocation_id = func_invocation_id;
   jb->label = label;
 }
 
 unsigned int __wasm_setjmp_test(void *env, void *func_invocation_id) {
   struct jmp_buf_impl *jb = env;
-  if (jb->label == 0 || func_invocation_id == 0)
+  if (jb->label == 0 || func_invocation_id == 0) {
     __builtin_trap();
-  if (jb->func_invocation_id == func_invocation_id)
+  }
+  if (jb->func_invocation_id == func_invocation_id) {
     return jb->label;
+  }
   return 0;
 }
 
 _Noreturn void __wasm_longjmp(void *env, int val) {
   struct jmp_buf_impl *jb = env;
-  if (val == 0)
-    val = 1;
   jb->arg.env = env;
-  jb->arg.val = val;
+  jb->arg.val = val == 0 ? 1 : val;
   __builtin_wasm_throw(1, &jb->arg); /* tag 1 is __c_longjmp */
 }
 
