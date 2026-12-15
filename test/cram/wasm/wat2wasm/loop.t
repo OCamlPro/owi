@@ -4,12 +4,12 @@
   owi: [INFO] linking      ...
   owi: [INFO] interpreting ...
   owi: [INFO] stack         : [  ]
-  owi: [INFO] running instr : call 1 (executed 0 times)
+  owi: [INFO] running instr : call 5 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : i32.const 3 (executed 0 times)
   owi: [INFO] stack         : [ i32.const 3 ]
-  owi: [INFO] running instr : call 0 (executed 0 times)
+  owi: [INFO] running instr : call 4 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : i32.const 0 (executed 0 times)
