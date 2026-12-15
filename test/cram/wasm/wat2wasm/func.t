@@ -4,12 +4,12 @@
   owi: [INFO] linking      ...
   owi: [INFO] interpreting ...
   owi: [INFO] stack         : [  ]
-  owi: [INFO] running instr : call 5 (executed 0 times)
+  owi: [INFO] running instr : call 6 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : f32.const 40.400_001_525_878_906 (executed 0 times)
   owi: [INFO] stack         : [ f32.const 40.400_001_525_878_906 ]
-  owi: [INFO] running instr : call 4 (executed 0 times)
+  owi: [INFO] running instr : call 5 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : f32.const 2.019_999_980_926_513_7 (executed 0 times)
