@@ -9,6 +9,10 @@ open Syntax
 let owi_extern_module =
   let open Concrete_extern.Func in
   let open Concrete_extern.Func.Syntax in
+  let assert' n =
+    if Prelude.Int32.equal 0l n then Concrete_choice.trap `Assert_failure
+    else Concrete_choice.return ()
+  in
   let malloc_zero_is_null () =
     (* A concrete run can not explore both: take glibc's behaviour. *)
     match !Malloc_zero.mode with
@@ -24,7 +28,8 @@ let owi_extern_module =
     exit 121
   in
   let exit (n : Concrete_value.i32) = exit (Int32.to_int n) in
-  [ ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
+  [ ("assert", Extern_func (i32 ^->. unit, assert'))
+  ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
   ; ("print_char", Extern_func (i32 ^->. unit, print_char))
   ; ("prune", Extern_func (unit ^->. unit, prune))
   ; ("exit", Extern_func (i32 ^->. unit, exit))
