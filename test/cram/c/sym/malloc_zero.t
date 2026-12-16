@@ -88,3 +88,9 @@ In a concrete run, only unique and null are allowed:
   owi: option '--malloc-zero': invalid value 'both', expected either 'unique'
        or 'null'
   [124]
+wasm run takes the mode too, without both:
+  $ owi wasm run malloc_zero.c --malloc-zero=both
+  Usage: owi wasm run [--help] [OPTION]… FILE
+  owi: option '--malloc-zero': invalid value 'both', expected either 'unique'
+       or 'null'
+  [124]

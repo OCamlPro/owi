@@ -24,6 +24,10 @@ OPTIONS
            Invoke the entry point of the program with symbolic values instead
            of dummy constants.
 
+       --malloc-zero=MODE (absent=both)
+           What malloc(0) returns, C allows either: unique returns a unique
+           pointer (as glibc), null returns NULL, and both explores both.
+
        --replay-file=FILE (required)
            Which replay file to use
 
