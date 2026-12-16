@@ -307,13 +307,13 @@ let to_int64 n = <span data-count="104640">I</span>nt64.of_int32 n [@@inline]
 
 let eq (x : int32) y = <span data-count="2194683">e</span>qual x y [@@inline]
 
-let ne (x : int32) y = <span data-count="41506">c</span>ompar<span data-count="41506">e</span> x y &lt;&gt; 0 [@@inline]
+let ne (x : int32) y = <span data-count="41561">c</span>ompar<span data-count="41561">e</span> x y &lt;&gt; 0 [@@inline]
 
-let lt (x : int32) y = <span data-count="224861">c</span>ompar<span data-count="224861">e</span> x y &lt; 0 [@@inline]
+let lt (x : int32) y = <span data-count="224916">c</span>ompar<span data-count="224916">e</span> x y &lt; 0 [@@inline]
 
-let le (x : int32) y = <span data-count="66781">c</span>ompar<span data-count="66781">e</span> x y &lt;= 0 [@@inline]
+let le (x : int32) y = <span data-count="66836">c</span>ompar<span data-count="66836">e</span> x y &lt;= 0 [@@inline]
 
-let lt_u (x : int32) y = <span data-count="318400">u</span>nsigned_compar<span data-count="318400">e</span> x y &lt; 0 [@@inline]
+let lt_u (x : int32) y = <span data-count="318409">u</span>nsigned_compar<span data-count="318409">e</span> x y &lt; 0 [@@inline]
 
 let le_u (x : int32) y = <span data-count="971378">u</span>nsigned_compar<span data-count="971378">e</span> x y &lt;= 0 [@@inline]
 
@@ -341,9 +341,9 @@ let extend_s n x =
 
 (* String conversion that allows leading signs and unsigned values *)
 
-let max_upper = unsigned_di<span data-count="991">v</span> minus_one 10l
+let max_upper = unsigned_di<span data-count="999">v</span> minus_one 10l
 
-let max_lower = unsigned_re<span data-count="991">m</span> minus_one 10l
+let max_lower = unsigned_re<span data-count="999">m</span> minus_one 10l
 
 let sign_extend i =
   <span data-count="220143">l</span>et sign_bit = logand (of_in<span data-count="220143">t</span> (1 lsl (32 - 1))) i in
@@ -403,7 +403,7 @@ let of_string_exn s =
 
 let of_string s = <span data-count="45170">t</span>ry Some (of_string_ex<span data-count="45164">n</span> s) with <span data-count="6">F</span>ailure _ -&gt; None
 
-let to_string_u = Fmt.st<span data-count="991">r</span> "%lu"
+let to_string_u = Fmt.st<span data-count="999">r</span> "%lu"
 </code></pre>
       </div>
     </div>

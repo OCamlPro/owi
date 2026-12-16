@@ -420,7 +420,7 @@ let load_128 mem addr =
   <span data-count="530">l</span>et v = Concrete_v128.of_i64x2 left right in
   <span data-count="530">C</span>oncrete_choice.return v
 
-let size_in_pages mem = <span data-count="112">I</span>nt32.of_int @@ (Bytes.lengt<span data-count="112">h</span> mem.data / page_size)
+let size_in_pages mem = <span data-count="113">I</span>nt32.of_int @@ (Bytes.lengt<span data-count="113">h</span> mem.data / page_size)
 
 let size mem = <span data-count="536047">I</span>nt32.of_int @@ Bytes.lengt<span data-count="536047">h</span> mem.data
 </code></pre>

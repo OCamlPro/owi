@@ -172,11 +172,11 @@ let is_prune = function <span data-count="0">`</span>Prune -&gt; true | <span da
 
 let get_state : [ `Trap of trap | `Assertion of assertion ] -&gt; Thread.t =
   function
-  | <span data-count="211">`</span>Trap { state; _ } | <span data-count="70">`</span>Assertion { state; _ } -&gt; state
+  | <span data-count="211">`</span>Trap { state; _ } | <span data-count="71">`</span>Assertion { state; _ } -&gt; state
 
 let get_model : [ `Trap of trap | `Assertion of assertion ] -&gt; Smtml.Model.t =
   function
-  | <span data-count="282">`</span>Trap { model; _ } | <span data-count="101">`</span>Assertion { model; _ } -&gt; model
+  | <span data-count="282">`</span>Trap { model; _ } | <span data-count="103">`</span>Assertion { model; _ } -&gt; model
 
 let compare_breadcrumbs (bug1 : [ `Trap of trap | `Assertion of assertion ])
   (bug2 : [ `Trap of trap | `Assertion of assertion ]) =
@@ -187,8 +187,8 @@ let compare_breadcrumbs (bug1 : [ `Trap of trap | `Assertion of assertion ])
   <span data-count="15">L</span>ist.compare compare breadcrumbs1 breadcrumbs2
 
 let sort_seq_if b (seq : [ `Trap of trap | `Assertion of assertion ] Seq.t) =
-  <span data-count="437">i</span>f b then <span data-count="47">L</span>ist.of_seq seq |&gt; <span data-count="47">L</span>ist.sort compare_breadcrumbs |&gt; <span data-count="47">L</span>ist.to_seq
-  else <span data-count="390">s</span>eq
+  <span data-count="445">i</span>f b then <span data-count="49">L</span>ist.of_seq seq |&gt; <span data-count="49">L</span>ist.sort compare_breadcrumbs |&gt; <span data-count="49">L</span>ist.to_seq
+  else <span data-count="396">s</span>eq
 </code></pre>
       </div>
     </div>

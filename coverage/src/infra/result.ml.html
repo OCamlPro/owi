@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <title>result.ml &mdash; Coverage report</title>
-    <meta name="description" content="38.38% coverage in src/infra/result.ml">
+    <meta name="description" content="39.39% coverage in src/infra/result.ml">
     <link rel="stylesheet" href="../../coverage.css"/>
     <script src="../../highlight.pack.js"></script>
     <script>hljs.initHighlightingOnLoad();</script>
@@ -15,7 +15,7 @@
           <span class="dirname">src/infra/</span>result.ml
         </a>
       </h1>
-      <h2>38.38%</h2>
+      <h2>39.39%</h2>
     </div>
     <div id="navbar">
       <span class="unvisited" style="top:33.88%"></span>
@@ -27,7 +27,6 @@
       <span class="unvisited" style="top:43.00%"></span>
       <span class="unvisited" style="top:45.28%"></span>
       <span class="unvisited" style="top:45.93%"></span>
-      <span class="unvisited" style="top:47.23%"></span>
       <span class="unvisited" style="top:47.88%"></span>
       <span class="unvisited" style="top:48.21%"></span>
       <span class="unvisited" style="top:48.53%"></span>
@@ -76,7 +75,6 @@
       <span class="unvisited" style="bottom:24.43%"></span>
       <span class="unvisited" style="bottom:24.10%"></span>
       <span class="unvisited" style="bottom:23.78%"></span>
-      <span class="unvisited" style="bottom:23.13%"></span>
       <span class="unvisited" style="bottom:22.80%"></span>
       <span class="unvisited" style="bottom:22.15%"></span>
       <span class="unvisited" style="bottom:21.82%"></span>
@@ -288,7 +286,7 @@
 <a id="L142"></a><span class="visited"> </span>
 <a id="L143"></a><span > </span>
 <a id="L144"></a><span class="visited"> </span>
-<a id="L145"></a><span class="unvisited"> </span>
+<a id="L145"></a><span class="visited"> </span>
 <a id="L146"></a><span class="visited"> </span>
 <a id="L147"></a><span class="unvisited"> </span>
 <a id="L148"></a><span class="unvisited"> </span>
@@ -379,7 +377,7 @@
 <a id="L233"></a><span class="unvisited"> </span>
 <a id="L234"></a><span class="unvisited"> </span>
 <a id="L235"></a><span class="visited"> </span>
-<a id="L236"></a><span class="unvisited"> </span>
+<a id="L236"></a><span class="visited"> </span>
 <a id="L237"></a><span class="unvisited"> </span>
 <a id="L238"></a><span class="visited"> </span>
 <a id="L239"></a><span class="unvisited"> </span>
@@ -880,9 +878,9 @@ let rec err_to_string = function
   | <span data-count="9">`</span>Duplicate_table id -&gt; Fmt.str "duplicate table %s" id
   | <span data-count="0">`</span>Failed_with_but_expected (got, expected) -&gt;
     Fmt.str "expected %s but got (%s)" expected (err_to_strin<span data-count="0">g</span> got)
-  | <span data-count="237">`</span>Found_bug n -&gt;
+  | <span data-count="238">`</span>Found_bug n -&gt;
     if n &gt; 1 then <span data-count="12">F</span>mt.str "Reached %d problems!" n
-    else <span data-count="225">F</span>mt.str "Reached problem!"
+    else <span data-count="226">F</span>mt.str "Reached problem!"
   | <span data-count="4">`</span>Global_is_immutable -&gt; "immutable global"
   | <span data-count="10">`</span>Illegal_escape txt -&gt; Fmt.str "illegal escape %S" txt
   | <span data-count="8">`</span>Import_after_function -&gt; "import after function"
@@ -899,7 +897,7 @@ let rec err_to_string = function
   | <span data-count="8">`</span>Malformed_utf8_codepoint txt -&gt; Fmt.str "malformed UTF-8 codepoint %S" txt
   | <span data-count="1596">`</span>Malformed_utf8_encoding txt -&gt; Fmt.str "malformed UTF-8 encoding %S" txt
   | <span data-count="18">`</span>Memory_size_too_large -&gt; "memory size must be at most 65536 pages (4GiB)"
-  | <span data-count="374">`</span>Msg msg -&gt; msg
+  | <span data-count="371">`</span>Msg msg -&gt; msg
   | <span data-count="2">`</span>Multiple_start_sections -&gt; "multiple start sections"
   | <span data-count="0">`</span>No_error -&gt; "no error"
   | <span data-count="960">`</span>Parse_fail msg -&gt; msg
@@ -907,7 +905,7 @@ let rec err_to_string = function
   | <span data-count="6">`</span>Size_minimum_greater_than_maximum -&gt;
     "size minimum must not be greater than maximum"
   | <span data-count="7">`</span>Start_function -&gt; "start function must have type [] -&gt; []"
-  | <span data-count="0">`</span>Timeout -&gt; "timeout"
+  | <span data-count="5">`</span>Timeout -&gt; "timeout"
   | <span data-count="6621">`</span>Type_mismatch msg -&gt; Fmt.str "type mismatch (%s)" msg
   | <span data-count="0">`</span>Unbound_last_module -&gt; "unbound last module"
   | <span data-count="0">`</span>Unbound_module id -&gt; Fmt.str "unbound module %s" id
@@ -978,7 +976,7 @@ let err_to_exit_code = function
   | <span data-count="0">`</span>Duplicate_local _id -&gt; 10
   | <span data-count="0">`</span>Duplicate_memory _id -&gt; 11
   | <span data-count="0">`</span>Duplicate_table _id -&gt; 12
-  | <span data-count="237">`</span>Found_bug _count -&gt; 13
+  | <span data-count="238">`</span>Found_bug _count -&gt; 13
   | <span data-count="0">`</span>Global_is_immutable -&gt; 14
   | <span data-count="0">`</span>Illegal_escape _txt -&gt; 15
   | <span data-count="0">`</span>Import_after_function -&gt; 16
@@ -993,12 +991,12 @@ let err_to_exit_code = function
   | <span data-count="0">`</span>Malformed_utf8_encoding _txt -&gt; 24
   | <span data-count="0">`</span>Malformed_utf8_codepoint _txt -&gt; 24
   | <span data-count="0">`</span>Memory_size_too_large -&gt; 25
-  | <span data-count="19">`</span>Msg _msg -&gt; 26
+  | <span data-count="16">`</span>Msg _msg -&gt; 26
   | <span data-count="0">`</span>Multiple_start_sections -&gt; 28
   | <span data-count="0">`</span>Parse_fail _txt -&gt; 30
   | <span data-count="0">`</span>Size_minimum_greater_than_maximum -&gt; 31
   | <span data-count="1">`</span>Start_function -&gt; 32
-  | <span data-count="0">`</span>Timeout -&gt; 33
+  | <span data-count="5">`</span>Timeout -&gt; 33
   | <span data-count="0">`</span>Double_free -&gt; 34
   | <span data-count="2">`</span>Type_mismatch _msg -&gt; 35
   | <span data-count="0">`</span>Unbound_last_module -&gt; 36

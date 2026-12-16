@@ -18,18 +18,18 @@
       <h2>20.00%</h2>
     </div>
     <div id="navbar">
-      <span class="unvisited" style="top:16.36%"></span>
-      <span class="unvisited" style="top:20.00%"></span>
-      <span class="unvisited" style="top:25.45%"></span>
-      <span class="unvisited" style="top:34.55%"></span>
-      <span class="unvisited" style="top:36.36%"></span>
-      <span class="unvisited" style="top:41.82%"></span>
-      <span class="unvisited" style="bottom:49.09%"></span>
-      <span class="unvisited" style="bottom:47.27%"></span>
-      <span class="unvisited" style="bottom:40.00%"></span>
-      <span class="unvisited" style="bottom:25.45%"></span>
-      <span class="unvisited" style="bottom:21.82%"></span>
-      <span class="unvisited" style="bottom:16.36%"></span>
+      <span class="unvisited" style="top:16.67%"></span>
+      <span class="unvisited" style="top:20.37%"></span>
+      <span class="unvisited" style="top:25.93%"></span>
+      <span class="unvisited" style="top:33.33%"></span>
+      <span class="unvisited" style="top:35.19%"></span>
+      <span class="unvisited" style="top:40.74%"></span>
+      <span class="unvisited" style="bottom:48.15%"></span>
+      <span class="unvisited" style="bottom:46.30%"></span>
+      <span class="unvisited" style="bottom:38.89%"></span>
+      <span class="unvisited" style="bottom:24.07%"></span>
+      <span class="unvisited" style="bottom:20.37%"></span>
+      <span class="unvisited" style="bottom:14.81%"></span>
     </div>
     <div id="report">
       <div id="lines-layer">
@@ -51,12 +51,12 @@
 <a id="L15"></a><span > </span>
 <a id="L16"></a><span > </span>
 <a id="L17"></a><span > </span>
-<a id="L18"></a><span > </span>
+<a id="L18"></a><span class="unvisited"> </span>
 <a id="L19"></a><span class="unvisited"> </span>
-<a id="L20"></a><span class="unvisited"> </span>
+<a id="L20"></a><span > </span>
 <a id="L21"></a><span > </span>
-<a id="L22"></a><span > </span>
-<a id="L23"></a><span class="unvisited"> </span>
+<a id="L22"></a><span class="unvisited"> </span>
+<a id="L23"></a><span > </span>
 <a id="L24"></a><span > </span>
 <a id="L25"></a><span > </span>
 <a id="L26"></a><span > </span>
@@ -83,12 +83,11 @@
 <a id="L47"></a><span > </span>
 <a id="L48"></a><span > </span>
 <a id="L49"></a><span > </span>
-<a id="L50"></a><span > </span>
+<a id="L50"></a><span class="visited"> </span>
 <a id="L51"></a><span class="visited"> </span>
-<a id="L52"></a><span class="visited"> </span>
+<a id="L52"></a><span > </span>
 <a id="L53"></a><span > </span>
-<a id="L54"></a><span > </span>
-<a id="L55"></a><span class="visited"> </span>
+<a id="L54"></a><span class="visited"> </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -147,7 +146,6 @@
 <a href="#L52">52</a>
 <a href="#L53">53</a>
 <a href="#L54">54</a>
-<a href="#L55">55</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -159,26 +157,26 @@ let abs ~arch ~debug_trace ~eacsl ~entry_point ~files ~includes ~opt_lvl
   ~out_file ~property ~unsafe ~workspace =
   <span data-count="0">l</span>et* source_file =
     (* TODO: I guess property is not needed in abstract mode, it could be removed ? *)
-    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~arch ~eacsl ~entry_point ~includes ~opt_lvl
-      ~out_file ~property ~workspace files
+    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~testcomp:false ~arch ~eacsl ~entry_point
+      ~includes ~opt_lvl ~out_file ~property ~workspace files
   in
   <span data-count="0">C</span>md_wasm_abs.cmd ~debug_trace ~entry_point ~source_file ~unsafe
 
-(* TODO: use testcomp! *)
 let fuzz ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
-  ~rounds ~seed ~testcomp:_ ~timeout ~timeout_instr ~unsafe ~workspace =
+  ~rounds ~seed ~testcomp ~timeout ~timeout_instr ~unsafe ~workspace =
   <span data-count="0">l</span>et* source_file =
-    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~arch ~eacsl ~entry_point ~includes ~opt_lvl
-      ~out_file ~property ~workspace files
+    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~testcomp ~arch ~eacsl ~entry_point ~includes
+      ~opt_lvl ~out_file ~property ~workspace files
   in
   <span data-count="0">C</span>md_wasm_fuzz.cmd ~entry_point ~rounds ~seed ~source_file ~timeout
     ~timeout_instr ~unsafe
 
 let hunt ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
-  ~rounds ~seed ~(symbolic_parameters : Symbolic_parameters.t) ~workspace =
+  ~rounds ~seed ~(symbolic_parameters : Symbolic_parameters.t) ~testcomp
+  ~workspace =
   <span data-count="0">l</span>et* source_file =
-    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~arch ~eacsl ~entry_point ~includes ~opt_lvl
-      ~out_file ~property ~workspace files
+    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~testcomp ~arch ~eacsl ~entry_point ~includes
+      ~opt_lvl ~out_file ~property ~workspace files
   in
   (* TODO: move these 3 out of symbolic param and put them in a dedicated monadic_interpreter_parameters ? *)
   <span data-count="0">l</span>et { Symbolic_parameters.timeout; timeout_instr; unsafe; _ } =
@@ -191,19 +189,18 @@ let run ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
   ~timeout ~timeout_instr ~unsafe ~workspace =
   <span data-count="0">l</span>et* source_file =
     (* TODO: I guess property is not needed in concrete run mode, it could be removed ? *)
-    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~arch ~eacsl ~entry_point ~includes ~opt_lvl
-      ~out_file ~property ~workspace files
+    Compile.C.files_to_wasm_fil<span data-count="0">e</span> ~testcomp:false ~arch ~eacsl ~entry_point
+      ~includes ~opt_lvl ~out_file ~property ~workspace files
   in
   <span data-count="0">C</span>md_wasm_run.cmd ~source_file ~timeout ~timeout_instr ~unsafe
 
-(* TODO: use testcomp *)
 let sym ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
-  ~symbolic_parameters ~testcomp:_ ~workspace =
-  <span data-count="213">l</span>et* source_file =
-    Compile.C.files_to_wasm_fil<span data-count="213">e</span> ~arch ~eacsl ~entry_point ~includes ~opt_lvl
-      ~out_file ~property ~workspace files
+  ~symbolic_parameters ~testcomp ~workspace =
+  <span data-count="221">l</span>et* source_file =
+    Compile.C.files_to_wasm_fil<span data-count="221">e</span> ~testcomp ~arch ~eacsl ~entry_point ~includes
+      ~opt_lvl ~out_file ~property ~workspace files
   in
-  <span data-count="212">C</span>md_wasm_sym.cmd ~entry_point ~source_file ~symbolic_parameters ~workspace
+  <span data-count="220">C</span>md_wasm_sym.cmd ~entry_point ~source_file ~symbolic_parameters ~workspace
 </code></pre>
       </div>
     </div>
