@@ -3,7 +3,7 @@
 (* Written by the Owi programmers *)
 
 (** What [malloc(0)] returns in C programs, read by libc through the
-    [owi.malloc_zero_is_null] import. *)
+    [owi.malloc_zero_mode] import. *)
 
 type t =
   | Unique  (** a unique pointer, as glibc *)
@@ -13,6 +13,6 @@ type t =
 (** The mode used by the running program, [Both] by default. *)
 val mode : t ref
 
-(** Boolean symbol for the [Both] mode, represents whether malloc(0) returns
-    NULL on the current path. *)
-val symbol : Smtml.Symbol.t
+(** The value returned by [owi.malloc_zero_mode]: [0] for [Null], [1] for
+    [Unique] and [2] for [Both]. *)
+val to_int32 : t -> int32

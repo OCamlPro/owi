@@ -9,4 +9,4 @@ type t =
 
 let mode = ref Both
 
-let symbol = Smtml.Symbol.make_const Ty_bool "malloc_zero_is_null"
+let to_int32 = function Null -> 0l | Unique -> 1l | Both -> 2l

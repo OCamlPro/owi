@@ -5,7 +5,6 @@
 type t = private
   { num_symbols : int
   ; symbol_scopes : Symbol_scope.t
-  ; named_symbols : unit Smtml.Symbol.Map.t
   ; pc : Symex.Path_condition.t
       (** Breadcrumbs represent the list of choices that were made so far. They
           identify one given symbolic execution trace. *)
@@ -23,10 +22,6 @@ val add_already_checked_condition_to_pc : Symbolic_boolean.t -> t -> t
 val add_breadcrumb : int -> t -> t
 
 val add_symbol : Smtml.Symbol.t -> t -> t
-
-(** Adds [s] to the model if it is not there yet. Unlike [add_symbol], it does
-    not change the numbering of [symbol_N] symbols. *)
-val add_named_symbol : Smtml.Symbol.t -> t -> t
 
 val add_label : int * string -> t -> t
 

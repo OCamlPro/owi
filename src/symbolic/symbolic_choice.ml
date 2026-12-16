@@ -47,10 +47,6 @@ let with_new_symbol ty f =
   let+ () = map_state (Thread.add_symbol sym) in
   f sym
 
-let with_named_symbol sym f =
-  let+ () = map_state (Thread.add_named_symbol sym) in
-  f sym
-
 let check_reachability condition =
   fold_state (fun (state : Thread.t) ->
     let pc = Symex.Path_condition.slice_on_new_condition condition state.pc in

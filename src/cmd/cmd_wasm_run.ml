@@ -12,7 +12,7 @@ let cmd ~source_file ~timeout ~timeout_instr ~unsafe =
       ~env:(Env.Concrete.empty ~context:())
       ~name:"owi"
       (* For the owi functions that the C libc calls by itself. *)
-      (Cmd_wasm_replay.extern_module ~replay:false ([||], None))
+      (Cmd_wasm_replay.extern_module ~replay:false [||])
   in
   let* modul, env =
     Compile.Wasm.File.until_concrete_link env ~unsafe ~name source_file
