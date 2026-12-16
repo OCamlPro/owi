@@ -23,10 +23,11 @@ let fuzz ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
     ~timeout_instr ~unsafe
 
 let hunt ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file ~property
-  ~rounds ~seed ~(symbolic_parameters : Symbolic_parameters.t) ~workspace =
+  ~rounds ~seed ~(symbolic_parameters : Symbolic_parameters.t) ~testcomp
+  ~workspace =
   let* source_file =
-    Compile.C.files_to_wasm_file ~testcomp:false ~arch ~eacsl ~entry_point
-      ~includes ~opt_lvl ~out_file ~property ~workspace files
+    Compile.C.files_to_wasm_file ~testcomp ~arch ~eacsl ~entry_point ~includes
+      ~opt_lvl ~out_file ~property ~workspace files
   in
   (* TODO: move these 3 out of symbolic param and put them in a dedicated monadic_interpreter_parameters ? *)
   let { Symbolic_parameters.timeout; timeout_instr; unsafe; _ } =
