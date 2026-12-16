@@ -535,6 +535,7 @@ module Cpp = struct
     let+ entry_point
     and+ files
     and+ includes
+    and+ malloc_zero = malloc_zero_concrete
     and+ opt_lvl
     and+ out_file
     and+ () = setup_log
@@ -542,6 +543,7 @@ module Cpp = struct
     and+ timeout_instr
     and+ unsafe
     and+ workspace in
+    Malloc_zero.mode := malloc_zero;
     Cmd_cpp.run ~entry_point ~files ~includes ~opt_lvl ~out_file ~timeout
       ~timeout_instr ~unsafe ~workspace
 
@@ -740,12 +742,14 @@ module Llvm = struct
   let run =
     let+ entry_point
     and+ files
+    and+ malloc_zero = malloc_zero_concrete
     and+ out_file
     and+ () = setup_log
     and+ timeout
     and+ timeout_instr
     and+ unsafe
     and+ workspace in
+    Malloc_zero.mode := malloc_zero;
     Cmd_llvm.run ~entry_point ~files ~out_file ~timeout ~timeout_instr ~unsafe
       ~workspace
 
@@ -974,10 +978,12 @@ module Wasm = struct
   (* owi wasm run *)
   let run =
     let+ unsafe
+    and+ malloc_zero = malloc_zero_concrete
     and+ timeout
     and+ timeout_instr
     and+ () = setup_log
     and+ source_file in
+    Malloc_zero.mode := malloc_zero;
     Cmd_wasm_run.cmd ~unsafe ~timeout ~timeout_instr ~source_file
 
   (* owi wasm script *)

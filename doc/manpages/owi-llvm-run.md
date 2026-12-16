@@ -19,6 +19,10 @@ OPTIONS
        --entry-point=FUNCTION
            entry point of the executable
 
+       --malloc-zero=MODE (absent=unique)
+           What malloc(0) returns, C allows either: unique returns a unique
+           pointer (as glibc), and null returns NULL.
+
        -o FILE, --output=FILE
            Output the generated .wasm or .wat to FILE.
 

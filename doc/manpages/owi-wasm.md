@@ -66,7 +66,7 @@ COMMANDS
            Replay a module by replacing symbols with concrete values from a
            model.
 
-       run [--timeout=S] [--timeout-instr=I] [--unsafe] [OPTION]… FILE
+       run [OPTION]… FILE
            Run the concrete interpreter.
 
        script [COMMAND] …

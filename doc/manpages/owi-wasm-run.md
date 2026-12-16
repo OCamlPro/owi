@@ -9,14 +9,17 @@ NAME
        owi-wasm-run - Run the concrete interpreter.
 
 SYNOPSIS
-       owi wasm run [--timeout=S] [--timeout-instr=I] [--unsafe] [OPTION]…
-       FILE
+       owi wasm run [OPTION]… FILE
 
 ARGUMENTS
        FILE (required)
            source file
 
 OPTIONS
+       --malloc-zero=MODE (absent=unique)
+           What malloc(0) returns, C allows either: unique returns a unique
+           pointer (as glibc), and null returns NULL.
+
        --timeout=S
            Stop execution after S seconds.
 
