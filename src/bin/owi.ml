@@ -265,8 +265,8 @@ let malloc_zero =
   in
   Malloc_zero.mode := mode
 
-(* For concrete runs, which can not explore both. *)
-let malloc_zero_concrete =
+(* For deterministic runs, which can not explore both. *)
+let malloc_zero_deterministic =
   let doc =
     "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
      pointer (as glibc), and $(b,null) returns NULL."
@@ -462,7 +462,7 @@ module C = struct
     and+ timeout_instr
     and+ unsafe
     and+ workspace
-    and+ () = malloc_zero_concrete in
+    and+ () = malloc_zero_deterministic in
     Cmd_c.run ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
       ~property ~timeout ~timeout_instr ~unsafe ~workspace
 
@@ -545,7 +545,7 @@ module Cpp = struct
     and+ timeout_instr
     and+ unsafe
     and+ workspace
-    and+ () = malloc_zero_concrete in
+    and+ () = malloc_zero_deterministic in
     Cmd_cpp.run ~entry_point ~files ~includes ~opt_lvl ~out_file ~timeout
       ~timeout_instr ~unsafe ~workspace
 
@@ -750,7 +750,7 @@ module Llvm = struct
     and+ timeout_instr
     and+ unsafe
     and+ workspace
-    and+ () = malloc_zero_concrete in
+    and+ () = malloc_zero_deterministic in
     Cmd_llvm.run ~entry_point ~files ~out_file ~timeout ~timeout_instr ~unsafe
       ~workspace
 
@@ -981,7 +981,7 @@ module Wasm = struct
     and+ timeout_instr
     and+ () = setup_log
     and+ source_file
-    and+ () = malloc_zero_concrete in
+    and+ () = malloc_zero_deterministic in
     Cmd_wasm_run.cmd ~unsafe ~timeout ~timeout_instr ~source_file
 
   (* owi wasm script *)
