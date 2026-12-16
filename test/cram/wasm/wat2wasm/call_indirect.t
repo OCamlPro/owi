@@ -14,7 +14,7 @@
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : elem.drop 0 (executed 0 times)
   owi: [INFO] stack         : [  ]
-  owi: [INFO] running instr : call 6 (executed 0 times)
+  owi: [INFO] running instr : call 19 (executed 0 times)
   owi: [INFO] calling func  : func anonymous
   owi: [INFO] stack         : [  ]
   owi: [INFO] running instr : i64.const 1 (executed 0 times)

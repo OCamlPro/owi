@@ -4,8 +4,10 @@
 
 open Syntax
 
-let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
-  (model, malloc_zero_is_null) =
+(* The owi module of a concrete execution. Symbols take their values from
+   [model]. When [replay] is true, a failed assertion means the bug was
+   reproduced and is not an error. *)
+let extern_module ~replay (model, malloc_zero_is_null) =
   let next =
     let next = ref ~-1 in
     fun () ->
@@ -33,12 +35,13 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
     let assume _ = Concrete_choice.return ()
 
     let assert' n =
-      if Prelude.Int32.equal n 0l then begin
+      if not (Prelude.Int32.equal n 0l) then Concrete_choice.return ()
+      else if replay then begin
         Log.info (fun m -> m "scopes : [%a]" Symbol_scope.pp !scopes);
         Log.app (fun m -> m "Assertion failure was correctly reached!");
         exit 0
-      end;
-      Concrete_choice.return ()
+      end
+      else Concrete_choice.trap `Assert_failure
 
     let symbol_invisible_bool () = Concrete_choice.return 0l
 
@@ -118,12 +121,15 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
       Log.app (fun m -> m "%c" (char_of_int (Int32.to_int c)));
       Concrete_choice.return ()
 
-    let in_replay_mode () = Concrete_choice.return 1l
+    let in_replay_mode () = Concrete_choice.return (if replay then 1l else 0l)
 
     let malloc_zero_is_null () =
       match !Malloc_zero.mode with
       | Unique -> Concrete_choice.return 0l
       | Null -> Concrete_choice.return 1l
+      | Both when not replay ->
+        (* A run has no symbol to choose: --malloc-zero is unique or null. *)
+        assert false
       | Both -> (
         match malloc_zero_is_null with
         | Some Smtml.Value.True -> Concrete_choice.return 1l
@@ -180,39 +186,38 @@ let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename
       Concrete_choice.return ()
   end
   in
-  let replay_extern_module =
-    let open M in
-    let open Concrete_extern.Func in
-    let open Concrete_extern.Func.Syntax in
-    [ ("i32_symbol", Extern_func (unit ^->. i32, symbol_i32))
-    ; ("i64_symbol", Extern_func (unit ^->. i64, symbol_i64))
-    ; ("f32_symbol", Extern_func (unit ^->. f32, symbol_f32))
-    ; ("f64_symbol", Extern_func (unit ^->. f64, symbol_f64))
-    ; ("v128_symbol", Extern_func (unit ^->. v128, symbol_v128))
-    ; ("range_symbol", Extern_func (i32 ^-> i32 ^->. i32, symbol_range))
-    ; ("assume", Extern_func (i32 ^->. unit, assume))
-    ; ("assert", Extern_func (i32 ^->. unit, assert'))
-    ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
-    ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
-    ; ("print_char", Extern_func (i32 ^->. unit, print_char))
-    ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
-    ; ( "cov_label_set"
-      , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, cov_label_set) )
-    ; ( "open_scope_null_terminated"
-      , Extern_func (memory 0 ^-> i32 ^->. unit, open_scope_null_terminated) )
-    ; ( "open_scope_of_length"
-      , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length)
-      )
-    ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
-    ; ("prune", Extern_func (unit ^->. unit, prune))
-    ; ("exit", Extern_func (i32 ^->. unit, exit))
-    ]
-  in
+  let open M in
+  let open Concrete_extern.Func in
+  let open Concrete_extern.Func.Syntax in
+  [ ("i32_symbol", Extern_func (unit ^->. i32, symbol_i32))
+  ; ("i64_symbol", Extern_func (unit ^->. i64, symbol_i64))
+  ; ("f32_symbol", Extern_func (unit ^->. f32, symbol_f32))
+  ; ("f64_symbol", Extern_func (unit ^->. f64, symbol_f64))
+  ; ("v128_symbol", Extern_func (unit ^->. v128, symbol_v128))
+  ; ("range_symbol", Extern_func (i32 ^-> i32 ^->. i32, symbol_range))
+  ; ("assume", Extern_func (i32 ^->. unit, assume))
+  ; ("assert", Extern_func (i32 ^->. unit, assert'))
+  ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
+  ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
+  ; ("print_char", Extern_func (i32 ^->. unit, print_char))
+  ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
+  ; ( "cov_label_set"
+    , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, cov_label_set) )
+  ; ( "open_scope_null_terminated"
+    , Extern_func (memory 0 ^-> i32 ^->. unit, open_scope_null_terminated) )
+  ; ( "open_scope_of_length"
+    , Extern_func (memory 0 ^-> i32 ^-> i32 ^->. unit, open_scope_of_length) )
+  ; ("close_scope", Extern_func (unit ^->. unit, close_scope))
+  ; ("prune", Extern_func (unit ^->. unit, prune))
+  ; ("exit", Extern_func (i32 ^->. unit, exit))
+  ]
 
+let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =
   let* env =
     Env.Concrete.link_extern_module
       ~env:(Env.Concrete.empty ~context:())
-      ~name:"owi" replay_extern_module
+      ~name:"owi"
+      (extern_module ~replay:true model)
   in
 
   let* m = Compile.Wasm.File.until_binary ~unsafe filename in
