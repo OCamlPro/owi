@@ -88,6 +88,15 @@ In a concrete run, only unique and null are allowed:
   owi: option '--malloc-zero': invalid value 'both', expected either 'unique'
        or 'null'
   [124]
+The fuzzer tries both:
+  $ owi c fuzz ./malloc_zero.c --entry-point=f1 -O0 --seed=1 --rounds=50
+  Found a bug with model: i32.const -118490910
+  owi: [ERROR] Reached problem!
+  [13]
+  $ owi c fuzz ./malloc_zero.c --entry-point=f2 -O0 --seed=1 --rounds=50
+  Found a bug with model: i32.const 0
+  owi: [ERROR] Reached problem!
+  [13]
 wasm run takes the mode too, without both:
   $ owi wasm run malloc_zero.c --malloc-zero=both
   Usage: owi wasm run [--help] [OPTION]… FILE
