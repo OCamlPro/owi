@@ -251,16 +251,19 @@ let malloc_zero =
     "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
      pointer (as glibc), $(b,null) returns NULL, and $(b,both) explores both."
   in
-  Arg.(
-    value
-    & opt
-        (enum
-           [ ("unique", Malloc_zero.Unique)
-           ; ("null", Malloc_zero.Null)
-           ; ("both", Malloc_zero.Both)
-           ] )
-        Malloc_zero.Both
-    & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+  let+ mode =
+    Arg.(
+      value
+      & opt
+          (enum
+             [ ("unique", Malloc_zero.Unique)
+             ; ("null", Malloc_zero.Null)
+             ; ("both", Malloc_zero.Both)
+             ] )
+          Malloc_zero.Both
+      & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+  in
+  Malloc_zero.mode := mode
 
 (* For concrete runs, which can not explore both. *)
 let malloc_zero_concrete =
@@ -268,12 +271,15 @@ let malloc_zero_concrete =
     "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
      pointer (as glibc), and $(b,null) returns NULL."
   in
-  Arg.(
-    value
-    & opt
-        (enum [ ("unique", Malloc_zero.Unique); ("null", Malloc_zero.Null) ])
-        Malloc_zero.Unique
-    & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+  let+ mode =
+    Arg.(
+      value
+      & opt
+          (enum [ ("unique", Malloc_zero.Unique); ("null", Malloc_zero.Null) ])
+          Malloc_zero.Unique
+      & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
+  in
+  Malloc_zero.mode := mode
 
 let testcomp =
   let doc = "test-comp mode" in
@@ -382,7 +388,6 @@ module C = struct
   (* owi c abs *)
   let abs =
     let+ arch
-    and+ malloc_zero
     and+ debug_trace
     and+ eacsl
     and+ entry_point
@@ -393,14 +398,14 @@ module C = struct
     and+ property
     and+ () = setup_log
     and+ unsafe
-    and+ workspace in
-    Cmd_c.abs ~arch ~malloc_zero ~debug_trace ~eacsl ~entry_point ~files
-      ~includes ~opt_lvl ~out_file ~property ~unsafe ~workspace
+    and+ workspace
+    and+ () = malloc_zero in
+    Cmd_c.abs ~arch ~debug_trace ~eacsl ~entry_point ~files ~includes ~opt_lvl
+      ~out_file ~property ~unsafe ~workspace
 
   (* owi c fuzz *)
   let fuzz =
     let+ arch
-    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -415,16 +420,16 @@ module C = struct
     and+ seed
     and+ () = setup_log
     and+ unsafe
-    and+ workspace in
+    and+ workspace
+    and+ () = malloc_zero in
 
-    Cmd_c.fuzz ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
-      ~out_file ~property ~rounds ~seed ~testcomp ~timeout ~timeout_instr
-      ~unsafe ~workspace
+    Cmd_c.fuzz ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
+      ~property ~rounds ~seed ~testcomp ~timeout ~timeout_instr ~unsafe
+      ~workspace
 
   (* owi c hunt *)
   let hunt =
     let+ arch
-    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -437,15 +442,14 @@ module C = struct
     and+ () = setup_log
     and+ symbolic_parameters
     and+ testcomp
-    and+ workspace in
-    Cmd_c.hunt ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
-      ~out_file ~property ~rounds ~seed ~symbolic_parameters ~testcomp
-      ~workspace
+    and+ workspace
+    and+ () = malloc_zero in
+    Cmd_c.hunt ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
+      ~property ~rounds ~seed ~symbolic_parameters ~testcomp ~workspace
 
   (* owi c run *)
   let run =
     let+ arch
-    and+ malloc_zero = malloc_zero_concrete
     and+ eacsl
     and+ entry_point
     and+ files
@@ -457,14 +461,14 @@ module C = struct
     and+ timeout
     and+ timeout_instr
     and+ unsafe
-    and+ workspace in
-    Cmd_c.run ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
-      ~out_file ~property ~timeout ~timeout_instr ~unsafe ~workspace
+    and+ workspace
+    and+ () = malloc_zero_concrete in
+    Cmd_c.run ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
+      ~property ~timeout ~timeout_instr ~unsafe ~workspace
 
   (* owi c sym *)
   let sym =
     let+ arch
-    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
@@ -475,10 +479,11 @@ module C = struct
     and+ () = setup_log
     and+ testcomp
     and+ symbolic_parameters
-    and+ workspace in
+    and+ workspace
+    and+ () = malloc_zero in
 
-    Cmd_c.sym ~arch ~malloc_zero ~eacsl ~entry_point ~files ~includes ~opt_lvl
-      ~out_file ~property ~symbolic_parameters ~testcomp ~workspace
+    Cmd_c.sym ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
+      ~property ~symbolic_parameters ~testcomp ~workspace
 end
 
 (* owi c++ *)
@@ -533,15 +538,14 @@ module Cpp = struct
     let+ entry_point
     and+ files
     and+ includes
-    and+ malloc_zero = malloc_zero_concrete
     and+ opt_lvl
     and+ out_file
     and+ () = setup_log
     and+ timeout
     and+ timeout_instr
     and+ unsafe
-    and+ workspace in
-    Malloc_zero.mode := malloc_zero;
+    and+ workspace
+    and+ () = malloc_zero_concrete in
     Cmd_cpp.run ~entry_point ~files ~includes ~opt_lvl ~out_file ~timeout
       ~timeout_instr ~unsafe ~workspace
 
@@ -740,14 +744,13 @@ module Llvm = struct
   let run =
     let+ entry_point
     and+ files
-    and+ malloc_zero = malloc_zero_concrete
     and+ out_file
     and+ () = setup_log
     and+ timeout
     and+ timeout_instr
     and+ unsafe
-    and+ workspace in
-    Malloc_zero.mode := malloc_zero;
+    and+ workspace
+    and+ () = malloc_zero_concrete in
     Cmd_llvm.run ~entry_point ~files ~out_file ~timeout ~timeout_instr ~unsafe
       ~workspace
 
@@ -967,21 +970,18 @@ module Wasm = struct
     and+ source_file
     and+ invoke_with_symbols
     and+ entry_point
-    and+ malloc_zero in
-    (* TODO: is there a cleaner/more convenient way to do this? *)
-    Malloc_zero.mode := malloc_zero;
+    and+ () = malloc_zero in
     Cmd_wasm_replay.cmd ~unsafe ~replay_file ~source_file ~entry_point
       ~invoke_with_symbols
 
   (* owi wasm run *)
   let run =
     let+ unsafe
-    and+ malloc_zero = malloc_zero_concrete
     and+ timeout
     and+ timeout_instr
     and+ () = setup_log
-    and+ source_file in
-    Malloc_zero.mode := malloc_zero;
+    and+ source_file
+    and+ () = malloc_zero_concrete in
     Cmd_wasm_run.cmd ~unsafe ~timeout ~timeout_instr ~source_file
 
   (* owi wasm script *)
