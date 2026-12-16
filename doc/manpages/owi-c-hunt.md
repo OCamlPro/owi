@@ -96,6 +96,9 @@ OPTIONS
        --seed=I
            Initial seed for the PRNG state
 
+       --testcomp
+           test-comp mode
+
        --timeout=S
            Stop execution after S seconds.
 

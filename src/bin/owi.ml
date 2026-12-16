@@ -404,9 +404,10 @@ module C = struct
     and+ seed
     and+ () = setup_log
     and+ symbolic_parameters
+    and+ testcomp
     and+ workspace in
     Cmd_c.hunt ~arch ~eacsl ~entry_point ~files ~includes ~opt_lvl ~out_file
-      ~property ~rounds ~seed ~symbolic_parameters ~workspace
+      ~property ~rounds ~seed ~symbolic_parameters ~testcomp ~workspace
 
   (* owi c run *)
   let run =

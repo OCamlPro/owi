@@ -46,6 +46,7 @@ val hunt :
   -> rounds:int option
   -> seed:int option
   -> symbolic_parameters:Symbolic_parameters.t
+  -> testcomp:bool
   -> workspace:Fpath.t
   -> unit Result.t
 
