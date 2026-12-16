@@ -117,7 +117,7 @@
                                                   "i64_symbol" -> 22;
                                                   "in_replay_mode" -> 30;
                                                   "invisible_bool_symbol" -> 26;
-                                                  "malloc_zero_is_null" -> 31;
+                                                  "malloc_zero_mode" -> 31;
                                                   "open_scope_null_terminated" -> 35;
                                                   "open_scope_of_length" -> 36;
                                                   "print_char" -> 32;

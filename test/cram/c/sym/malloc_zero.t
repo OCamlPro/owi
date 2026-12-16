@@ -40,35 +40,35 @@ are explored:
   $ owi c sym ./malloc_zero.c --entry-point=f1 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol malloc_zero_is_null bool true
+    symbol symbol_0 i32 1 __owi_malloc_zero_is_null
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=f2 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol malloc_zero_is_null bool false
+    symbol symbol_0 i32 0 __owi_malloc_zero_is_null
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=g1 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol malloc_zero_is_null bool true
+    symbol symbol_0 i32 1 __owi_malloc_zero_is_null
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=g2 -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol malloc_zero_is_null bool false
+    symbol symbol_0 i32 0 __owi_malloc_zero_is_null
   }
   owi: [ERROR] Reached problem!
   [13]
   $ owi c sym ./malloc_zero.c --entry-point=h -w1 -O0
   owi: [ERROR] Assert failure: false
   model {
-    symbol malloc_zero_is_null bool false
+    symbol symbol_0 i32 0 __owi_malloc_zero_is_null
   }
   owi: [ERROR] Reached problem!
   [13]

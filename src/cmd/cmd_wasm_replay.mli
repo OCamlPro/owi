@@ -6,9 +6,7 @@
     model. When [replay] is true, a failed assertion means the bug was
     reproduced and is not an error. *)
 val extern_module :
-     replay:bool
-  -> Concrete_value.t array * Smtml.Value.t option
-  -> Concrete_extern.Module.t
+  replay:bool -> Concrete_value.t array -> Concrete_extern.Module.t
 
 val cmd :
      unsafe:bool

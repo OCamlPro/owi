@@ -99,12 +99,8 @@ module M :
 
   let in_replay_mode () = Concrete_choice.return 0l
 
-  let malloc_zero_is_null () =
-    (* Fuzzing is concrete: both acts as unique. *)
-    match !Malloc_zero.mode with
-    | Null -> Concrete_choice.return 1l
-    | Unique | Both -> Concrete_choice.return 0l
-  (* TODO: should we fail here? Both should not be reachable *)
+  let malloc_zero_mode () =
+    Concrete_choice.return (Malloc_zero.to_int32 !Malloc_zero.mode)
 
   let cov_label_is_covered _id =
     (* TODO: implement properly *)
@@ -143,7 +139,7 @@ let owi =
   ; ("assume", Extern_func (i32 ^->. unit, assume))
   ; ("assert", Extern_func (i32 ^->. unit, assert'))
   ; ("in_replay_mode", Extern_func (unit ^->. i32, in_replay_mode))
-  ; ("malloc_zero_is_null", Extern_func (unit ^->. i32, malloc_zero_is_null))
+  ; ("malloc_zero_mode", Extern_func (unit ^->. i32, malloc_zero_mode))
   ; ("print_char", Extern_func (i32 ^->. unit, print_char))
   ; ("cov_label_is_covered", Extern_func (i32 ^->. i32, cov_label_is_covered))
   ; ( "cov_label_set"
