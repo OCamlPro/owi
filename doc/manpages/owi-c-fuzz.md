@@ -30,9 +30,9 @@ OPTIONS
        -m INT, --arch=INT (absent=32)
            data model
 
-       --malloc-zero=MODE (absent=unique)
+       --malloc-zero=MODE (absent=both)
            What malloc(0) returns, C allows either: unique returns a unique
-           pointer (as glibc), and null returns NULL.
+           pointer (as glibc), null returns NULL, and both explores both.
 
        -o FILE, --output=FILE
            Output the generated .wasm or .wat to FILE.

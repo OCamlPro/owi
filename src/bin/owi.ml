@@ -262,9 +262,7 @@ let malloc_zero =
         Malloc_zero.Both
     & info [ "malloc-zero" ] ~doc ~docv:"MODE" )
 
-(* For concrete modes (run, fuzz), which can not explore both.
-
-TODO: fuzz should probably select it at the start? *)
+(* For concrete runs, which can not explore both. *)
 let malloc_zero_concrete =
   let doc =
     "What malloc(0) returns, C allows either: $(b,unique) returns a unique \
@@ -402,7 +400,7 @@ module C = struct
   (* owi c fuzz *)
   let fuzz =
     let+ arch
-    and+ malloc_zero = malloc_zero_concrete
+    and+ malloc_zero
     and+ eacsl
     and+ entry_point
     and+ files
