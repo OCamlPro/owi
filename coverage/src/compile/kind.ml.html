@@ -71,7 +71,7 @@ type 'extern func =
 
 let pp_func ppf = function
   | <span data-count="2">W</span>asm _f -&gt; Fmt.pf ppf "Wasm &lt;code&gt;"
-  | <span data-count="39">E</span>xtern _f -&gt; Fmt.pf ppf "Extern &lt;code&gt;"
+  | <span data-count="40">E</span>xtern _f -&gt; Fmt.pf ppf "Extern &lt;code&gt;"
 
 type 'f t =
   | Wat of Text.Module.t

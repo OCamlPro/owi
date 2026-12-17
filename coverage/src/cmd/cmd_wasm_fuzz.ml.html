@@ -130,21 +130,21 @@ open Syntax
 
 let cmd ~entry_point ~rounds ~seed ~source_file ~timeout ~timeout_instr ~unsafe
     =
-  <span data-count="2">I</span>nit.random_state seed;
-  <span data-count="2">l</span>et env = Env.Concrete.empty ~context:() in
+  <span data-count="4">I</span>nit.random_state seed;
+  <span data-count="4">l</span>et env = Env.Concrete.empty ~context:() in
   let* env =
-    Env.Concrete.link_extern_modul<span data-count="2">e</span> ~env ~name:"owi" Fuzz_wasm_ffi.owi
+    Env.Concrete.link_extern_modul<span data-count="4">e</span> ~env ~name:"owi" Fuzz_wasm_ffi.owi
   in
-  <span data-count="2">l</span>et* modul = Compile.Wasm.File.until_validat<span data-count="2">e</span> ~unsafe source_file in
+  <span data-count="4">l</span>et* modul = Compile.Wasm.File.until_validat<span data-count="4">e</span> ~unsafe source_file in
 
   (* TODO: add this as a parameter? *)
-  <span data-count="2">l</span>et invoke_with_symbols = false in
+  <span data-count="4">l</span>et invoke_with_symbols = false in
 
   let* modul =
-    Cmd_utils.set_entry_poin<span data-count="2">t</span> entry_point invoke_with_symbols modul
+    Cmd_utils.set_entry_poin<span data-count="4">t</span> entry_point invoke_with_symbols modul
   in
 
-  <span data-count="2">l</span>et module Parameters = struct
+  <span data-count="4">l</span>et module Parameters = struct
     let timeout = timeout
 
     let timeout_instr = timeout_instr
@@ -153,22 +153,22 @@ let cmd ~entry_point ~rounds ~seed ~source_file ~timeout ~timeout_instr ~unsafe
 
     let throw_away_trap = false
 
-    let abstract_invariant = Abstract_invariant.empt<span data-count="2">y</span> ()
+    let abstract_invariant = Abstract_invariant.empt<span data-count="4">y</span> ()
   end in
   let module I = Interpret.Concrete (Parameters) in
   let outcome, run_time =
     Benchmark.with_utime @@ fun () -&gt;
-    <span data-count="2">F</span>uzz_driver.run ~rounds (fun () -&gt;
+    <span data-count="4">F</span>uzz_driver.run ~rounds (fun () -&gt;
       (* TODO: for now we have to regenerate the environment on each round because the concrete environment still is mutable, this should be avoided in the future *)
-      <span data-count="101">l</span>et* env = Env.Concrete.link_binary_module ~env ~name:None ~modul in
-      <span data-count="101">l</span>et* modul = Env.Concrete.get_last_module ~env in
-      <span data-count="101">O</span>k (I.modul ~env ~modul) )
+      <span data-count="112">l</span>et* env = Env.Concrete.link_binary_module ~env ~name:None ~modul in
+      <span data-count="112">l</span>et* modul = Env.Concrete.get_last_module ~env in
+      <span data-count="112">O</span>k (I.modul ~env ~modul) )
   in
-  <span data-count="2">L</span>og.bench (fun m -&gt;
+  <span data-count="4">L</span>og.bench (fun m -&gt;
     (* run_time shouldn't be none in bench mode *)
     <span data-count="0">l</span>et run_time = match run_time with None -&gt; assert false | <span data-count="0">S</span>ome t -&gt; t in
     m "Benchmarks:@\n@[&lt;v&gt;interpreter time: %fms@]" (run_time *. 1000.) );
-  <span data-count="2">o</span>utcome
+  <span data-count="4">o</span>utcome
 </code></pre>
       </div>
     </div>

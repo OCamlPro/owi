@@ -195,15 +195,15 @@
 (* Written by the Owi programmers *)
 
 let i32 () =
-  <span data-count="101">l</span>et use_dict = Random.bool () in
-  <span data-count="101">l</span>et n =
-    if use_dict then <span data-count="45">b</span>egin
-      let n = Random.int (Array.lengt<span data-count="45">h</span> Fuzz_dict.i32) in
-      <span data-count="45">F</span>uzz_dict.i32.(n)
+  <span data-count="112">l</span>et use_dict = Random.bool () in
+  <span data-count="112">l</span>et n =
+    if use_dict then <span data-count="50">b</span>egin
+      let n = Random.int (Array.lengt<span data-count="50">h</span> Fuzz_dict.i32) in
+      <span data-count="50">F</span>uzz_dict.i32.(n)
     end
-    else <span data-count="56">b</span>egin
+    else <span data-count="62">b</span>egin
       let n = Random.bits32 () in
-      <span data-count="56">C</span>oncrete_i32.of_int3<span data-count="56">2</span> n
+      <span data-count="62">C</span>oncrete_i32.of_int3<span data-count="62">2</span> n
     end
   in
   n

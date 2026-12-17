@@ -68,10 +68,10 @@
 let random_state =
   let init = ref false in
   fun seed -&gt;
-    <span data-count="4">i</span>f not !init then <span data-count="4">b</span>egin
+    <span data-count="6">i</span>f not !init then <span data-count="6">b</span>egin
       let seed = Option.value seed ~default:42 in
-      <span data-count="4">R</span>andom.init seed;
-      <span data-count="4">i</span>nit := true
+      <span data-count="6">R</span>andom.init seed;
+      <span data-count="6">i</span>nit := true
     end
     else <span data-count="0">b</span>egin
       Logs.warn (fun m -&gt;

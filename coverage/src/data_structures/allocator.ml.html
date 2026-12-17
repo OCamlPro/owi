@@ -71,19 +71,19 @@
 
 include Map.Make (Int)
 
-let next_key map = <span data-count="38788">c</span>ardinal map
+let next_key map = <span data-count="40758">c</span>ardinal map
 
-let add_manual k v map = <span data-count="630108">a</span>dd k v map
+let add_manual k v map = <span data-count="641494">a</span>dd k v map
 
 let add v map =
-  <span data-count="20863">l</span>et key = next_key map in
-  <span data-count="20863">l</span>et map = add key v map in
-  <span data-count="20863">(</span>map, key)
+  <span data-count="22273">l</span>et key = next_key map in
+  <span data-count="22273">l</span>et map = add key v map in
+  <span data-count="22273">(</span>map, key)
 
 let pp pp_v =
   <span data-count="6">F</span>mt.braces
     (Fmt.iter_binding<span data-count="6">s</span> ~sep:Fmt.semi iter (fun ppf (k, v) -&gt;
-       <span data-count="41">F</span>mt.pf ppf "%d -&gt; %a" k pp_v v ) )
+       <span data-count="42">F</span>mt.pf ppf "%d -&gt; %a" k pp_v v ) )
 </code></pre>
       </div>
     </div>

@@ -78,6 +78,8 @@
 <a id="L54"></a><span > </span>
 <a id="L55"></a><span > </span>
 <a id="L56"></a><span > </span>
+<a id="L57"></a><span > </span>
+<a id="L58"></a><span > </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -138,6 +140,8 @@
 <a href="#L54">54</a>
 <a href="#L55">55</a>
 <a href="#L56">56</a>
+<a href="#L57">57</a>
+<a href="#L58">58</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -182,6 +186,8 @@ module type S0 = sig
   val exit : i32 -&gt; unit t
 
   val in_replay_mode : unit -&gt; i32 t
+
+  val malloc_zero_mode : unit -&gt; i32 t
 
   val print_char : i32 -&gt; unit t
 

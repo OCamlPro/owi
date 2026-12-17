@@ -816,37 +816,37 @@ let empty =
                                  We look what is the env address of this global in the map, by looking the global map at (module_id, 0).
                                  If the env address is say, 42, we rewrite the instruction to be global.get 42. *)
 let get_unsafe k tbl =
-  <span data-count="61429">m</span>atch IntMap.find_opt k tbl with <span data-count="61429">S</span>ome v -&gt; v | None -&gt; assert false
+  <span data-count="64078">m</span>atch IntMap.find_opt k tbl with <span data-count="64078">S</span>ome v -&gt; v | None -&gt; assert false
 
 let rewrite_global_instruction ~map : Binary.global_instr -&gt; Binary.global_instr
     = function
-  | <span data-count="3658">G</span>et i -&gt; Get (get_unsaf<span data-count="3658">e</span> i map.globals)
-  | <span data-count="1174">S</span>et i -&gt; Set (get_unsaf<span data-count="1174">e</span> i map.globals)
+  | <span data-count="3683">G</span>et i -&gt; Get (get_unsaf<span data-count="3683">e</span> i map.globals)
+  | <span data-count="1224">S</span>et i -&gt; Set (get_unsaf<span data-count="1224">e</span> i map.globals)
 
-let rewrite_i32_instruction ~map = <span data-count="111067">f</span>unction
-  | (( <span data-count="47670">C</span>onst _ | <span data-count="364">C</span>lz | <span data-count="57">C</span>tz | <span data-count="32">P</span>opcnt | <span data-count="11259">A</span>dd | <span data-count="1838">S</span>ub | <span data-count="426">M</span>ul | <span data-count="50">D</span>iv_s | <span data-count="50">D</span>iv_u | <span data-count="12">R</span>em_s
-     | <span data-count="30">R</span>em_u | <span data-count="3249">A</span>nd | <span data-count="869">O</span>r | <span data-count="1098">X</span>or | <span data-count="1480">S</span>hl | <span data-count="20">S</span>hr_s | <span data-count="500">S</span>hr_u | <span data-count="33">R</span>otl | <span data-count="6">R</span>otr | <span data-count="3727">E</span>qz | <span data-count="2219">E</span>q
-     | <span data-count="1340">N</span>e | <span data-count="332">L</span>t_s | <span data-count="1032">L</span>t_u | <span data-count="354">G</span>t_s | <span data-count="660">G</span>t_u | <span data-count="44">L</span>e_s | <span data-count="265">L</span>e_u | <span data-count="72">G</span>e_s | <span data-count="360">G</span>e_u | <span data-count="33">E</span>xtend8_s
-     | <span data-count="3">E</span>xtend16_s | <span data-count="753">W</span>rap_i64 | <span data-count="21">T</span>runc_f_s _ | <span data-count="21">T</span>runc_f_u _ | <span data-count="6">T</span>runc_sat_f_s _
+let rewrite_i32_instruction ~map = <span data-count="114072">f</span>unction
+  | (( <span data-count="49938">C</span>onst _ | <span data-count="226">C</span>lz | <span data-count="57">C</span>tz | <span data-count="32">P</span>opcnt | <span data-count="11308">A</span>dd | <span data-count="1930">S</span>ub | <span data-count="426">M</span>ul | <span data-count="50">D</span>iv_s | <span data-count="50">D</span>iv_u | <span data-count="12">R</span>em_s
+     | <span data-count="30">R</span>em_u | <span data-count="3154">A</span>nd | <span data-count="869">O</span>r | <span data-count="824">X</span>or | <span data-count="1346">S</span>hl | <span data-count="22">S</span>hr_s | <span data-count="500">S</span>hr_u | <span data-count="33">R</span>otl | <span data-count="6">R</span>otr | <span data-count="3782">E</span>qz | <span data-count="2101">E</span>q
+     | <span data-count="1765">N</span>e | <span data-count="334">L</span>t_s | <span data-count="896">L</span>t_u | <span data-count="354">G</span>t_s | <span data-count="932">G</span>t_u | <span data-count="44">L</span>e_s | <span data-count="265">L</span>e_u | <span data-count="72">G</span>e_s | <span data-count="360">G</span>e_u | <span data-count="33">E</span>xtend8_s
+     | <span data-count="3">E</span>xtend16_s | <span data-count="615">W</span>rap_i64 | <span data-count="21">T</span>runc_f_s _ | <span data-count="21">T</span>runc_f_u _ | <span data-count="6">T</span>runc_sat_f_s _
      | <span data-count="38">T</span>runc_sat_f_u _ | <span data-count="79">R</span>einterpret_f _ ) :
       Binary.i32_instr ) as i -&gt;
     i
-  | <span data-count="15169">L</span>oad (i, memarg) -&gt; Load (get_unsaf<span data-count="15169">e</span> i map.memories, memarg)
+  | <span data-count="15297">L</span>oad (i, memarg) -&gt; Load (get_unsaf<span data-count="15297">e</span> i map.memories, memarg)
   | <span data-count="165">L</span>oad8_s (i, memarg) -&gt; Load8_s (get_unsaf<span data-count="165">e</span> i map.memories, memarg)
-  | <span data-count="1739">L</span>oad8_u (i, memarg) -&gt; Load8_u (get_unsaf<span data-count="1739">e</span> i map.memories, memarg)
+  | <span data-count="1754">L</span>oad8_u (i, memarg) -&gt; Load8_u (get_unsaf<span data-count="1754">e</span> i map.memories, memarg)
   | <span data-count="23">L</span>oad16_s (i, memarg) -&gt; Load16_s (get_unsaf<span data-count="23">e</span> i map.memories, memarg)
   | <span data-count="116">L</span>oad16_u (i, memarg) -&gt; Load16_u (get_unsaf<span data-count="116">e</span> i map.memories, memarg)
-  | <span data-count="11042">S</span>tore (i, memarg) -&gt; Store (get_unsaf<span data-count="11042">e</span> i map.memories, memarg)
-  | <span data-count="2339">S</span>tore8 (i, memarg) -&gt; Store8 (get_unsaf<span data-count="2339">e</span> i map.memories, memarg)
+  | <span data-count="11761">S</span>tore (i, memarg) -&gt; Store (get_unsaf<span data-count="11761">e</span> i map.memories, memarg)
+  | <span data-count="2350">S</span>tore8 (i, memarg) -&gt; Store8 (get_unsaf<span data-count="2350">e</span> i map.memories, memarg)
   | <span data-count="72">S</span>tore16 (i, memarg) -&gt; Store16 (get_unsaf<span data-count="72">e</span> i map.memories, memarg)
 
-let rewrite_i64_instruction ~map = <span data-count="10838">f</span>unction
-  | (( <span data-count="2938">C</span>onst _ | <span data-count="4">C</span>lz | <span data-count="18">C</span>tz | <span data-count="2">P</span>opcnt | <span data-count="403">A</span>dd | <span data-count="397">S</span>ub | <span data-count="228">M</span>ul | <span data-count="17">D</span>iv_s | <span data-count="14">D</span>iv_u | <span data-count="10">R</span>em_s
-     | <span data-count="9">R</span>em_u | <span data-count="18">A</span>nd | <span data-count="32">O</span>r | <span data-count="31">X</span>or | <span data-count="371">S</span>hl | <span data-count="10">S</span>hr_s | <span data-count="548">S</span>hr_u | <span data-count="3">R</span>otl | <span data-count="3">R</span>otr | <span data-count="68">E</span>qz | <span data-count="70">E</span>q
-     | <span data-count="7">N</span>e | <span data-count="41">L</span>t_s | <span data-count="13">L</span>t_u | <span data-count="27">G</span>t_s | <span data-count="10">G</span>t_u | <span data-count="16">L</span>e_s | <span data-count="10">L</span>e_u | <span data-count="19">G</span>e_s | <span data-count="349">G</span>e_u | <span data-count="3">E</span>xtend8_s
+let rewrite_i64_instruction ~map = <span data-count="9458">f</span>unction
+  | (( <span data-count="2524">C</span>onst _ | <span data-count="4">C</span>lz | <span data-count="18">C</span>tz | <span data-count="2">P</span>opcnt | <span data-count="265">A</span>dd | <span data-count="259">S</span>ub | <span data-count="228">M</span>ul | <span data-count="17">D</span>iv_s | <span data-count="14">D</span>iv_u | <span data-count="10">R</span>em_s
+     | <span data-count="9">R</span>em_u | <span data-count="18">A</span>nd | <span data-count="32">O</span>r | <span data-count="31">X</span>or | <span data-count="233">S</span>hl | <span data-count="10">S</span>hr_s | <span data-count="410">S</span>hr_u | <span data-count="3">R</span>otl | <span data-count="3">R</span>otr | <span data-count="68">E</span>qz | <span data-count="70">E</span>q
+     | <span data-count="7">N</span>e | <span data-count="41">L</span>t_s | <span data-count="13">L</span>t_u | <span data-count="27">G</span>t_s | <span data-count="10">G</span>t_u | <span data-count="16">L</span>e_s | <span data-count="10">L</span>e_u | <span data-count="19">G</span>e_s | <span data-count="211">G</span>e_u | <span data-count="3">E</span>xtend8_s
      | <span data-count="3">E</span>xtend16_s | <span data-count="23">T</span>runc_f_s _ | <span data-count="21">T</span>runc_f_u _ | <span data-count="5">T</span>runc_sat_f_s _
      | <span data-count="5">T</span>runc_sat_f_u _ | <span data-count="77">R</span>einterpret_f _ | <span data-count="3">E</span>xtend32_s | <span data-count="42">E</span>xtend_i32_s
-     | <span data-count="1129">E</span>xtend_i32_u ) :
+     | <span data-count="853">E</span>xtend_i32_u ) :
       Binary.i64_instr ) as i -&gt;
     i
   | <span data-count="1495">L</span>oad (i, memarg) -&gt; Load (get_unsaf<span data-count="1495">e</span> i map.memories, memarg)
@@ -970,7 +970,7 @@ let rewrite_f64x2_instruction : Text.f64x2_instr -&gt; Text.f64x2_instr = <span 
     | <span data-count="12">S</span>plat | <span data-count="1">P</span>romote_low_f32x4 | <span data-count="8">E</span>xtract_lane _ | <span data-count="6">R</span>eplace_lane _ ) as i -&gt;
     i
 
-let rewrite_type_id ~map id = <span data-count="20570">m</span>ap.type_base_id + id
+let rewrite_type_id ~map id = <span data-count="20791">m</span>ap.type_base_id + id
 
 let rewrite_heap_type ~map : Binary.heap_type -&gt; Binary.heap_type = function
   | <span data-count="808">T</span>ypeUse id -&gt; TypeUse (rewrite_type_i<span data-count="808">d</span> ~map id)
@@ -981,7 +981,7 @@ let rewrite_ref_type ~map : Binary.ref_type -&gt; Binary.ref_type =
 
 let rewrite_val_type ~map : Binary.val_type -&gt; Binary.val_type = function
   | <span data-count="941">R</span>ef_type rt -&gt; Ref_type (rewrite_ref_typ<span data-count="941">e</span> ~map rt)
-  | <span data-count="46076">v</span>t -&gt; vt
+  | <span data-count="47117">v</span>t -&gt; vt
 
 let rewrite_storage_type ~map : Binary.storage_type -&gt; Binary.storage_type =
   function
@@ -996,16 +996,16 @@ let rewrite_comp_type ~map : Binary.comp_type -&gt; Binary.comp_type = function
     Def_struct_t
       (List.ma<span data-count="161">p</span> (fun (id, ft) -&gt; <span data-count="224">(</span>id, rewrite_field_typ<span data-count="224">e</span> ~map ft)) fields)
   | <span data-count="78">D</span>ef_array_t ft -&gt; Def_array_t (rewrite_field_typ<span data-count="78">e</span> ~map ft)
-  | <span data-count="8102">D</span>ef_func_t (params, results) -&gt;
+  | <span data-count="8323">D</span>ef_func_t (params, results) -&gt;
     Def_func_t
-      ( List.ma<span data-count="8102">p</span> (fun (id, vt) -&gt; <span data-count="7129">(</span>id, rewrite_val_typ<span data-count="7129">e</span> ~map vt)) params
-      , List.ma<span data-count="8102">p</span> (rewrite_val_type ~map) results )
+      ( List.ma<span data-count="8323">p</span> (fun (id, vt) -&gt; <span data-count="7185">(</span>id, rewrite_val_typ<span data-count="7185">e</span> ~map vt)) params
+      , List.ma<span data-count="8323">p</span> (rewrite_val_type ~map) results )
 
 let rewrite_sub_type ~map : Binary.sub_type -&gt; Binary.sub_type =
  fun { final; ids; ct } -&gt;
-  <span data-count="8341">l</span>et ids = List.map (rewrite_type_id ~map) ids in
-  <span data-count="8341">l</span>et ct = rewrite_comp_type ~map ct in
-  <span data-count="8341">{</span> final; ct; ids }
+  <span data-count="8562">l</span>et ids = List.map (rewrite_type_id ~map) ids in
+  <span data-count="8562">l</span>et ct = rewrite_comp_type ~map ct in
+  <span data-count="8562">{</span> final; ct; ids }
 
 let rewrite_ref_instruction ~map = <span data-count="3351">f</span>unction
   | <span data-count="184">(</span>Null ht : Binary.ref_instr) -&gt; Binary.Null (rewrite_heap_typ<span data-count="184">e</span> ~map ht)
@@ -1030,16 +1030,16 @@ let rewrite_elem_instruction ~map : Binary.elem_instr -&gt; Binary.elem_instr =
 
 let rewrite_memory_instruction ~map : Binary.memory_instr -&gt; Binary.memory_instr
     = function
-  | <span data-count="393">S</span>ize i -&gt; Size (get_unsaf<span data-count="393">e</span> i map.memories)
-  | <span data-count="413">G</span>row i -&gt; Grow (get_unsaf<span data-count="413">e</span> i map.memories)
+  | <span data-count="255">S</span>ize i -&gt; Size (get_unsaf<span data-count="255">e</span> i map.memories)
+  | <span data-count="275">G</span>row i -&gt; Grow (get_unsaf<span data-count="275">e</span> i map.memories)
   | <span data-count="171">F</span>ill i -&gt; Fill (get_unsaf<span data-count="171">e</span> i map.memories)
   | <span data-count="233">C</span>opy (i1, i2) -&gt;
     Copy (get_unsaf<span data-count="233">e</span> i1 map.memories, get_unsaf<span data-count="233">e</span> i2 map.memories)
-  | <span data-count="541">I</span>nit (i1, i2) -&gt; Init (get_unsaf<span data-count="541">e</span> i1 map.memories, get_unsaf<span data-count="541">e</span> i2 map.datas)
+  | <span data-count="762">I</span>nit (i1, i2) -&gt; Init (get_unsaf<span data-count="762">e</span> i1 map.memories, get_unsaf<span data-count="762">e</span> i2 map.datas)
 
 let rewrite_data_instruction ~map : Binary.data_instr -&gt; Binary.data_instr =
   function
-  | <span data-count="523">D</span>rop i -&gt; Drop (get_unsaf<span data-count="523">e</span> i map.datas)
+  | <span data-count="744">D</span>rop i -&gt; Drop (get_unsaf<span data-count="744">e</span> i map.datas)
 
 let rewrite_struct_instruction ~map : Binary.struct_instr -&gt; Binary.struct_instr
     = function
@@ -1071,11 +1071,11 @@ let rewrite_array_instruction ~map : Binary.array_instr -&gt; Binary.array_instr
     Init_elem (rewrite_type_i<span data-count="5">d</span> ~map ty, get_unsaf<span data-count="5">e</span> elem map.elems)
   | <span data-count="7">L</span>en as i -&gt; i
 
-let rewrite_simple_instruction ~map = <span data-count="238005">f</span>unction
-  | <span data-count="4832">(</span>Global i : Binary.simple_instruction) -&gt;
-    Binary.Global (rewrite_global_instructio<span data-count="4832">n</span> ~map i)
-  | <span data-count="111067">I</span>32 i -&gt; I32 (rewrite_i32_instructio<span data-count="111067">n</span> ~map i)
-  | <span data-count="10838">I</span>64 i -&gt; I64 (rewrite_i64_instructio<span data-count="10838">n</span> ~map i)
+let rewrite_simple_instruction ~map = <span data-count="240310">f</span>unction
+  | <span data-count="4907">(</span>Global i : Binary.simple_instruction) -&gt;
+    Binary.Global (rewrite_global_instructio<span data-count="4907">n</span> ~map i)
+  | <span data-count="114072">I</span>32 i -&gt; I32 (rewrite_i32_instructio<span data-count="114072">n</span> ~map i)
+  | <span data-count="9458">I</span>64 i -&gt; I64 (rewrite_i64_instructio<span data-count="9458">n</span> ~map i)
   | <span data-count="1731">F</span>32 i -&gt; F32 (rewrite_f32_instructio<span data-count="1731">n</span> ~map i)
   | <span data-count="1736">F</span>64 i -&gt; F64 (rewrite_f64_instructio<span data-count="1736">n</span> ~map i)
   | <span data-count="1779">V</span>128 i -&gt; V128 (rewrite_v128_instructio<span data-count="1779">n</span> ~map i)
@@ -1088,26 +1088,26 @@ let rewrite_simple_instruction ~map = <span data-count="238005">f</span>unction
   | <span data-count="3351">R</span>ef i -&gt; Ref (rewrite_ref_instructio<span data-count="3351">n</span> ~map i)
   | <span data-count="1126">T</span>able i -&gt; Table (rewrite_table_instructio<span data-count="1126">n</span> ~map i)
   | <span data-count="604">E</span>lem i -&gt; Elem (rewrite_elem_instructio<span data-count="604">n</span> ~map i)
-  | <span data-count="1751">M</span>emory i -&gt; Memory (rewrite_memory_instructio<span data-count="1751">n</span> ~map i)
-  | <span data-count="523">D</span>ata i -&gt; Data (rewrite_data_instructio<span data-count="523">n</span> ~map i)
-  | ( <span data-count="423">N</span>op | <span data-count="90031">L</span>ocal _ | <span data-count="3456">D</span>rop | <span data-count="1258">U</span>nreachable | <span data-count="13">A</span>ny_convert_extern
-    | <span data-count="11">E</span>xtern_convert_any | <span data-count="1754">S</span>elect _ | <span data-count="65">I</span>31 _ ) as i -&gt;
+  | <span data-count="1696">M</span>emory i -&gt; Memory (rewrite_memory_instructio<span data-count="1696">n</span> ~map i)
+  | <span data-count="744">D</span>ata i -&gt; Data (rewrite_data_instructio<span data-count="744">n</span> ~map i)
+  | ( <span data-count="423">N</span>op | <span data-count="90948">L</span>ocal _ | <span data-count="3458">D</span>rop | <span data-count="1258">U</span>nreachable | <span data-count="13">A</span>ny_convert_extern
+    | <span data-count="11">E</span>xtern_convert_any | <span data-count="1274">S</span>elect _ | <span data-count="65">I</span>31 _ ) as i -&gt;
     i
   | <span data-count="90">S</span>truct i -&gt; Struct (rewrite_struct_instructio<span data-count="90">n</span> ~map i)
   | <span data-count="162">A</span>rray i -&gt; Array (rewrite_array_instructio<span data-count="162">n</span> ~map i)
 
 let rewrite_block_type ~map : Binary.block_type -&gt; Binary.block_type =
  fun (type_id_opt, ft) -&gt;
-  <span data-count="26078">(</span> Option.ma<span data-count="26078">p</span> (rewrite_type_id ~map) type_id_opt
-  , ( List.ma<span data-count="26078">p</span> (fun (id, vt) -&gt; <span data-count="13363">(</span>id, rewrite_val_typ<span data-count="13363">e</span> ~map vt)) (fs<span data-count="26078">t</span> ft)
-    , List.ma<span data-count="26078">p</span> (rewrite_val_type ~map) (sn<span data-count="26078">d</span> ft) ) )
+  <span data-count="27529">(</span> Option.ma<span data-count="27529">p</span> (rewrite_type_id ~map) type_id_opt
+  , ( List.ma<span data-count="27529">p</span> (fun (id, vt) -&gt; <span data-count="13605">(</span>id, rewrite_val_typ<span data-count="13605">e</span> ~map vt)) (fs<span data-count="27529">t</span> ft)
+    , List.ma<span data-count="27529">p</span> (rewrite_val_type ~map) (sn<span data-count="27529">d</span> ft) ) )
 
-let rec rewrite_instruction ~map = <span data-count="277604">f</span>unction
-  | <span data-count="238005">B</span>inary.Simple i -&gt; Binary.Simple (rewrite_simple_instructio<span data-count="238005">n</span> ~map i)
-  | <span data-count="9425">B</span>lock (a, b, e) -&gt;
-    Block (a, Option.ma<span data-count="9425">p</span> (rewrite_block_type ~map) b, rewrite_expressio<span data-count="9425">n</span> ~map e)
-  | <span data-count="1441">L</span>oop (a, b, e) -&gt;
-    Loop (a, Option.ma<span data-count="1441">p</span> (rewrite_block_type ~map) b, rewrite_expressio<span data-count="1441">n</span> ~map e)
+let rec rewrite_instruction ~map = <span data-count="283317">f</span>unction
+  | <span data-count="240310">B</span>inary.Simple i -&gt; Binary.Simple (rewrite_simple_instructio<span data-count="240310">n</span> ~map i)
+  | <span data-count="10583">B</span>lock (a, b, e) -&gt;
+    Block (a, Option.ma<span data-count="10583">p</span> (rewrite_block_type ~map) b, rewrite_expressio<span data-count="10583">n</span> ~map e)
+  | <span data-count="1445">L</span>oop (a, b, e) -&gt;
+    Loop (a, Option.ma<span data-count="1445">p</span> (rewrite_block_type ~map) b, rewrite_expressio<span data-count="1445">n</span> ~map e)
   | <span data-count="1957">I</span>f_else (a, b, e1, e2) -&gt;
     If_else
       ( a
@@ -1115,7 +1115,7 @@ let rec rewrite_instruction ~map = <span data-count="277604">f</span>unction
       , rewrite_expressio<span data-count="1957">n</span> e1 ~map
       , rewrite_expressio<span data-count="1957">n</span> e2 ~map )
   | <span data-count="25">R</span>eturn_call i -&gt; Return_call (get_unsaf<span data-count="25">e</span> i map.functions)
-  | <span data-count="10765">C</span>all i -&gt; Call (get_unsaf<span data-count="10765">e</span> i map.functions)
+  | <span data-count="12079">C</span>all i -&gt; Call (get_unsaf<span data-count="12079">e</span> i map.functions)
   | <span data-count="80">T</span>ry_table (a, b, catches, e) -&gt;
     let catches =
       List.map
@@ -1142,7 +1142,7 @@ let rec rewrite_instruction ~map = <span data-count="277604">f</span>unction
     Br_on_cast (id, rewrite_ref_typ<span data-count="59">e</span> ~map rt1, rewrite_ref_typ<span data-count="59">e</span> ~map rt2)
   | <span data-count="70">B</span>r_on_cast_fail (id, rt1, rt2) -&gt;
     Br_on_cast_fail (id, rewrite_ref_typ<span data-count="70">e</span> ~map rt1, rewrite_ref_typ<span data-count="70">e</span> ~map rt2)
-  | ( <span data-count="1747">R</span>eturn | <span data-count="2897">B</span>r _ | <span data-count="9140">B</span>r_if _ | <span data-count="355">B</span>r_table _ | <span data-count="11">B</span>r_on_null _ | <span data-count="9">B</span>r_on_non_null _
+  | ( <span data-count="1774">R</span>eturn | <span data-count="3105">B</span>r _ | <span data-count="9632">B</span>r_if _ | <span data-count="560">B</span>r_table _ | <span data-count="11">B</span>r_on_null _ | <span data-count="9">B</span>r_on_non_null _
     (* TODO: It's weird that return_call_ref is not using an indice like call_ref does... *)
     | <span data-count="29">R</span>eturn_call_ref _
     (* TODO: check that call_ref is taking a raw type and not a typed index *)
@@ -1150,15 +1150,15 @@ let rec rewrite_instruction ~map = <span data-count="277604">f</span>unction
     i
 
 and rewrite_expression ~map expr =
-  <span data-count="34863">A</span>nnotated.map (List.ma<span data-count="34863">p</span> (Annotated.ma<span data-count="34863">p</span> (rewrite_instruction ~map))) expr
+  <span data-count="36364">A</span>nnotated.map (List.ma<span data-count="36364">p</span> (Annotated.ma<span data-count="36364">p</span> (rewrite_instruction ~map))) expr
 
 let rewrite_binary_func ~map (func : Binary.Func.t) : _ Kind.func =
-  <span data-count="12606">l</span>et body = rewrite_expression ~map func.body in
-  <span data-count="12606">l</span>et type_f = rewrite_block_type ~map func.type_f in
-  <span data-count="12606">l</span>et locals =
-    List.map (fun (id, vt) -&gt; <span data-count="9600">(</span>id, rewrite_val_typ<span data-count="9600">e</span> ~map vt)) func.locals
+  <span data-count="12895">l</span>et body = rewrite_expression ~map func.body in
+  <span data-count="12895">l</span>et type_f = rewrite_block_type ~map func.type_f in
+  <span data-count="12895">l</span>et locals =
+    List.map (fun (id, vt) -&gt; <span data-count="10048">(</span>id, rewrite_val_typ<span data-count="10048">e</span> ~map vt)) func.locals
   in
-  <span data-count="12606">K</span>ind.Wasm { func with body; type_f; locals }
+  <span data-count="12895">K</span>ind.Wasm { func with body; type_f; locals }
 </code></pre>
       </div>
     </div>

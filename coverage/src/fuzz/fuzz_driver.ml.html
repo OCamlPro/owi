@@ -102,18 +102,18 @@
 (* Written by the Owi programmers *)
 
 let pp_model ppf model =
-  <span data-count="1">F</span>mt.list ~sep:(fun ppf () -&gt; <span data-count="0">F</span>mt.pf ppf " ; ") Concrete_value.pp ppf model
+  <span data-count="3">F</span>mt.list ~sep:(fun ppf () -&gt; <span data-count="0">F</span>mt.pf ppf " ; ") Concrete_value.pp ppf model
 
 let rec run ~rounds f : _ Result.t =
-  <span data-count="101">l</span>et open Syntax in
-  let* to_run = <span data-count="101">f</span> () in
+  <span data-count="112">l</span>et open Syntax in
+  let* to_run = <span data-count="112">f</span> () in
   (* we need to reset the state before each round *)
-  <span data-count="101">m</span>atch Concrete_choice.run to_run Concrete_state.empty with
-  | <span data-count="0">(</span>exception Fuzz_wasm_ffi.Abort state) | <span data-count="100">O</span>k (state, _) -&gt;
+  <span data-count="112">m</span>atch Concrete_choice.run to_run Concrete_state.empty with
+  | <span data-count="0">(</span>exception Fuzz_wasm_ffi.Abort state) | <span data-count="109">O</span>k (state, _) -&gt;
     let model_is_empty = Concrete_state.model_is_empty state in
-    <span data-count="100">i</span>f not model_is_empty then <span data-count="100">b</span>egin
+    <span data-count="109">i</span>f not model_is_empty then <span data-count="109">b</span>egin
       let rounds = Option.map pred rounds in
-      <span data-count="100">m</span>atch rounds with <span data-count="1">S</span>ome 0 -&gt; Ok () | <span data-count="0">N</span>one | <span data-count="99">S</span>ome _ -&gt; run ~rounds f
+      <span data-count="109">m</span>atch rounds with <span data-count="1">S</span>ome 0 -&gt; Ok () | <span data-count="0">N</span>one | <span data-count="108">S</span>ome _ -&gt; run ~rounds f
     end
     else <span data-count="0">b</span>egin
       (* we stop early if no bug was found and no symbol was created: it means we won't find anything!
@@ -124,10 +124,10 @@ let rec run ~rounds f : _ Result.t =
            right entry point and wrote your harness correctly?" );
       <span data-count="0">O</span>k ()
     end
-  | <span data-count="1">E</span>rror (state, _e) -&gt; begin
+  | <span data-count="3">E</span>rror (state, _e) -&gt; begin
     let model = Concrete_state.get_model state in
-    <span data-count="1">L</span>og.app (fun m -&gt; <span data-count="1">m</span> "Found a bug with model: %a" pp_model model);
-    <span data-count="1">E</span>rror (`Found_bug 1)
+    <span data-count="3">L</span>og.app (fun m -&gt; <span data-count="3">m</span> "Found a bug with model: %a" pp_model model);
+    <span data-count="3">E</span>rror (`Found_bug 1)
     end
 </code></pre>
       </div>

@@ -534,28 +534,28 @@ type t =
   }
 
 let address a =
-  <span data-count="714632">l</span>et open Symbolic_choice in
+  <span data-count="735388">l</span>et open Symbolic_choice in
   match Smtml.Typed.view a with
-  | <span data-count="714509">V</span>al (Bitv bv) -&gt; return (Smtml.Bitvector.to_int3<span data-count="714503">2</span> bv)
+  | <span data-count="735265">V</span>al (Bitv bv) -&gt; return (Smtml.Bitvector.to_int3<span data-count="735281">2</span> bv)
   | <span data-count="121">_</span> -&gt; select_i32 a
 
-let empty_byte = Smtml.Typed.Bitv8.<span data-count="999">v</span> (Smtml.Bitvector.of_int<span data-count="999">8</span> 0)
+let empty_byte = Smtml.Typed.Bitv8.<span data-count="1017">v</span> (Smtml.Bitvector.of_int<span data-count="1017">8</span> 0)
 
 let load_byte a { data; _ } =
-  <span data-count="364103">m</span>atch Map.find_opt a data with <span data-count="4792">N</span>one -&gt; empty_byte | <span data-count="359338">S</span>ome v -&gt; v
+  <span data-count="364722">m</span>atch Map.find_opt a data with <span data-count="4782">N</span>one -&gt; empty_byte | <span data-count="359962">S</span>ome v -&gt; v
 
-let replace_byte a (v : Smtml.Typed.Bitv8.t) data = <span data-count="3212736">M</span>ap.add a v data
+let replace_byte a (v : Smtml.Typed.Bitv8.t) data = <span data-count="3262986">M</span>ap.add a v data
 
 let page_size = 65_536
 
-let page_size_i32 = Symbolic_i32.of_in<span data-count="999">t</span> page_size
+let page_size_i32 = Symbolic_i32.of_in<span data-count="1017">t</span> page_size
 
 (******************************************)
 
 let i32 v =
-  <span data-count="687">m</span>atch Smtml.Expr.view v with
-  | <span data-count="687">V</span>al (Bitv i) when Smtml.Bitvector.numbit<span data-count="687">s</span> i = 32 -&gt;
-    <span data-count="687">S</span>mtml.Bitvector.to_int32 i
+  <span data-count="1275">m</span>atch Smtml.Expr.view v with
+  | <span data-count="1275">V</span>al (Bitv i) when Smtml.Bitvector.numbit<span data-count="1275">s</span> i = 32 -&gt;
+    <span data-count="1275">S</span>mtml.Bitvector.to_int32 i
   | _ -&gt; assert false
 
 let grow m delta =
@@ -566,26 +566,26 @@ let grow m delta =
   in
   <span data-count="67">{</span> m with size }
 
-let size { size; _ } = <span data-count="689080">S</span>ymbolic_i32.mul size page_size_i32
+let size { size; _ } = <span data-count="699437">S</span>ymbolic_i32.mul size page_size_i32
 
-let size_in_pages { size; _ } = <span data-count="9926">s</span>ize
+let size_in_pages { size; _ } = <span data-count="9942">s</span>ize
 
 let load_8_s m a =
-  <span data-count="568">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="568">s</span> a in
-  <span data-count="568">l</span>et v = load_byte a m in
-  <span data-count="568">S</span>mtml.Typed.Bitv32.of_int8_s v
+  <span data-count="566">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="566">s</span> a in
+  <span data-count="566">l</span>et v = load_byte a m in
+  <span data-count="566">S</span>mtml.Typed.Bitv32.of_int8_s v
 
 let load_8_u m a =
-  <span data-count="3520">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="3521">s</span> a in
-  <span data-count="3523">l</span>et v = load_byte a m in
-  <span data-count="3524">S</span>mtml.Typed.Bitv32.of_int8_u v
+  <span data-count="3786">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="3786">s</span> a in
+  <span data-count="3789">l</span>et v = load_byte a m in
+  <span data-count="3789">S</span>mtml.Typed.Bitv32.of_int8_u v
 
 let load_16_unchecked m a : Smtml.Typed.Bitv16.t =
-  <span data-count="180022">l</span>et lsb = load_byte a m in
-  <span data-count="180018">l</span>et msb = load_byte (Int32.ad<span data-count="180019">d</span> a 1l) m in
-  <span data-count="180024">S</span>mtml.Typed.Bitv8.concat msb lsb
+  <span data-count="180192">l</span>et lsb = load_byte a m in
+  <span data-count="180198">l</span>et msb = load_byte (Int32.ad<span data-count="180200">d</span> a 1l) m in
+  <span data-count="180203">S</span>mtml.Typed.Bitv8.concat msb lsb
 
 let load_16_s m a =
   <span data-count="2">l</span>et open Symbolic_choice in
@@ -600,15 +600,15 @@ let load_16_u m a =
   <span data-count="2">S</span>mtml.Typed.Bitv32.of_int16_u v
 
 let load_32_unchecked m a : Smtml.Typed.Bitv32.t =
-  <span data-count="90011">l</span>et low = load_16_unchecked m a in
-  <span data-count="90011">l</span>et high = load_16_unchecked m (Int32.ad<span data-count="90012">d</span> a 2l) in
-  <span data-count="90012">S</span>mtml.Typed.Bitv16.concat high low
+  <span data-count="90100">l</span>et low = load_16_unchecked m a in
+  <span data-count="90097">l</span>et high = load_16_unchecked m (Int32.ad<span data-count="90097">d</span> a 2l) in
+  <span data-count="90101">S</span>mtml.Typed.Bitv16.concat high low
 
 let load_32 m a =
-  <span data-count="89675">l</span>et open Symbolic_choice in
-  let+ a = addres<span data-count="89675">s</span> a in
-  <span data-count="89699">l</span>et v = load_32_unchecked m a in
-  <span data-count="89701">S</span>mtml.Typed.simplify v
+  <span data-count="89760">l</span>et open Symbolic_choice in
+  let+ a = addres<span data-count="89760">s</span> a in
+  <span data-count="89788">l</span>et v = load_32_unchecked m a in
+  <span data-count="89788">S</span>mtml.Typed.simplify v
 
 let load_64_unchecked m a : Smtml.Typed.Bitv64.t =
   <span data-count="156">l</span>et low = load_32_unchecked m a in
@@ -631,12 +631,12 @@ let load_128 m a =
   <span data-count="0">l</span>oad_128_unchecked m a
 
 let store_8 m ~addr v =
-  <span data-count="29057">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="29057">s</span> addr in
-  <span data-count="29057">l</span>et data =
-    replace_byte addr (Smtml.Typed.Bitv32.extrac<span data-count="29057">t</span> v ~high:7 ~low:0) m.data
+  <span data-count="39512">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="39512">s</span> addr in
+  <span data-count="39512">l</span>et data =
+    replace_byte addr (Smtml.Typed.Bitv32.extrac<span data-count="39512">t</span> v ~high:7 ~low:0) m.data
   in
-  <span data-count="29057">{</span> m with data }
+  <span data-count="39512">{</span> m with data }
 
 let store_16 m ~addr v =
   <span data-count="6">l</span>et open Symbolic_choice in
@@ -649,26 +649,26 @@ let store_16 m ~addr v =
   <span data-count="6">{</span> m with data }
 
 let store_byte_list data start_addr bytes =
-  <span data-count="591665">l</span>et rec loop data offset = function
-    | <span data-count="591664">[</span>] -&gt; data
-    | <span data-count="3183679">b</span>yte :: remaining -&gt;
+  <span data-count="601630">l</span>et rec loop data offset = function
+    | <span data-count="601629">[</span>] -&gt; data
+    | <span data-count="3223468">b</span>yte :: remaining -&gt;
       let addr = Int32.add start_addr offset in
-      <span data-count="3183665">l</span>et data = replace_byte addr byte data in
-      <span data-count="3183681">l</span>oop data (Int32.ad<span data-count="3183675">d</span> offset 1l) remaining
+      <span data-count="3223465">l</span>et data = replace_byte addr byte data in
+      <span data-count="3223471">l</span>oop data (Int32.ad<span data-count="3223473">d</span> offset 1l) remaining
   in
   loop data 0l bytes
 
 let store_32 m ~addr v =
-  <span data-count="387391">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="387390">s</span> addr in
-  <span data-count="387405">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv32.to_byte<span data-count="387406">s</span> v) in
-  <span data-count="387404">{</span> m with data }
+  <span data-count="397370">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="397371">s</span> addr in
+  <span data-count="397384">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv32.to_byte<span data-count="397387">s</span> v) in
+  <span data-count="397386">{</span> m with data }
 
 let store_64 m ~(addr : Symbolic_i32.t) v =
-  <span data-count="204259">l</span>et open Symbolic_choice in
-  let+ addr = addres<span data-count="204258">s</span> addr in
-  <span data-count="204258">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv64.to_byte<span data-count="204259">s</span> v) in
-  <span data-count="204259">{</span> m with data }
+  <span data-count="204243">l</span>et open Symbolic_choice in
+  let+ addr = addres<span data-count="204243">s</span> addr in
+  <span data-count="204243">l</span>et data = store_byte_list m.data addr (Smtml.Typed.Bitv64.to_byte<span data-count="204243">s</span> v) in
+  <span data-count="204243">{</span> m with data }
 
 let store_128 m ~(addr : Symbolic_i32.t) v =
   <span data-count="0">l</span>et open Symbolic_choice in
@@ -716,22 +716,22 @@ let blit ~src ~src_idx ~dst ~dst_idx ~len =
 let blit_string m str ~src ~dst ~len =
   (* This function is only used in memory init so everything will be concrete *)
   (* TODO: I am not sure this is true, this should be investigated and fixed at some point *)
-  <span data-count="229">l</span>et open Symbolic_choice in
+  <span data-count="425">l</span>et open Symbolic_choice in
   let src = Smtml.Typed.Unsafe.unwrap src in
-  <span data-count="229">l</span>et dst = Smtml.Typed.Unsafe.unwrap dst in
-  <span data-count="229">l</span>et len = Smtml.Typed.Unsafe.unwrap len in
-  <span data-count="229">l</span>et src = Int32.to_int @@ i3<span data-count="229">2</span> src in
-  <span data-count="229">l</span>et dst = Int32.to_int @@ i3<span data-count="229">2</span> dst in
-  <span data-count="229">l</span>et len = Int32.to_int @@ i3<span data-count="229">2</span> len in
-  <span data-count="229">l</span>et rec loop i m =
-    <span data-count="25880">i</span>f i = len then <span data-count="229">r</span>eturn m
+  <span data-count="425">l</span>et dst = Smtml.Typed.Unsafe.unwrap dst in
+  <span data-count="425">l</span>et len = Smtml.Typed.Unsafe.unwrap len in
+  <span data-count="425">l</span>et src = Int32.to_int @@ i3<span data-count="425">2</span> src in
+  <span data-count="425">l</span>et dst = Int32.to_int @@ i3<span data-count="425">2</span> dst in
+  <span data-count="425">l</span>et len = Int32.to_int @@ i3<span data-count="425">2</span> len in
+  <span data-count="425">l</span>et rec loop i m =
+    <span data-count="36496">i</span>f i = len then <span data-count="425">r</span>eturn m
     else
-      <span data-count="25651">l</span>et byte = Char.code @@ String.ge<span data-count="25651">t</span> str (src + i) in
-      <span data-count="25651">l</span>et addr = Symbolic_i32.of_int (dst + i) in
-      <span data-count="25651">l</span>et* m =
-        store_<span data-count="25651">8</span> m ~addr (Smtml.Typed.Bitv32.<span data-count="25651">v</span> (Smtml.Bitvector.of_int<span data-count="25651">8</span> byte))
+      <span data-count="36071">l</span>et byte = Char.code @@ String.ge<span data-count="36071">t</span> str (src + i) in
+      <span data-count="36071">l</span>et addr = Symbolic_i32.of_int (dst + i) in
+      <span data-count="36071">l</span>et* m =
+        store_<span data-count="36071">8</span> m ~addr (Smtml.Typed.Bitv32.<span data-count="36071">v</span> (Smtml.Bitvector.of_int<span data-count="36071">8</span> byte))
       in
-      <span data-count="25651">l</span>oop (i + 1) m
+      <span data-count="36071">l</span>oop (i + 1) m
   in
   loop 0 m
 
@@ -741,12 +741,12 @@ let get_limit_max { limits; _ } =
   | <span data-count="0">I</span>64 { max; _ } -&gt; max
 
 let get_min : Binary.Mem.Type.limits -&gt; int = function
-  | <span data-count="252">I</span>32 { min; _ } -&gt; Int32.to_int min
+  | <span data-count="265">I</span>32 { min; _ } -&gt; Int32.to_int min
   | <span data-count="0">I</span>64 { min; _ } -&gt; min
 
 let init limits =
-  <span data-count="252">l</span>et size = get_min limits in
-  <span data-count="252">{</span> data = Map.empty; size = Symbolic_i32.of_in<span data-count="252">t</span> size; limits }
+  <span data-count="265">l</span>et size = get_min limits in
+  <span data-count="265">{</span> data = Map.empty; size = Symbolic_i32.of_in<span data-count="265">t</span> size; limits }
 
 let get_limits { limits; _ } = <span data-count="0">l</span>imits
 </code></pre>

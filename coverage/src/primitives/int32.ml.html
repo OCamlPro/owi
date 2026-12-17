@@ -293,7 +293,7 @@
 
 include Prelude.Int32
 
-let clz n = <span data-count="12">o</span>f_int (Ocaml_intrinsics.Int32.count_leading_zero<span data-count="12">s</span> n)
+let clz n = <span data-count="13">o</span>f_int (Ocaml_intrinsics.Int32.count_leading_zero<span data-count="13">s</span> n)
 
 let ctz n = <span data-count="14">o</span>f_int (Ocaml_intrinsics.Int32.count_trailing_zero<span data-count="14">s</span> n)
 
@@ -305,20 +305,20 @@ let popcnt =
 
 let to_int64 n = <span data-count="104640">I</span>nt64.of_int32 n [@@inline]
 
-let eq (x : int32) y = <span data-count="2194683">e</span>qual x y [@@inline]
+let eq (x : int32) y = <span data-count="2194695">e</span>qual x y [@@inline]
 
-let ne (x : int32) y = <span data-count="41561">c</span>ompar<span data-count="41561">e</span> x y &lt;&gt; 0 [@@inline]
+let ne (x : int32) y = <span data-count="42379">c</span>ompar<span data-count="42379">e</span> x y &lt;&gt; 0 [@@inline]
 
-let lt (x : int32) y = <span data-count="224916">c</span>ompar<span data-count="224916">e</span> x y &lt; 0 [@@inline]
+let lt (x : int32) y = <span data-count="225708">c</span>ompar<span data-count="225708">e</span> x y &lt; 0 [@@inline]
 
-let le (x : int32) y = <span data-count="66836">c</span>ompar<span data-count="66836">e</span> x y &lt;= 0 [@@inline]
+let le (x : int32) y = <span data-count="67628">c</span>ompar<span data-count="67628">e</span> x y &lt;= 0 [@@inline]
 
-let lt_u (x : int32) y = <span data-count="318409">u</span>nsigned_compar<span data-count="318409">e</span> x y &lt; 0 [@@inline]
+let lt_u (x : int32) y = <span data-count="318430">u</span>nsigned_compar<span data-count="318430">e</span> x y &lt; 0 [@@inline]
 
-let le_u (x : int32) y = <span data-count="971378">u</span>nsigned_compar<span data-count="971378">e</span> x y &lt;= 0 [@@inline]
+let le_u (x : int32) y = <span data-count="971390">u</span>nsigned_compar<span data-count="971390">e</span> x y &lt;= 0 [@@inline]
 
 (* In OCaml, `shift_{left,right,right_logical} are unspecified if y &lt; 0 or y &gt;= 32, but they're not in Wasm and thus we need to mask `y`` to only keep the low 5 bits. *)
-let shl x y = <span data-count="42462">s</span>hift_left x (to_in<span data-count="42462">t</span> (logan<span data-count="42462">d</span> y 31l)) [@@inline]
+let shl x y = <span data-count="42463">s</span>hift_left x (to_in<span data-count="42463">t</span> (logan<span data-count="42463">d</span> y 31l)) [@@inline]
 
 let ashr x y = <span data-count="104">s</span>hift_right x (to_in<span data-count="104">t</span> (logan<span data-count="104">d</span> y 31l)) [@@inline]
 
@@ -341,9 +341,9 @@ let extend_s n x =
 
 (* String conversion that allows leading signs and unsigned values *)
 
-let max_upper = unsigned_di<span data-count="999">v</span> minus_one 10l
+let max_upper = unsigned_di<span data-count="1017">v</span> minus_one 10l
 
-let max_lower = unsigned_re<span data-count="999">m</span> minus_one 10l
+let max_lower = unsigned_re<span data-count="1017">m</span> minus_one 10l
 
 let sign_extend i =
   <span data-count="220143">l</span>et sign_bit = logand (of_in<span data-count="220143">t</span> (1 lsl (32 - 1))) i in
@@ -403,7 +403,7 @@ let of_string_exn s =
 
 let of_string s = <span data-count="45170">t</span>ry Some (of_string_ex<span data-count="45164">n</span> s) with <span data-count="6">F</span>ailure _ -&gt; None
 
-let to_string_u = Fmt.st<span data-count="999">r</span> "%lu"
+let to_string_u = Fmt.st<span data-count="1017">r</span> "%lu"
 </code></pre>
       </div>
     </div>
