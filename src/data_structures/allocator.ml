@@ -4,7 +4,11 @@
 
 include Map.Make (Int)
 
-let next_key map = cardinal map
+(* the linker allocates [next_key map + i] for the i-th item of a module,
+including imports, but imports are not added to the map. So the [next_key]
+function must return the largest key + 1, not [cardinal]. *)
+let next_key map =
+  match max_binding_opt map with None -> 0 | Some (key, _) -> key + 1
 
 let add_manual k v map = add k v map
 
