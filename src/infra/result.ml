@@ -95,6 +95,7 @@ type err =
   | `Table_size
   | `Cast_failure
   | `Uncaught_exception
+  | `Incomplete_exploration of string
   ]
 
 type 'a t = ('a, err) Prelude.Result.t
@@ -198,6 +199,8 @@ let rec err_to_string = function
   | `Null_exception_reference -> "null exception reference"
   | `Cast_failure -> "cast failure"
   | `Uncaught_exception -> "uncaught exception"
+  | `Incomplete_exploration why ->
+    Fmt.str "%s: the exploration is incomplete and no bug was found" why
 
 let err_to_exit_code = function
   | `No_error -> Cmdliner.Cmd.Exit.ok
@@ -305,3 +308,4 @@ let err_to_exit_code = function
   | `Proc_exit _n -> 102
   | `Cast_failure -> 103
   | `Uncaught_exception -> 104
+  | `Incomplete_exploration _why -> 105

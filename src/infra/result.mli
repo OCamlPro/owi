@@ -96,6 +96,7 @@ type err =
   | `Table_size
   | `Cast_failure
   | `Uncaught_exception
+  | `Incomplete_exploration of string
   ]
 
 type 'a t = ('a, err) Prelude.Result.t
