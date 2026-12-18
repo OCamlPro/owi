@@ -25,3 +25,7 @@ val get_all_stats :
   wait_for_all_domains:(Unit.t -> Unit.t) -> Smtml.Statistics.t
 
 val was_interrupted : unit -> bool
+
+val answered_unknown : bool Atomic.t
+
+val note_unknown : unit -> unit

@@ -34,4 +34,5 @@
   syntax_error.wat
   table.wat
   trap_only_trap.wat
-  trap_only_no_failure.wat))
+  trap_only_no_failure.wat
+  worker_crash.wat))
