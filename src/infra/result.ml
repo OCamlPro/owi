@@ -2,7 +2,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-include Prelude.Result
+include Stdlib.Result
 
 type err =
   [ `Alignment_too_large
@@ -97,7 +97,7 @@ type err =
   | `Uncaught_exception
   ]
 
-type 'a t = ('a, err) Prelude.Result.t
+type 'a t = ('a, err) Stdlib.Result.t
 
 let rec err_to_string = function
   | `Alignment_too_large -> "alignment must not be larger than natural"

@@ -21,13 +21,13 @@ module M :
 
   let assume b =
     Log.debug (fun m -> m "ASSUME");
-    if not @@ Prelude.Int32.equal 0l (Concrete_i32.to_int32 b) then
+    if not @@ Stdlib.Int32.equal 0l (Concrete_i32.to_int32 b) then
       Concrete_choice.return ()
     else prune ()
 
   let assert' n =
     Log.debug (fun m -> m "ASSERT");
-    if Prelude.Int32.equal 0l n then Concrete_choice.trap `Assert_failure
+    if Stdlib.Int32.equal 0l n then Concrete_choice.trap `Assert_failure
     else Concrete_choice.return ()
 
   let symbol_invisible_bool () =

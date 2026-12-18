@@ -25,7 +25,7 @@ let coverage_criteria_conv =
   Arg.conv (of_string, pp)
 
 let existing_file_conv =
-  let open Prelude.Result.Syntax in
+  let open Stdlib.Result.Syntax in
   let parse s =
     let* path = Fpath.of_string s in
     let* exists = Bos.OS.File.exists path in
@@ -34,7 +34,7 @@ let existing_file_conv =
   Arg.conv (parse, Fpath.pp)
 
 let existing_dir_conv =
-  let open Prelude.Result.Syntax in
+  let open Stdlib.Result.Syntax in
   let parse s =
     let* path = Fpath.of_string s in
     let* exists = Bos.OS.Dir.exists path in
@@ -314,7 +314,7 @@ let workspace : Fpath.t Cmdliner.Term.t =
   Term.cli_parse_result
   @@
   let+ workspace = aux in
-  let open Prelude.Result.Syntax in
+  let open Stdlib.Result.Syntax in
   let* workspace =
     match workspace with
     | Some workspace -> Ok workspace

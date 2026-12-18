@@ -8,7 +8,7 @@ module Coverage_criteria : sig
     | Statement_coverage
     | Decision_coverage
 
-  val of_string : string -> (t, [ `Msg of string ]) Prelude.Result.t
+  val of_string : string -> (t, [ `Msg of string ]) Stdlib.Result.t
 
   val pp : t Fmt.t
 end

@@ -35,7 +35,7 @@ let extern_module ~replay model =
     let assume _ = Concrete_choice.return ()
 
     let assert' n =
-      if not (Prelude.Int32.equal n 0l) then Concrete_choice.return ()
+      if not (Stdlib.Int32.equal n 0l) then Concrete_choice.return ()
       else if replay then begin
         Log.info (fun m -> m "scopes : [%a]" Symbol_scope.pp !scopes);
         Log.app (fun m -> m "Assertion failure was correctly reached!");

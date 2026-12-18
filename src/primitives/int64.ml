@@ -10,7 +10,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Modified by the Owi programmers *)
 
-include Prelude.Int64
+include Stdlib.Int64
 
 let clz n = of_int (Ocaml_intrinsics.Int64.count_leading_zeros n)
 

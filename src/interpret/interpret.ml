@@ -140,7 +140,7 @@ struct
       ; continue : expr Annotated.t
       ; continue_rt : Binary.result_type
       ; stack : Stack.t
-      ; is_loop : Prelude.Bool.t
+      ; is_loop : Stdlib.Bool.t
       ; handlers : Binary.catch list
       }
 
@@ -3087,11 +3087,11 @@ struct
         (fun () ->
           let fuel_left = Atomic.fetch_and_add fuel (-1) in
           (* If we only use [timeout_instr], we want to stop all as
-             soon as [fuel_left <= 0]. But if we only use [timeout],
-             we don't want to run into the slow path below on each
-             instruction after [fuel_left] becomes negative. We avoid
-             this repeated slow path by bumping [fuel] to [max_int]
-             again in this case. *)
+              soon as [fuel_left <= 0]. But if we only use [timeout],
+              we don't want to run into the slow path below on each
+              instruction after [fuel_left] becomes negative. We avoid
+              this repeated slow path by bumping [fuel] to [max_int]
+              again in this case. *)
           if fuel_left mod 1024 = 0 || fuel_left < 0 then begin
             let stop =
               match (Parameters.timeout, Parameters.timeout_instr) with

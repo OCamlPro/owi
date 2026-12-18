@@ -2,7 +2,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-open Prelude.Result
+open Stdlib.Result
 include Syntax
 
 let[@inline] list_iter f l =

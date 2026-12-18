@@ -95,4 +95,5 @@ pin-depends: [
   ["landmarks.1.5" "git+https://github.com/hra687261/landmarks.git#cfc017b604f2c41ac0d8841f30a0b55b0d89cbaf"]
   ["landmarks-ppx.1.5" "git+https://github.com/hra687261/landmarks.git#cfc017b604f2c41ac0d8841f30a0b55b0d89cbaf"]
   ["codex.dev" "git+https://github.com/s41d/codex.git#05977de3acf12e18343a053be0f1fb936f8ec31c"]
+  ["prelude.dev" "git+https://forge.kumikode.org/kumikode/prelude.git#cb48d49c6706114a73c4a449bb5cca349d1143dc"]
 ]
