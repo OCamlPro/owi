@@ -1725,7 +1725,7 @@ let sections_iterate (input : Input.t) =
 
   (* Exports *)
   (* We use an intermediate stack because the values are in reverse order *)
-  let module Stack = Prelude.Stack in
+  let module Stack = Stdlib.Stack in
   let global_exports = Stack.create () in
   let mem_exports = Stack.create () in
   let table_exports = Stack.create () in

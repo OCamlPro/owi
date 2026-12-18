@@ -30,6 +30,12 @@ let
       };
       meta.broken = false;
     });
+    prelude = super.prelude.overrideAttrs (old: {
+      src = fetchGit {
+        url = "https://forge.kumikode.org/kumikode/prelude";
+        rev = "cb48d49c6706114a73c4a449bb5cca349d1143dc";
+      };
+    });
     smtml = super.smtml.overrideAttrs (old: {
       src = fetchGit {
         url = "https://github.com/formalsec/smtml";

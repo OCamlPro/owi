@@ -2,7 +2,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-include module type of Prelude.Result
+include module type of Stdlib.Result
 
 type err =
   [ `Alignment_too_large
@@ -98,7 +98,7 @@ type err =
   | `Uncaught_exception
   ]
 
-type 'a t = ('a, err) Prelude.Result.t
+type 'a t = ('a, err) Stdlib.Result.t
 
 val err_to_string : err -> string
 

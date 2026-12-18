@@ -15,6 +15,6 @@ val fold_state : (Concrete_state.t -> 'a) -> 'a t
 val run :
      'a t
   -> Concrete_state.t
-  -> (Concrete_state.t * 'a, Concrete_state.t * Result.err) Prelude.Result.t
+  -> (Concrete_state.t * 'a, Concrete_state.t * Result.err) Stdlib.Result.t
 
 val run_and_drop_state : 'a t -> Concrete_state.t -> 'a Result.t

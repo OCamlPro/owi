@@ -20,7 +20,7 @@ module Exploration_strategy : sig
     | Rarity_depth_loop_aging
     | Rarity_depth_loop_aging_random
 
-  val of_string : String.t -> (t, [ `Msg of string ]) Prelude.Result.t
+  val of_string : String.t -> (t, [ `Msg of string ]) Stdlib.Result.t
 
   val pp : t Fmt.t
 
