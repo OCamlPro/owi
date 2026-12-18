@@ -5,8 +5,8 @@
 
 let
   bootstrapGhcWasm = pkgs.fetchurl {
-    url = "https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta/-/raw/master/bootstrap.sh";
-    sha256 = "sha256-ma3MaYD8TWhTGb/Sohivp08GJMYR/2Nqt5ymuX7cvJc=";
+    url = "https://raw.githubusercontent.com/haskell-wasm/ghc-wasm-meta/refs/heads/master/bootstrap.sh";
+    sha256 = "sha256-rlkA4INmAjVtfTZBt4q5ZbrQ6gQaBAQE4Z4NevsGVgs=";
   };
   ocamlPackages = pkgs.ocamlPackages.overrideScope (self: super: {
     ocaml = (super.ocaml.overrideAttrs {
