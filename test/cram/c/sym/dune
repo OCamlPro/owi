@@ -22,6 +22,7 @@
   mul_overflow.c
   multi_model.c
   named.c
+  out_file.c
   range.c
   realloc.c
   scopes.c

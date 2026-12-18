@@ -4,6 +4,18 @@
 
 open Syntax
 
+let with_out_file ~dir out_file
+  (compile : out_file:Fpath.t option -> Fpath.t Result.t) =
+  match out_file with
+  | Some wat_file when Fpath.has_ext ".wat" wat_file ->
+    let wasm_file = Fpath.(dir // base (set_ext ".wasm" wat_file)) in
+    let* wasm_file = compile ~out_file:(Some wasm_file) in
+    let* m = Parse.Binary.Module.from_file wasm_file in
+    let m = Binary_to_text.modul m in
+    let+ () = Bos.OS.File.writef wat_file "%a@\n" Text.Module.pp m in
+    wasm_file
+  | None | Some _ -> compile ~out_file
+
 module C = struct
   type metadata =
     { arch : int
@@ -127,6 +139,7 @@ module C = struct
 
   let files_to_wasm_file ~testcomp ~arch ~eacsl ~entry_point ~includes ~opt_lvl
     ~out_file ~property ~workspace (files : Fpath.t list) : Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let includes = Cmd_utils.c_files_location @ includes in
     let* files =
       if eacsl then instrument_files_with_eacsl ~includes files else Ok files
@@ -206,6 +219,7 @@ end
 module Cpp = struct
   let files_to_wasm_file ~entry_point ~includes ~(files : Fpath.t list) ~opt_lvl
     ~out_file ~workspace : Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let* clangpp_bin = Bos.OS.Cmd.resolve @@ Bos.Cmd.v "clang++" in
     let opt_lvl = Fmt.str "-O%s" opt_lvl in
 
@@ -316,6 +330,7 @@ end
 module Go = struct
   let files_to_wasm_file ~(files : Fpath.t list) ~out_file ~workspace :
     Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let* tinygo_bin =
       let name = "tinygo" in
       match Bos.OS.Cmd.resolve @@ Bos.Cmd.v name with
@@ -364,6 +379,7 @@ end
 module Haskell = struct
   let files_to_wasm_file ~(files : Fpath.t list) ~out_file ~workspace :
     Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let* haskell_bin =
       let name = "wasm32-wasi-ghc" in
       match Bos.OS.Cmd.resolve @@ Bos.Cmd.v name with
@@ -444,6 +460,7 @@ module Llvm = struct
 
   let files_to_wasm_file ~entry_point ~(files : Fpath.t list) ~out_file
     ~workspace : Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let* llvm_as_bin = resolve_binary "llvm-as" in
     let* llc_bin = resolve_binary "llc" in
     let* wasmld_bin = resolve_binary "wasm-ld" in
@@ -518,6 +535,7 @@ module Rust = struct
     in
 
     let* tmp = Bos.OS.Dir.tmp "owi_rust_%s" in
+    with_out_file ~dir:tmp out_file @@ fun ~out_file ->
     let out = Option.value ~default:Fpath.(tmp / "a.out.wasm") out_file in
 
     let rustc_cmd : Bos.Cmd.t =
@@ -670,6 +688,7 @@ end
 module Zig = struct
   let files_to_wasm_file ~entry_point ~(files : Fpath.t list) ~includes
     ~out_file ~workspace : Fpath.t Result.t =
+    with_out_file ~dir:workspace out_file @@ fun ~out_file ->
     let includes =
       (* TODO: disabled until zig is properly packaged
        Cmd_utils.zig_files_location @
