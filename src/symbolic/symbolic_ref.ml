@@ -25,9 +25,11 @@ type i32 = Symbolic_i32.t
 module Array = Symbolic_array
 module Struct = Symbolic_struct
 
+type fun_id = int
+
 type 'value t =
   | Extern of Extern.t option
-  | Func of int option
+  | Func of fun_id option
   | NullExn
   | NullRef
   | Exn of int * 'value list
@@ -63,6 +65,7 @@ let null = function
 let func (f : int) = Func (Some f)
 
 let exn (tag : int) (payload : 'value list) : 'value t = Exn (tag, payload)
+let int_of_fun_id (f : fun_id) : int = f
 
 let extern (type x) (t : x Type.Id.t) (v : x) : _ t = Extern (Some (E (t, v)))
 
