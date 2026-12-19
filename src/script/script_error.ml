@@ -64,7 +64,7 @@ let check_error ~expected ~got : unit Result.t =
 let check_exception ~got =
   match got with
   | Ok _ ->
-    Abstract_trace.record_wast_test_res
+    Abstract_trace.trace_wast_test_res
       (Fail { expected = "uncaught exception"; got = "no exception" });
     Error `Bad_result
   | Error got -> check_error ~expected:"uncaught exception" ~got
@@ -72,9 +72,9 @@ let check_exception ~got =
 let check_result ~expected ~got =
   match got with
   | Ok _whatever ->
-    Abstract_trace.record_wast_test_res Ok;
+    Abstract_trace.trace_wast_test_res Ok;
     Ok ()
   | Error got ->
-    Abstract_trace.record_wast_test_res
+    Abstract_trace.trace_wast_test_res
       (Fail { expected; got = Result.err_to_string got });
     check_error ~expected ~got
