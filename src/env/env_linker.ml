@@ -52,6 +52,9 @@ module Make
 
       val init : Binary.Mem.Type.limits -> t
     end)
+    (Heap : sig
+      type t
+    end)
     (Table : Table_intf.T with type reference := Value.t Value.Ref.t)
     (Elem : Elem_intf.T with type reference := Value.t Value.Ref.t)
     (Extern_func : sig
@@ -63,6 +66,7 @@ module Make
   type t =
     ( Extern_func.t
     , Value.t
+    , Heap.t
     , Memory.t
     , Table.t
     , Data.t
@@ -76,6 +80,8 @@ module Make
 
   type context = Context.t
 
+  type heap = Heap.t
+
   val link_binary_module :
     env:t -> name:string option -> modul:Binary.Module.t -> t Result.t
 
@@ -87,9 +93,12 @@ end = struct
 
   type context = Context.t
 
+  type heap = Heap.t
+
   type t =
     ( Extern_func.t
     , Value.t
+    , Heap.t
     , Memory.t
     , Table.t
     , Data.t
