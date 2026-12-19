@@ -481,20 +481,20 @@ end = struct
     let* link_state = array_fold_lefti (link_tag ~env) link_state modul.tag in
 
     (* initialization code *)
-    (* 1. data *)
-    let _n, link_state =
-      Array.fold_left
-        (fun (i, link_state) data -> (i + 1, link_data ~env i link_state data))
-        (0, link_state) modul.data
-    in
-
-    (* 2. elem *)
+    (* 1. elem *)
     let* link_state : link_state =
       array_fold_lefti
         (link_elem env.context ~get_const_type
            ~get_const_global:(get_const_global ~env link_state.globals)
            ~env )
         link_state modul.elem
+    in
+
+    (* 2. data *)
+    let _n, link_state =
+      Array.fold_left
+        (fun (i, link_state) data -> (i + 1, link_data ~env i link_state data))
+        (0, link_state) modul.data
     in
 
     (* 3. start function *)
