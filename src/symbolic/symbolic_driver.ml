@@ -57,6 +57,10 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
   let path_count = Atomic.make 0 in
   (* A timeout is not a bug: it means the exploration is incomplete. *)
   let timed_out = Atomic.make false in
+  (* A worker that crashed did not finish its exploration. Like a timeout, it
+  is not a bug, but the exploration is incomplete. *)
+  let crashed = Atomic.make false in
+  Atomic.set Solver.answered_unknown false;
   let time_before = (Unix.times ()).tms_utime in
   let module Scheduler =
     ( val Symbolic_parameters.Exploration_strategy.to_work_ds_module ~seed
@@ -128,6 +132,7 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
             (* it happens regularly that interrupting Z3 makes it crash, in this case, we simply ignore the exception, otherwise it is confusing for the user as it looks like something went wrong when there's nothing to worry about *)
             ()
           | e ->
+            Atomic.set crashed true;
             let e_s = Printexc.to_string e in
             let bt = Printexc.get_raw_backtrace () in
             let bt_s = Printexc.raw_backtrace_to_string bt in
@@ -203,8 +208,22 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
   Log.info (fun m -> m "Completed paths: %d" (Atomic.get path_count));
 
   let timed_out = Atomic.get timed_out in
-  if timed_out && count > 0 then
-    Log.warn (fun m -> m "timeout: the exploration is incomplete");
-  if count > 0 then Error (`Found_bug count)
-  else if timed_out then Error `Timeout
-  else Ok (Log.app (fun m -> m "All OK!"))
+  let incomplete =
+    if Atomic.get crashed then Some "a worker crashed"
+    else if Atomic.get Solver.answered_unknown then
+      Some "the solver answered unknown"
+    else None
+  in
+  if count > 0 then begin
+    if timed_out then
+      Log.warn (fun m -> m "timeout: the exploration is incomplete");
+    Option.iter
+      (fun why -> Log.warn (fun m -> m "%s: the exploration is incomplete" why))
+      incomplete;
+    Error (`Found_bug count)
+  end
+  else
+    match incomplete with
+    | Some why -> Error (`Incomplete_exploration why)
+    | None ->
+      if timed_out then Error `Timeout else Ok (Log.app (fun m -> m "All OK!"))

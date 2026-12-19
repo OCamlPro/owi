@@ -60,7 +60,9 @@ let assume condition =
     let* () = add_already_checked_condition_to_pc condition in
     return ()
   | `Unsat -> prune ()
-  | `Unknown -> if Solver.was_interrupted () then prune () else assert false
+  | `Unknown ->
+    Solver.note_unknown ();
+    prune ()
 
 let assume_no_check condition = add_already_checked_condition_to_pc condition
 
@@ -136,7 +138,9 @@ let get_model_or_prune symbol =
       (* the model exists so the symbol should evaluate *)
       assert false
     end
-  | `Unknown -> if Solver.was_interrupted () then prune () else assert false
+  | `Unknown ->
+    Solver.note_unknown ();
+    prune ()
 
 let select_i32 (e : Symbolic_i32.t) : int32 t =
   let e = Smtml.Typed.simplify e in
@@ -215,7 +219,9 @@ let bug () =
     Benchmark.handle_time_span solver_final_model_time @@ fun () ->
     match Solver.model_of_path_condition ~path_condition with
     | Some model -> return model
-    | None -> if Solver.was_interrupted () then prune () else assert false
+    | None ->
+      Solver.note_unknown ();
+      prune ()
   in
   let+ state = fold_state Fun.id in
   (state, model)

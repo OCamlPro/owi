@@ -158,3 +158,8 @@ let was_interrupted () =
   let (S (solver_module, s)) = get_current () in
   let module Solver = (val solver_module) in
   Solver.was_interrupted s
+
+let answered_unknown = Atomic.make false
+
+let note_unknown () =
+  if not (was_interrupted ()) then Atomic.set answered_unknown true
