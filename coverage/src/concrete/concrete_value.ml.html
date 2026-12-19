@@ -376,17 +376,17 @@ and t =
   | Ref of reference
 
 let pp ppf =
-  <span data-count="106">l</span>et open Fmt in
+  <span data-count="104">l</span>et open Fmt in
   function
-  | <span data-count="85">I</span>32 i -&gt; pf ppf "i32.const %a" I32.pp i
+  | <span data-count="83">I</span>32 i -&gt; pf ppf "i32.const %a" I32.pp i
   | <span data-count="9">I</span>64 i -&gt; pf ppf "i64.const %a" I64.pp i
   | <span data-count="12">F</span>32 f -&gt; pf ppf "f32.const %a" F32.pp f
   | <span data-count="0">F</span>64 f -&gt; pf ppf "f64.const %a" F64.pp f
   | <span data-count="0">V</span>128 v -&gt; pf ppf "v128.const %a" V128.pp v
   | <span data-count="0">R</span>ef r -&gt; pf ppf "ref %a" Ref.pp r
 
-let of_script_const ~ty = <span data-count="82323">f</span>unction
-  | <span data-count="12343">(</span>Const_I32 v : Wast.const) -&gt; (I32 v : t)
+let of_script_const ~ty = <span data-count="82361">f</span>unction
+  | <span data-count="12381">(</span>Const_I32 v : Wast.const) -&gt; (I32 v : t)
   | <span data-count="1265">C</span>onst_I64 v -&gt; I64 v
   | <span data-count="11802">C</span>onst_F32 v -&gt; F32 v
   | <span data-count="11988">C</span>onst_F64 v -&gt; F64 v
@@ -441,8 +441,8 @@ let equal_script_result =
       compare_f6<span data-count="6850">4</span> a a' &amp;&amp; <span data-count="6850">c</span>ompare_f64 b b'
   in
   fun ~ty script_result v -&gt;
-    <span data-count="46578">m</span>atch (script_result, v) with
-    | <span data-count="13819">W</span>ast.Result_I32 n, I32 n' -&gt; I32.eq n n'
+    <span data-count="46613">m</span>atch (script_result, v) with
+    | <span data-count="13854">W</span>ast.Result_I32 n, I32 n' -&gt; I32.eq n n'
     | <span data-count="1186">R</span>esult_I64 n, I64 n' -&gt; I64.eq n n'
     | <span data-count="3907">R</span>esult_F32 script_result, F32 v -&gt; compare_f32 script_result v
     | <span data-count="3929">R</span>esult_F64 script_result, F64 v -&gt; compare_f64 script_result v

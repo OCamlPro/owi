@@ -3618,9 +3618,9 @@ let pp_heap_type fmt = function
   | <span data-count="6">N</span>oExtern_ht -&gt; pf fmt "noextern"
 
 let heap_type_eq t1 t2 =
-  <span data-count="944">m</span>atch (t1, t2) with
-  | <span data-count="800">F</span>unc_ht, Func_ht
-  | <span data-count="7">E</span>xtern_ht, Extern_ht
+  <span data-count="970">m</span>atch (t1, t2) with
+  | <span data-count="817">F</span>unc_ht, Func_ht
+  | <span data-count="8">E</span>xtern_ht, Extern_ht
   | <span data-count="3">A</span>ny_ht, Any_ht
   | <span data-count="0">E</span>q_ht, Eq_ht
   | <span data-count="15">I</span>31_ht, I31_ht
@@ -3632,11 +3632,11 @@ let heap_type_eq t1 t2 =
   | <span data-count="0">E</span>xn_ht, Exn_ht
   | <span data-count="0">N</span>oExtern_ht, NoExtern_ht -&gt;
     true
-  | <span data-count="47">T</span>ypeUse id1, TypeUse id2 -&gt; Int.equal id1 id2
-  | <span data-count="56">_</span>, _ -&gt; false
+  | <span data-count="49">T</span>ypeUse id1, TypeUse id2 -&gt; Int.equal id1 id2
+  | <span data-count="62">_</span>, _ -&gt; false
 
 let is_subtype_heap_type t1 t2 =
-  <span data-count="737">h</span>eap_type_e<span data-count="737">q</span> t1 t<span data-count="665">2</span>
+  <span data-count="748">h</span>eap_type_e<span data-count="748">q</span> t1 t<span data-count="675">2</span>
   ||
   match (t1, t2) with
   | <span data-count="0">N</span>one_ht, (<span data-count="0">I</span>31_ht | <span data-count="0">S</span>truct_ht | <span data-count="0">A</span>rray_ht | <span data-count="0">E</span>q_ht | <span data-count="0">A</span>ny_ht)
@@ -3647,7 +3647,7 @@ let is_subtype_heap_type t1 t2 =
   | <span data-count="0">N</span>oExn_ht, Exn_ht
   | <span data-count="31">T</span>ypeUse _, Func_ht -&gt;
     true
-  | <span data-count="38">_</span> -&gt; fals<span data-count="34">e</span>
+  | <span data-count="39">_</span> -&gt; fals<span data-count="34">e</span>
 
 type ref_type = Text.nullable * heap_type
 
@@ -3657,8 +3657,8 @@ let pp_ref_type ppf (n, ht) =
   | <span data-count="136">N</span>ull -&gt; pf ppf "(ref null %a)" pp_heap_type ht
 
 let ref_type_eq t1 t2 =
-  <span data-count="77">m</span>atch (t1, t2) with
-  | <span data-count="59">(</span>(Text.Null : Text.nullable), t1), ((Text.Null : Text.nullable), t2)
+  <span data-count="92">m</span>atch (t1, t2) with
+  | <span data-count="74">(</span>(Text.Null : Text.nullable), t1), ((Text.Null : Text.nullable), t2)
   | <span data-count="6">(</span>No_null, t1), (No_null, t2) -&gt;
     heap_type_eq t1 t2
   | <span data-count="12">_</span> -&gt; false
@@ -3672,8 +3672,8 @@ let pp_val_type fmt = function
   | <span data-count="6">R</span>ef_type t -&gt; pp_ref_type fmt t
 
 let val_type_eq t1 t2 =
-  <span data-count="12693">m</span>atch (t1, t2) with
-  | <span data-count="12663">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
+  <span data-count="12705">m</span>atch (t1, t2) with
+  | <span data-count="12675">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
   | <span data-count="30">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
   | <span data-count="0">_</span>, _ -&gt; false
 
@@ -3687,7 +3687,7 @@ let pp_storage_type fmt = function
   | <span data-count="0">P</span>ack_type I16 -&gt; Fmt.pf fmt "i16"
 
 let is_subtype_ref_type t1 t2 =
-  <span data-count="26">m</span>atch (t1, t2) with
+  <span data-count="27">m</span>atch (t1, t2) with
   | <span data-count="4">(</span>Text.No_null, ht1), ((Text.Null : Text.nullable), ht2)
     when is_subtype_heap_typ<span data-count="4">e</span> ht1 ht2 -&gt;
     <span data-count="3">t</span>rue
@@ -3695,14 +3695,14 @@ let is_subtype_ref_type t1 t2 =
   | <span data-count="1">(</span>No_null, TypeUse _), (No_null, Func_ht)
   | <span data-count="1">(</span>Null, TypeUse _), (Null, Func_ht) -&gt;
     true
-  | <span data-count="9">(</span>Null, t1), (Null, t2) | <span data-count="5">(</span>No_null, t1), (No_null, t2) -&gt;
+  | <span data-count="10">(</span>Null, t1), (Null, t2) | <span data-count="5">(</span>No_null, t1), (No_null, t2) -&gt;
     is_subtype_heap_type t1 t2
   | <span data-count="7">_</span> -&gt; false
 
 let is_subtype_val_type t1 t2 =
-  <span data-count="67">m</span>atch (t1, t2) with
-  | <span data-count="41">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
-  | <span data-count="26">R</span>ef_type t1, Ref_type t2 -&gt; is_subtype_ref_type t1 t2
+  <span data-count="69">m</span>atch (t1, t2) with
+  | <span data-count="42">N</span>um_type t1, Num_type t2 -&gt; Text.num_type_eq t1 t2
+  | <span data-count="27">R</span>ef_type t1, Ref_type t2 -&gt; is_subtype_ref_type t1 t2
   | <span data-count="0">_</span>, _ -&gt; false
 
 type param = string option * val_type
@@ -3710,17 +3710,17 @@ type param = string option * val_type
 let pp_param ppf ((id, vt) : param) =
   <span data-count="31">p</span>f ppf "(param%a %a)" pp_str_opt id pp_val_type vt
 
-let param_eq (_, t1) (_, t2) = <span data-count="8670">v</span>al_type_eq t1 t2
+let param_eq (_, t1) (_, t2) = <span data-count="8678">v</span>al_type_eq t1 t2
 
 type param_type = param list
 
 let pp_param_type ppf (params : param_type) = <span data-count="29">l</span>ist ~sep:sp pp_param ppf params
 
-let param_type_eq t1 t2 = <span data-count="9861">L</span>ist.equal param_eq t1 t2
+let param_type_eq t1 t2 = <span data-count="9866">L</span>ist.equal param_eq t1 t2
 
 type result_type = val_type list
 
-let result_type_eq t1 t2 = <span data-count="9850">L</span>ist.equal val_type_eq t1 t2
+let result_type_eq t1 t2 = <span data-count="9855">L</span>ist.equal val_type_eq t1 t2
 
 let pp_result_ ppf vt = <span data-count="32">p</span>f ppf "(result %a)" pp_val_type vt
 
@@ -3739,7 +3739,7 @@ let pp_func_type ppf (params, results) =
     results
 
 let func_type_eq (pt1, rt1) (pt2, rt2) =
-  <span data-count="9861">p</span>aram_type_e<span data-count="9861">q</span> pt1 pt2 &amp;&amp; <span data-count="9850">r</span>esult_type_eq rt1 rt2
+  <span data-count="9866">p</span>aram_type_e<span data-count="9866">q</span> pt1 pt2 &amp;&amp; <span data-count="9855">r</span>esult_type_eq rt1 rt2
 
 type field_type = Text.mut * storage_type
 
@@ -3795,13 +3795,13 @@ let sub_type_eq { final = f1; ct = ct1; _ } { final = f2; ct = ct2; _ } =
   <span data-count="0">B</span>ool.equa<span data-count="0">l</span> f1 f2 &amp;&amp; <span data-count="0">c</span>omp_type_eq ct1 ct2
 
 let abstract_heap_type (get_type : indice -&gt; sub_type) = function
-  | <span data-count="100">T</span>ypeUse id -&gt;
-    begin match (get_typ<span data-count="100">e</span> id).ct with
-    | <span data-count="39">D</span>ef_func_t _ -&gt; Func_ht
+  | <span data-count="103">T</span>ypeUse id -&gt;
+    begin match (get_typ<span data-count="103">e</span> id).ct with
+    | <span data-count="42">D</span>ef_func_t _ -&gt; Func_ht
     | <span data-count="40">D</span>ef_struct_t _ -&gt; Struct_ht
     | <span data-count="21">D</span>ef_array_t _ -&gt; Array_ht
     end
-  | <span data-count="1047">h</span>t -&gt; ht
+  | <span data-count="1051">h</span>t -&gt; ht
 
 let abstract_storage_type get_type = <span data-count="147">f</span>unction
   | <span data-count="13">V</span>al_type (Ref_type (nullable, ht)) -&gt;
@@ -3823,7 +3823,7 @@ end)
 (** [iso_group_bounds types type_groups i] returns [(group_start, group_size)]
     for the rec group that contains [i]. *)
 let iso_group_bounds types groups i =
-  <span data-count="1604892">i</span>f i &lt; Array.lengt<span data-count="1604892">h</span> groups then <span data-count="1604892">g</span>roups.(i)
+  <span data-count="1604926">i</span>f i &lt; Array.lengt<span data-count="1604926">h</span> groups then <span data-count="1604926">g</span>roups.(i)
   else <span data-count="0">i</span>f i &lt; Array.lengt<span data-count="0">h</span> types then <span data-count="0">(</span>i, 1)
   else <span data-count="0">(</span>i, 1)
 
@@ -3831,40 +3831,40 @@ let iso_group_bounds types groups i =
     whether the types identified by indices [a] (in [exp_types]) and [b] (in
     [imp_types]) are structurally equivalent. *)
 let rec is_iso_equiv_aux exp_types exp_tg imp_types imp_tg visited a b =
-  <span data-count="802456">i</span>f PairSet.mem (a, b) visited then <span data-count="10">(</span>true, visited)
+  <span data-count="802473">i</span>f PairSet.mem (a, b) visited then <span data-count="10">(</span>true, visited)
   else
-    <span data-count="802446">l</span>et visited = PairSet.add (a, b) visited in
-    <span data-count="802446">l</span>et ga, gsize_a = iso_group_bounds exp_types exp_tg a in
-    <span data-count="802446">l</span>et gb, gsize_b = iso_group_bounds imp_types imp_tg b in
-    <span data-count="802446">i</span>f gsize_a &lt;&gt; gsize_<span data-count="9">b</span> || a - ga &lt;&gt; b - g<span data-count="12">b</span> then <span data-count="21">(</span>false, visited)
-    else <span data-count="802425">i</span>so_groups exp_types exp_tg imp_types imp_tg visited ga gb gsize_a
+    <span data-count="802463">l</span>et visited = PairSet.add (a, b) visited in
+    <span data-count="802463">l</span>et ga, gsize_a = iso_group_bounds exp_types exp_tg a in
+    <span data-count="802463">l</span>et gb, gsize_b = iso_group_bounds imp_types imp_tg b in
+    <span data-count="802463">i</span>f gsize_a &lt;&gt; gsize_<span data-count="9">b</span> || a - ga &lt;&gt; b - g<span data-count="12">b</span> then <span data-count="21">(</span>false, visited)
+    else <span data-count="802442">i</span>so_groups exp_types exp_tg imp_types imp_tg visited ga gb gsize_a
 
 (** [iso_groups exp_types exp_tg imp_types imp_tg visited ga gb size] checks
     that all [size] member pairs [(ga+i, gb+i)] are pairwise equivalent via
     [iso_sub_type]. *)
 and iso_groups exp_types exp_tg imp_types imp_tg visited ga gb size =
-  <span data-count="802425">l</span>et rec aux i visited =
-    <span data-count="1604622">i</span>f i &gt;= size then <span data-count="802040">(</span>true, visited)
+  <span data-count="802442">l</span>et rec aux i visited =
+    <span data-count="1604656">i</span>f i &gt;= size then <span data-count="802057">(</span>true, visited)
     else
-      <span data-count="802582">l</span>et id_a = ga + i
+      <span data-count="802599">l</span>et id_a = ga + i
       and id_b = gb + i in
-      if id_a &gt;= Array.lengt<span data-count="802582">h</span> exp_type<span data-count="0">s</span> || id_b &gt;= Array.lengt<span data-count="802582">h</span> imp_type<span data-count="0">s</span> then
+      if id_a &gt;= Array.lengt<span data-count="802599">h</span> exp_type<span data-count="0">s</span> || id_b &gt;= Array.lengt<span data-count="802599">h</span> imp_type<span data-count="0">s</span> then
         <span data-count="0">(</span>false, visited)
       else
-        <span data-count="802582">l</span>et ok, visited =
+        <span data-count="802599">l</span>et ok, visited =
           iso_sub_type exp_types exp_tg imp_types imp_tg visited ga gb size
             exp_types.(id_a) imp_types.(id_b)
         in
-        <span data-count="802582">i</span>f ok then <span data-count="802197">a</span>ux (i + 1) visited else <span data-count="385">(</span>false, visited)
+        <span data-count="802599">i</span>f ok then <span data-count="802214">a</span>ux (i + 1) visited else <span data-count="385">(</span>false, visited)
   in
   aux 0 visited
 
 and iso_sub_type exp_types exp_tg imp_types imp_tg visited ga gb size st_a st_b
     =
-  <span data-count="802582">i</span>f not (Bool.equa<span data-count="802582">l</span> st_a.final st_b.final) then <span data-count="8">(</span>false, visited)
-  else <span data-count="802574">i</span>f List.lengt<span data-count="802574">h</span> st_a.ids &lt;&gt; List.lengt<span data-count="802574">h</span> st_b.ids then <span data-count="235">(</span>false, visited)
+  <span data-count="802599">i</span>f not (Bool.equa<span data-count="802599">l</span> st_a.final st_b.final) then <span data-count="8">(</span>false, visited)
+  else <span data-count="802591">i</span>f List.lengt<span data-count="802591">h</span> st_a.ids &lt;&gt; List.lengt<span data-count="802591">h</span> st_b.ids then <span data-count="235">(</span>false, visited)
   else
-    <span data-count="802339">l</span>et ok, visited =
+    <span data-count="802356">l</span>et ok, visited =
       List.fold_left2
         (fun (ok, visited) id_a id_b -&gt;
           <span data-count="348">i</span>f not ok then <span data-count="0">(</span>false, visited)
@@ -3873,36 +3873,36 @@ and iso_sub_type exp_types exp_tg imp_types imp_tg visited ga gb size st_a st_b
               (TypeUse id_a) (TypeUse id_b) )
         (true, visited) st_a.ids st_b.ids
     in
-    <span data-count="802339">i</span>f not ok then <span data-count="82">(</span>false, visited)
+    <span data-count="802356">i</span>f not ok then <span data-count="82">(</span>false, visited)
     else
-      <span data-count="802257">i</span>so_comp_type exp_types exp_tg imp_types imp_tg visited ga gb size st_a.ct
+      <span data-count="802274">i</span>so_comp_type exp_types exp_tg imp_types imp_tg visited ga gb size st_a.ct
         st_b.ct
 
 and iso_comp_type exp_types exp_tg imp_types imp_tg visited ga gb size ct_a ct_b
     =
-  <span data-count="802257">m</span>atch (ct_a, ct_b) with
-  | <span data-count="801704">D</span>ef_func_t (pt_a, rt_a), Def_func_t (pt_b, rt_b) -&gt;
+  <span data-count="802274">m</span>atch (ct_a, ct_b) with
+  | <span data-count="801721">D</span>ef_func_t (pt_a, rt_a), Def_func_t (pt_b, rt_b) -&gt;
     if
-      List.lengt<span data-count="801704">h</span> pt_a &lt;&gt; List.lengt<span data-count="801704">h</span> pt_<span data-count="19">b</span>
-      || List.lengt<span data-count="801685">h</span> rt_a &lt;&gt; List.lengt<span data-count="801685">h</span> rt_<span data-count="4">b</span>
+      List.lengt<span data-count="801721">h</span> pt_a &lt;&gt; List.lengt<span data-count="801721">h</span> pt_<span data-count="19">b</span>
+      || List.lengt<span data-count="801702">h</span> rt_a &lt;&gt; List.lengt<span data-count="801702">h</span> rt_<span data-count="4">b</span>
     then <span data-count="23">(</span>false, visited)
     else
-      <span data-count="801681">l</span>et ok, visited =
+      <span data-count="801698">l</span>et ok, visited =
         List.fold_left2
           (fun (ok, visited) (_, vt_a) (_, vt_b) -&gt;
-            <span data-count="800703">i</span>f not ok then <span data-count="0">(</span>false, visited)
+            <span data-count="800706">i</span>f not ok then <span data-count="0">(</span>false, visited)
             else
-              <span data-count="800703">i</span>so_val_type exp_types exp_tg imp_types imp_tg visited ga gb size
+              <span data-count="800706">i</span>so_val_type exp_types exp_tg imp_types imp_tg visited ga gb size
                 vt_a vt_b )
           (true, visited) pt_a pt_b
       in
-      <span data-count="801681">i</span>f not ok then <span data-count="8">(</span>false, visited)
+      <span data-count="801698">i</span>f not ok then <span data-count="8">(</span>false, visited)
       else
-        <span data-count="801673">L</span>ist.fold_left2
+        <span data-count="801690">L</span>ist.fold_left2
           (fun (ok, visited) vt_a vt_b -&gt;
-            <span data-count="801514">i</span>f not ok then <span data-count="0">(</span>false, visited)
+            <span data-count="801529">i</span>f not ok then <span data-count="0">(</span>false, visited)
             else
-              <span data-count="801514">i</span>so_val_type exp_types exp_tg imp_types imp_tg visited ga gb size
+              <span data-count="801529">i</span>so_val_type exp_types exp_tg imp_types imp_tg visited ga gb size
                 vt_a vt_b )
           (true, visited) rt_a rt_b
   | <span data-count="391">D</span>ef_struct_t fl_a, Def_struct_t fl_b -&gt;
@@ -3940,8 +3940,8 @@ and iso_storage_type exp_types exp_tg imp_types imp_tg visited ga gb size st_a
 
 and iso_val_type exp_types exp_tg imp_types imp_tg visited ga gb size vt_a vt_b
     =
-  <span data-count="1602553">m</span>atch (vt_a, vt_b) with
-  | <span data-count="1602156">N</span>um_type nt_a, Num_type nt_b -&gt; (Text.num_type_e<span data-count="1602156">q</span> nt_a nt_b, visited)
+  <span data-count="1602571">m</span>atch (vt_a, vt_b) with
+  | <span data-count="1602174">N</span>um_type nt_a, Num_type nt_b -&gt; (Text.num_type_e<span data-count="1602174">q</span> nt_a nt_b, visited)
   | <span data-count="397">R</span>ef_type (null_a, ht_a), Ref_type (null_b, ht_b) -&gt; (
     match (null_a, null_b) with
     | <span data-count="131">T</span>ext.Null, Text.Null | <span data-count="266">T</span>ext.No_null, Text.No_null -&gt;
@@ -3966,14 +3966,14 @@ and iso_heap_type exp_types exp_tg imp_types imp_tg visited ga gb size ht_a ht_b
     [b] in [(imp_types, imp_tg)] are structurally equivalent — same rec-group
     size, same relative position, pairwise equivalent members. *)
 let is_iso_equiv exp_types exp_tg imp_types imp_tg a b =
-  <span data-count="802142">f</span>st (is_iso_equiv_au<span data-count="802142">x</span> exp_types exp_tg imp_types imp_tg PairSet.empty a b)
+  <span data-count="802159">f</span>st (is_iso_equiv_au<span data-count="802159">x</span> exp_types exp_tg imp_types imp_tg PairSet.empty a b)
 
 (** Subtype check across modules: is [exp_types[got]] a structural subtype of
     [imp_types[expected]]? Checks iso-equivalence first, then follows the [ids]
     supertype chain in [exp_types]. *)
 let is_subtype exp_types exp_tg imp_types imp_tg ~got ~expected =
-  <span data-count="801920">l</span>et rec aux a b =
-    <span data-count="802142">i</span>s_iso_equi<span data-count="802142">v</span> exp_types exp_tg imp_types imp_tg a <span data-count="801812">b</span>
+  <span data-count="801937">l</span>et rec aux a b =
+    <span data-count="802159">i</span>s_iso_equi<span data-count="802159">v</span> exp_types exp_tg imp_types imp_tg a <span data-count="801829">b</span>
     ||
     if a &gt;= Array.lengt<span data-count="330">h</span> exp_types then <span data-count="0">f</span>alse
     else
@@ -4850,21 +4850,21 @@ end
 
     TODO: use iarray? *)
 let compute_type_groups (type_defs : Typedef.t array) types_len =
-  <span data-count="3622">l</span>et groups = Array.make types_len (0, 1) in
-  <span data-count="3622">l</span>et _ =
+  <span data-count="3658">l</span>et groups = Array.make types_len (0, 1) in
+  <span data-count="3658">l</span>et _ =
     Array.fold_left
       (fun pos typedef -&gt;
-        <span data-count="11534">m</span>atch typedef with
-        | <span data-count="11277">T</span>ypedef.SimpleType _ -&gt;
+        <span data-count="11564">m</span>atch typedef with
+        | <span data-count="11307">T</span>ypedef.SimpleType _ -&gt;
           groups.(pos) &lt;- (pos, 1);
-          <span data-count="11277">p</span>os + 1
+          <span data-count="11307">p</span>os + 1
         | <span data-count="257">T</span>ypedef.RecType members -&gt;
           let size = List.length members in
           <span data-count="257">L</span>ist.iteri (fun i _ -&gt; <span data-count="546">g</span>roups.(pos + i) &lt;- (pos, size)) members;
           <span data-count="257">p</span>os + size )
       0 type_defs
   in
-  <span data-count="3622">g</span>roups
+  <span data-count="3658">g</span>roups
 
 module Table = struct
   module Type = struct
@@ -5122,7 +5122,7 @@ module Module = struct
       | <span data-count="0">I</span>mported i -&gt; Some i.typ
 
   let get_type id m =
-    <span data-count="2979">i</span>f id &gt;= Array.lengt<span data-count="2979">h</span> m.types then <span data-count="0">N</span>one else <span data-count="2979">S</span>ome m.types.(id)
+    <span data-count="2993">i</span>f id &gt;= Array.lengt<span data-count="2993">h</span> m.types then <span data-count="0">N</span>one else <span data-count="2993">S</span>ome m.types.(id)
 
   (** Exports *)
 

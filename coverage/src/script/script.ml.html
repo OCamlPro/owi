@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <title>script.ml &mdash; Coverage report</title>
-    <meta name="description" content="77.46% coverage in src/script/script.ml">
+    <meta name="description" content="74.65% coverage in src/script/script.ml">
     <link rel="stylesheet" href="../../coverage.css"/>
     <script src="../../highlight.pack.js"></script>
     <script>hljs.initHighlightingOnLoad();</script>
@@ -15,7 +15,7 @@
           <span class="dirname">src/script/</span>script.ml
         </a>
       </h1>
-      <h2>77.46%</h2>
+      <h2>74.65%</h2>
     </div>
     <div id="navbar">
       <span class="unvisited" style="top:7.76%"></span>
@@ -40,6 +40,10 @@
       <span class="unvisited" style="bottom:28.31%"></span>
       <span class="unvisited" style="bottom:27.40%"></span>
       <span class="some-visited" style="bottom:25.57%"></span>
+      <span class="unvisited" style="bottom:23.74%"></span>
+      <span class="unvisited" style="bottom:23.29%"></span>
+      <span class="unvisited" style="bottom:22.37%"></span>
+      <span class="unvisited" style="bottom:21.92%"></span>
       <span class="unvisited" style="bottom:20.09%"></span>
       <span class="unvisited" style="bottom:16.89%"></span>
       <span class="unvisited" style="bottom:14.61%"></span>
@@ -220,11 +224,11 @@
 <a id="L164"></a><span > </span>
 <a id="L165"></a><span class="visited"> </span>
 <a id="L166"></a><span > </span>
-<a id="L167"></a><span class="visited"> </span>
-<a id="L168"></a><span class="visited"> </span>
+<a id="L167"></a><span class="unvisited"> </span>
+<a id="L168"></a><span class="unvisited"> </span>
 <a id="L169"></a><span > </span>
-<a id="L170"></a><span class="visited"> </span>
-<a id="L171"></a><span class="visited"> </span>
+<a id="L170"></a><span class="unvisited"> </span>
+<a id="L171"></a><span class="unvisited"> </span>
 <a id="L172"></a><span > </span>
 <a id="L173"></a><span class="visited"> </span>
 <a id="L174"></a><span class="visited"> </span>
@@ -506,29 +510,29 @@ module Stack = Stack.Make [@inlined hint] (Concrete_value)
 
 type host_externref = int
 
-let ty : host_externref Type.Id.t = Type.Id.mak<span data-count="1017">e</span> ()
+let ty : host_externref Type.Id.t = Type.Id.mak<span data-count="1021">e</span> ()
 
 module I = Interpret.Concrete (Interpret.Default_parameters)
 
 let action (env : Env.Concrete.t) = function
-  | <span data-count="49979">W</span>ast.Invoke (module_name, func_name, args) -&gt; begin
+  | <span data-count="50019">W</span>ast.Invoke (module_name, func_name, args) -&gt; begin
     Log.info (fun m -&gt;
       <span data-count="0">m</span> "invoke %a %s %a..."
         (Fmt.optio<span data-count="0">n</span> ~none:Fmt.nop Fmt.string)
         module_name func_name Wast.pp_consts args );
-    <span data-count="49979">b</span>egin
+    <span data-count="50019">b</span>egin
       let* f = Env.Concrete.get_exported_func ~env ~module_name ~func_name in
-      <span data-count="49979">l</span>et locals = List.rev_map (Concrete_value.of_script_const ~ty) args in
-      <span data-count="49979">l</span>et to_run = I.exec_vfunc_from_outside ~env ~locals f in
-      <span data-count="49979">C</span>oncrete_choice.run_and_drop_state to_run Concrete_state.empty
+      <span data-count="50019">l</span>et locals = List.rev_map (Concrete_value.of_script_const ~ty) args in
+      <span data-count="50019">l</span>et to_run = I.exec_vfunc_from_outside ~env ~locals f in
+      <span data-count="50019">C</span>oncrete_choice.run_and_drop_state to_run Concrete_state.empty
     end
     end
-  | <span data-count="10">G</span>et (module_name, global_name) -&gt;
+  | <span data-count="11">G</span>et (module_name, global_name) -&gt;
     Log.info (fun m -&gt; <span data-count="0">m</span> "get...");
-    <span data-count="10">l</span>et+ global =
+    <span data-count="11">l</span>et+ global =
       Env.Concrete.get_exported_global ~env ~module_name ~global_name
     in
-    <span data-count="10">(</span>env, [ global ])
+    <span data-count="11">(</span>env, [ global ])
 
 let unsafe = false
 
@@ -542,17 +546,17 @@ let run ~no_exhaustion script =
   let registered = ref false in
   let curr_module = ref 0 in
   list_fold_left
-    (fun (env : Env.Concrete.t) -&gt; <span data-count="57005">f</span>unction
-      | <span data-count="2144">W</span>ast.Text_module (false, modul) -&gt;
+    (fun (env : Env.Concrete.t) -&gt; <span data-count="57083">f</span>unction
+      | <span data-count="2158">W</span>ast.Text_module (false, modul) -&gt;
         if !curr_module = 0 then
           (* TODO: disable printing*)
           <span data-count="248">(</span>);
-        <span data-count="2144">L</span>og.info (fun m -&gt; <span data-count="0">m</span> "*** module");
-        <span data-count="2144">i</span>ncr curr_module;
-        <span data-count="2144">l</span>et* modul, env =
-          Compile.Wasm.Text.until_concrete_lin<span data-count="2144">k</span> env ~unsafe ~name:None modul
+        <span data-count="2158">L</span>og.info (fun m -&gt; <span data-count="0">m</span> "*** module");
+        <span data-count="2158">i</span>ncr curr_module;
+        <span data-count="2158">l</span>et* modul, env =
+          Compile.Wasm.Text.until_concrete_lin<span data-count="2158">k</span> env ~unsafe ~name:None modul
         in
-        <span data-count="2144">l</span>et to_run = I.modul ~env ~modul in
+        <span data-count="2157">l</span>et to_run = I.modul ~env ~modul in
         Concrete_choice.run_and_drop_state to_run Concrete_state.empty
       | <span data-count="7">W</span>ast.Quoted_module (false, modul) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** quoted module");
@@ -573,19 +577,19 @@ let run ~no_exhaustion script =
         in
         <span data-count="87">l</span>et to_run = I.modul ~env ~modul in
         Concrete_choice.run_and_drop_state to_run Concrete_state.empty
-      | <span data-count="45">A</span>ssert (Assert_trap_module (modul, expected)) -&gt;
+      | <span data-count="55">A</span>ssert (Assert_trap_module (modul, expected)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_trap");
-        <span data-count="45">i</span>ncr curr_module;
-        <span data-count="45">l</span>et* modul, env =
-          Compile.Wasm.Text.until_concrete_lin<span data-count="45">k</span> env ~unsafe ~name:None modul
+        <span data-count="55">i</span>ncr curr_module;
+        <span data-count="55">l</span>et* modul, env =
+          Compile.Wasm.Text.until_concrete_lin<span data-count="55">k</span> env ~unsafe ~name:None modul
         in
-        <span data-count="45">l</span>et got =
+        <span data-count="55">l</span>et got =
           let to_run = I.modul ~env ~modul in
-          Concrete_choice.run_and_drop_stat<span data-count="45">e</span> to_run Concrete_state.empty
+          Concrete_choice.run_and_drop_stat<span data-count="55">e</span> to_run Concrete_state.empty
         in
         let+ () = Script_error.check_result ~expected ~got in
         (* TODO: this is wrong! we should get back the env after running modul? *)
-        <span data-count="45">e</span>nv
+        <span data-count="55">e</span>nv
       | <span data-count="710">A</span>ssert (Assert_malformed_binary (modul, expected)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_malformed_binary");
         <span data-count="710">l</span>et got = Parse.Binary.Module.from_string modul in
@@ -640,13 +644,13 @@ let run ~no_exhaustion script =
           | _ -&gt; assert false
         in
         <span data-count="6">e</span>nv
-      | <span data-count="162">A</span>ssert (Assert_unlinkable (modul, expected)) -&gt;
+      | <span data-count="170">A</span>ssert (Assert_unlinkable (modul, expected)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_unlinkable");
-        <span data-count="162">l</span>et got =
+        <span data-count="170">l</span>et got =
           Compile.Wasm.Text.until_concrete_link env ~unsafe ~name:None modul
         in
-        <span data-count="162">l</span>et+ () = Script_error.check_result ~expected ~got in
-        <span data-count="162">e</span>nv
+        <span data-count="170">l</span>et+ () = Script_error.check_result ~expected ~got in
+        <span data-count="170">e</span>nv
       | <span data-count="0">A</span>ssert (Assert_malformed (modul, expected)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_malformed");
         <span data-count="0">l</span>et got =
@@ -654,29 +658,29 @@ let run ~no_exhaustion script =
         in
         <span data-count="0">l</span>et+ () = Script_error.check_result ~expected ~got in
         <span data-count="0">a</span>ssert false
-      | <span data-count="46921">A</span>ssert (Assert_return (a, res)) -&gt;
+      | <span data-count="46955">A</span>ssert (Assert_return (a, res)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_return");
-        <span data-count="46921">l</span>et* env, stack = actio<span data-count="46921">n</span> env a in
-        <span data-count="46920">l</span>et stack = List.rev stack in
-        <span data-count="46920">i</span>f
-          List.compare_length<span data-count="46920">s</span> res stack &lt;&gt; <span data-count="0">0</span>
+        <span data-count="46955">l</span>et* env, stack = actio<span data-count="46955">n</span> env a in
+        <span data-count="46955">l</span>et stack = List.rev stack in
+        <span data-count="46955">i</span>f
+          List.compare_length<span data-count="46955">s</span> res stack &lt;&gt; <span data-count="0">0</span>
           || not
-               (List.for_all<span data-count="46920">2</span>
+               (List.for_all<span data-count="46955">2</span>
                   (Concrete_value.equal_script_result ~ty)
-                  res stack <span data-count="2">)</span>
-        then <span data-count="2">b</span>egin
+                  res stack <span data-count="0">)</span>
+        then <span data-count="0">b</span>egin
           Log.err (fun m -&gt;
-            <span data-count="2">m</span> "got:      %a@.expected: %a" Stack.pp stack Wast.pp_results res );
-          <span data-count="2">E</span>rror `Bad_result
+            <span data-count="0">m</span> "got:      %a@.expected: %a" Stack.pp stack Wast.pp_results res );
+          <span data-count="0">E</span>rror `Bad_result
         end
-        else <span data-count="46918">O</span>k env
-      | <span data-count="2817">A</span>ssert (Assert_trap (a, expected)) -&gt;
+        else <span data-count="46955">O</span>k env
+      | <span data-count="2824">A</span>ssert (Assert_trap (a, expected)) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_trap");
         (* TODO: this is wrong! we should get back the env after running action! *)
-        <span data-count="2817">l</span>et got = action env a in
-        <span data-count="2817">l</span>et+ () = Script_error.check_result ~expected ~got in
+        <span data-count="2824">l</span>et got = action env a in
+        <span data-count="2824">l</span>et+ () = Script_error.check_result ~expected ~got in
         (* TODO: this is wrong! we should get back the env after running modul? *)
-        <span data-count="2817">e</span>nv
+        <span data-count="2824">e</span>nv
       | <span data-count="19">A</span>ssert (Assert_exception a) -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_exception");
         <span data-count="19">l</span>et got = action env a in
@@ -692,11 +696,11 @@ let run ~no_exhaustion script =
         in
         (* TODO: this is wrong! we should get back the env after running action? *)
         <span data-count="15">e</span>nv
-      | <span data-count="307">R</span>egister (name, mod_name) -&gt;
+      | <span data-count="312">R</span>egister (name, mod_name) -&gt;
         (* TODO: is mod_name needed? *)
         if !curr_module = 1 &amp;&amp; <span data-count="248">n</span>ot !registered then (* TODO: disable debug *) <span data-count="248">(</span>);
-        <span data-count="307">L</span>og.info (fun m -&gt; <span data-count="0">m</span> "*** register");
-        <span data-count="307">E</span>nv.Concrete.register_module ~env ~name ~modid:mod_name
+        <span data-count="312">L</span>og.info (fun m -&gt; <span data-count="0">m</span> "*** register");
+        <span data-count="312">E</span>nv.Concrete.register_module ~env ~name ~modid:mod_name
       | <span data-count="232">A</span>ction a -&gt;
         Log.info (fun m -&gt; <span data-count="0">m</span> "*** action");
         <span data-count="232">l</span>et+ env, _stack = actio<span data-count="232">n</span> env a in
@@ -715,7 +719,7 @@ let run ~no_exhaustion script =
 
 let exec ~no_exhaustion script =
   <span data-count="248">l</span>et+ _env = ru<span data-count="248">n</span> ~no_exhaustion script in
-  <span data-count="245">(</span>)
+  <span data-count="247">(</span>)
 </code></pre>
       </div>
     </div>

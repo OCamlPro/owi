@@ -609,7 +609,7 @@ type result =
 (* TODO: replace with `Result_const (Literal (Const heap_type))`? *)
 
 let pp_result_inner fmt = function
-  | <span data-count="366">R</span>esult_I32 i -&gt; pf fmt "i32.const %ld" i
+  | <span data-count="364">R</span>esult_I32 i -&gt; pf fmt "i32.const %ld" i
   | <span data-count="0">R</span>esult_I64 i -&gt; pf fmt "i64.const %Ld" i
   | <span data-count="0">R</span>esult_F32 f -&gt; pf fmt "%a" pp_result_f32 f
   | <span data-count="0">R</span>esult_F64 f -&gt; pf fmt "%a" pp_result_f64 f
@@ -629,9 +629,9 @@ let pp_result_inner fmt = function
   | <span data-count="0">R</span>esult_eq_ref -&gt; pf fmt "ref.eq"
   | <span data-count="0">R</span>esult_i31_ref -&gt; pf fmt "ref.i31"
 
-let pp_result fmt r = <span data-count="370">F</span>mt.pf fmt "(%a)" pp_result_inner r
+let pp_result fmt r = <span data-count="368">F</span>mt.pf fmt "(%a)" pp_result_inner r
 
-let pp_results fmt r = <span data-count="370">l</span>ist ~sep:sp pp_result fmt r
+let pp_results fmt r = <span data-count="368">l</span>ist ~sep:sp pp_result fmt r
 
 type assertion =
   | Assert_return of action * result list

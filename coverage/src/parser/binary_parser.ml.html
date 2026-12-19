@@ -4144,106 +4144,106 @@ end = struct
     ; size : int
     }
 
-  let size s = <span data-count="25185">s</span>.size
+  let size s = <span data-count="25321">s</span>.size
 
-  let is_empty input = <span data-count="406">i</span>nput.size = 0
+  let is_empty input = <span data-count="410">i</span>nput.size = 0
 
   let of_string str =
-    <span data-count="1074">l</span>et size = String.length str in
-    <span data-count="1074">{</span> bytes = str; pt = 0; size }
+    <span data-count="1078">l</span>et size = String.length str in
+    <span data-count="1078">{</span> bytes = str; pt = 0; size }
 
   let sub ~pos ~len input =
-    <span data-count="947607">i</span>f pos &lt;= input.size &amp;&amp; <span data-count="947607">l</span>en &lt;= input.size - pos then
-      <span data-count="947607">O</span>k { input with pt = input.pt + pos; size = len }
+    <span data-count="948171">i</span>f pos &lt;= input.size &amp;&amp; <span data-count="948171">l</span>en &lt;= input.size - pos then
+      <span data-count="948171">O</span>k { input with pt = input.pt + pos; size = len }
     else <span data-count="0">p</span>arse_fail "length out of bounds in section"
 
-  let sub_suffix pos input = <span data-count="938166">s</span>ub ~pos ~len:(input.size - pos) input
+  let sub_suffix pos input = <span data-count="938674">s</span>ub ~pos ~len:(input.size - pos) input
 
-  let sub_prefix len input = <span data-count="8583">s</span>ub ~pos:0 ~len input
+  let sub_prefix len input = <span data-count="8627">s</span>ub ~pos:0 ~len input
 
   let get n input =
-    <span data-count="939260">i</span>f n &lt; input.size then <span data-count="937987">S</span>ome (String.ge<span data-count="937987">t</span> input.bytes (input.pt + n))
-    else <span data-count="1273">N</span>one
+    <span data-count="939804">i</span>f n &lt; input.size then <span data-count="938519">S</span>ome (String.ge<span data-count="938519">t</span> input.bytes (input.pt + n))
+    else <span data-count="1285">N</span>one
 
   let as_string input = <span data-count="6">S</span>tring.sub input.bytes input.pt input.size
 end
 
 let string_of_char_list char_list =
-  <span data-count="5097">l</span>et buf = Buffer.create 64 in
-  <span data-count="5097">L</span>ist.iter (Buffer.add_cha<span data-count="5097">r</span> buf) char_list;
-  <span data-count="5097">B</span>uffer.contents buf
+  <span data-count="5117">l</span>et buf = Buffer.create 64 in
+  <span data-count="5117">L</span>ist.iter (Buffer.add_cha<span data-count="5117">r</span> buf) char_list;
+  <span data-count="5117">B</span>uffer.contents buf
 
 let read_byte ~msg input =
-  <span data-count="923839">m</span>atch Input.get 0 input with
+  <span data-count="924263">m</span>atch Input.get 0 input with
   | <span data-count="21">N</span>one -&gt; parse_fail "%s" msg
-  | <span data-count="923818">S</span>ome c -&gt;
-    let+ next_input = Input.sub_suffi<span data-count="923818">x</span> 1 input in
-    <span data-count="923818">(</span>c, next_input)
+  | <span data-count="924242">S</span>ome c -&gt;
+    let+ next_input = Input.sub_suffi<span data-count="924242">x</span> 1 input in
+    <span data-count="924242">(</span>c, next_input)
 
 (* https://en.wikipedia.org/wiki/LEB128#Unsigned_LEB128 *)
 let read_UN n input =
-  <span data-count="210232">l</span>et rec aux n input =
-    <span data-count="280597">l</span>et* () =
+  <span data-count="210368">l</span>et rec aux n input =
+    <span data-count="280757">l</span>et* () =
       if n &lt;= 0 then <span data-count="28">p</span>arse_fai<span data-count="28">l</span> "integer representation too long (read_UN 1)"
-      else <span data-count="280569">O</span>k ()
+      else <span data-count="280729">O</span>k ()
     in
-    <span data-count="280569">l</span>et* b, input =
-      read_byt<span data-count="280569">e</span> ~msg:"integer representation too long (read_UN 2)" input
+    <span data-count="280729">l</span>et* b, input =
+      read_byt<span data-count="280729">e</span> ~msg:"integer representation too long (read_UN 2)" input
     in
-    <span data-count="280565">l</span>et b = Char.code b in
-    <span data-count="280565">l</span>et* () =
-      if n &gt;= <span data-count="263830">7</span> || b land 0x7f &lt; 1 lsl <span data-count="16716">n</span> then <span data-count="280546">O</span>k ()
+    <span data-count="280725">l</span>et b = Char.code b in
+    <span data-count="280725">l</span>et* () =
+      if n &gt;= <span data-count="263986">7</span> || b land 0x7f &lt; 1 lsl <span data-count="16720">n</span> then <span data-count="280706">O</span>k ()
       else <span data-count="19">p</span>arse_fai<span data-count="19">l</span> "integer too large"
     in
-    <span data-count="280546">l</span>et x = Int64.of_int (b land 0x7f) in
-    <span data-count="280546">i</span>f b land 0x80 = 0 then <span data-count="210181">O</span>k (x, input)
+    <span data-count="280706">l</span>et x = Int64.of_int (b land 0x7f) in
+    <span data-count="280706">i</span>f b land 0x80 = 0 then <span data-count="210317">O</span>k (x, input)
     else
       (* TODO: make this tail-rec *)
-      <span data-count="70365">l</span>et+ i64, input = au<span data-count="70365">x</span> (n - 7) input in
-      <span data-count="70147">(</span>Int64.logo<span data-count="70147">r</span> x (Int64.sh<span data-count="70147">l</span> i64 7L), input)
+      <span data-count="70389">l</span>et+ i64, input = au<span data-count="70389">x</span> (n - 7) input in
+      <span data-count="70171">(</span>Int64.logo<span data-count="70171">r</span> x (Int64.sh<span data-count="70171">l</span> i64 7L), input)
   in
   aux n input
 
 let read_U32 input =
-  <span data-count="177116">l</span>et+ i64, input = read_U<span data-count="177116">N</span> 32 input in
-  <span data-count="177078">(</span>Int64.to_in<span data-count="177078">t</span> i64, input)
+  <span data-count="177248">l</span>et+ i64, input = read_U<span data-count="177248">N</span> 32 input in
+  <span data-count="177210">(</span>Int64.to_in<span data-count="177210">t</span> i64, input)
 
 (* https://en.wikipedia.org/wiki/LEB128#Signed_LEB128 *)
 let read_SN n input =
-  <span data-count="54698">l</span>et rec aux n input =
-    <span data-count="70507">l</span>et* () =
+  <span data-count="54726">l</span>et rec aux n input =
+    <span data-count="70547">l</span>et* () =
       if n &lt;= 0 then <span data-count="5">p</span>arse_fai<span data-count="5">l</span> "integer representation too long (read_SN 1)"
-      else <span data-count="70502">O</span>k ()
+      else <span data-count="70542">O</span>k ()
     in
-    <span data-count="70502">l</span>et* b, input =
-      read_byt<span data-count="70502">e</span> ~msg:"integer representation too long (read_SN 2)" input
+    <span data-count="70542">l</span>et* b, input =
+      read_byt<span data-count="70542">e</span> ~msg:"integer representation too long (read_SN 2)" input
     in
-    <span data-count="70498">l</span>et b = Char.code b in
-    <span data-count="70498">l</span>et mask = (-1 lsl (n - 1)) land 0x7f in
+    <span data-count="70538">l</span>et b = Char.code b in
+    <span data-count="70538">l</span>et mask = (-1 lsl (n - 1)) land 0x7f in
     let* () =
-      if n &gt;= <span data-count="68278">7</span> || b land mask = <span data-count="2062">0</span> || b land mask = mas<span data-count="150">k</span> then <span data-count="70490">O</span>k ()
+      if n &gt;= <span data-count="68318">7</span> || b land mask = <span data-count="2062">0</span> || b land mask = mas<span data-count="150">k</span> then <span data-count="70530">O</span>k ()
       else <span data-count="8">p</span>arse_fai<span data-count="8">l</span> "integer too large"
     in
-    <span data-count="70490">l</span>et x = Int64.of_int (b land 0x7f) in
-    <span data-count="70490">i</span>f b land 0x80 = 0 then
-      <span data-count="54681">l</span>et x =
-        if b land 0x40 = 0 then <span data-count="32998">x</span> else <span data-count="21683">I</span>nt64.(logo<span data-count="21683">r</span> x (logxo<span data-count="21683">r</span> (-1L) 0x7fL))
+    <span data-count="70530">l</span>et x = Int64.of_int (b land 0x7f) in
+    <span data-count="70530">i</span>f b land 0x80 = 0 then
+      <span data-count="54709">l</span>et x =
+        if b land 0x40 = 0 then <span data-count="33006">x</span> else <span data-count="21703">I</span>nt64.(logo<span data-count="21703">r</span> x (logxo<span data-count="21703">r</span> (-1L) 0x7fL))
       in
       Ok (x, input)
     else
       (* TODO: make this tail-rec *)
-      <span data-count="15809">l</span>et+ i64, input = au<span data-count="15809">x</span> (n - 7) input in
-      <span data-count="15726">(</span>Int64.logo<span data-count="15726">r</span> x (Int64.sh<span data-count="15726">l</span> i64 7L), input)
+      <span data-count="15821">l</span>et+ i64, input = au<span data-count="15821">x</span> (n - 7) input in
+      <span data-count="15738">(</span>Int64.logo<span data-count="15738">r</span> x (Int64.sh<span data-count="15738">l</span> i64 7L), input)
   in
   aux n input
 
 let read_S7 input =
-  <span data-count="6812">l</span>et+ i64, input = read_S<span data-count="6812">N</span> 7 input in
-  <span data-count="6807">(</span>Int64.to_in<span data-count="6807">t</span> i64, input)
+  <span data-count="6832">l</span>et+ i64, input = read_S<span data-count="6832">N</span> 7 input in
+  <span data-count="6827">(</span>Int64.to_in<span data-count="6827">t</span> i64, input)
 
 let read_S32 input =
-  <span data-count="34981">l</span>et+ i64, input = read_S<span data-count="34981">N</span> 32 input in
-  <span data-count="34975">(</span>Int64.to_int3<span data-count="34975">2</span> i64, input)
+  <span data-count="34989">l</span>et+ i64, input = read_S<span data-count="34989">N</span> 32 input in
+  <span data-count="34983">(</span>Int64.to_int3<span data-count="34983">2</span> i64, input)
 
 let read_S33 input =
   <span data-count="11228">l</span>et+ i64, input = read_S<span data-count="11228">N</span> 33 input in
@@ -4296,22 +4296,22 @@ let read_F64 input =
   <span data-count="4">(</span>Float64.of_bit<span data-count="4">s</span> i64, input)
 
 let vector parse_elt input =
-  <span data-count="16550">l</span>et* nb_elt, input = read_U3<span data-count="16550">2</span> input in
-  <span data-count="16535">l</span>et rec loop loop_id input acc =
-    <span data-count="106453">i</span>f nb_elt = loop_id then <span data-count="16080">O</span>k (List.re<span data-count="16080">v</span> acc, input)
+  <span data-count="16618">l</span>et* nb_elt, input = read_U3<span data-count="16618">2</span> input in
+  <span data-count="16603">l</span>et rec loop loop_id input acc =
+    <span data-count="106729">i</span>f nb_elt = loop_id then <span data-count="16148">O</span>k (List.re<span data-count="16148">v</span> acc, input)
     else
-      <span data-count="90373">l</span>et* acc_elt, input = parse_el<span data-count="90373">t</span> loop_id input in
-      <span data-count="89918">l</span>et acc = acc_elt :: acc in
+      <span data-count="90581">l</span>et* acc_elt, input = parse_el<span data-count="90581">t</span> loop_id input in
+      <span data-count="90126">l</span>et acc = acc_elt :: acc in
       loop (loop_id + 1) input acc
   in
   loop 0 input []
 
-let vector_no_id f input = <span data-count="16136">v</span>ector (fun _id -&gt; <span data-count="88610">f</span>) input
+let vector_no_id f input = <span data-count="16200">v</span>ector (fun _id -&gt; <span data-count="88810">f</span>) input
 
 let check_end_opcode ?unexpected_eoi_msg input =
-  <span data-count="16051">l</span>et msg = Option.value unexpected_eoi_msg ~default:"END opcode expected" in
-  <span data-count="16051">m</span>atch read_byte ~msg input with
-  | <span data-count="16047">O</span>k ('\x0B', input) -&gt; Ok input
+  <span data-count="16063">l</span>et msg = Option.value unexpected_eoi_msg ~default:"END opcode expected" in
+  <span data-count="16063">m</span>atch read_byte ~msg input with
+  | <span data-count="16059">O</span>k ('\x0B', input) -&gt; Ok input
   | <span data-count="0">O</span>k (c, _input) -&gt;
     parse_fail "END opcode expected (got %s instead)" (Char.escape<span data-count="0">d</span> c)
   | <span data-count="4">E</span>rror _ as e -&gt; e
@@ -4322,16 +4322,16 @@ let check_zero_opcode ?(msg = <span data-count="9">"</span>data count section re
   | <span data-count="1">O</span>k (c, _input) -&gt; parse_fail "%s (got %s instead)" msg (Char.escape<span data-count="1">d</span> c)
   | <span data-count="0">E</span>rror _ as e -&gt; e
 
-let read_bytes ~msg input = <span data-count="5107">v</span>ector_no_id (read_byte ~msg) input
+let read_bytes ~msg input = <span data-count="5127">v</span>ector_no_id (read_byte ~msg) input
 
 let read_indice input : (indice * Input.t, _) result =
-  <span data-count="110345">l</span>et+ indice, input = read_U3<span data-count="110345">2</span> input in
-  <span data-count="110345">(</span>indice, input)
+  <span data-count="110349">l</span>et+ indice, input = read_U3<span data-count="110349">2</span> input in
+  <span data-count="110349">(</span>indice, input)
 
 let read_numtype input : (Text.num_type * Input.t) Result.t =
-  <span data-count="6323">l</span>et* b, input = read_S<span data-count="6323">7</span> input in
-  <span data-count="6322">m</span>atch b with
-  | <span data-count="5732">-</span>0x01 -&gt; Ok ((Text.I32 : Text.num_type), input)
+  <span data-count="6343">l</span>et* b, input = read_S<span data-count="6343">7</span> input in
+  <span data-count="6342">m</span>atch b with
+  | <span data-count="5752">-</span>0x01 -&gt; Ok ((Text.I32 : Text.num_type), input)
   | <span data-count="466">-</span>0x02 -&gt; Ok (I64, input)
   | <span data-count="60">-</span>0x03 -&gt; Ok (F32, input)
   | <span data-count="48">-</span>0x04 -&gt; Ok (F64, input)
@@ -4388,8 +4388,8 @@ let read_reftype input : ((Text.nullable * Binary.heap_type) * Input.t) Result.t
     <span data-count="232">O</span>k (((Text.Null : Text.nullable), ht), input)
 
 let read_valtype input =
-  <span data-count="6323">m</span>atch read_numtype input with
-  | <span data-count="6312">O</span>k (t, input) -&gt; Ok (Binary.Num_type t, input)
+  <span data-count="6343">m</span>atch read_numtype input with
+  | <span data-count="6332">O</span>k (t, input) -&gt; Ok (Binary.Num_type t, input)
   | <span data-count="11">E</span>rror _ -&gt; (
     match read_vectype input with
     | <span data-count="0">O</span>k (_t, _input) -&gt; Error (`Unimplemented "simd binary parsing")
@@ -4398,13 +4398,13 @@ let read_valtype input =
       | <span data-count="9">O</span>k (t, input) -&gt; Ok (Ref_type t, input)
       | <span data-count="2">E</span>rror _ as e -&gt; e ) )
 
-let read_valtypes input = <span data-count="1759">v</span>ector_no_id read_valtype input
+let read_valtypes input = <span data-count="1767">v</span>ector_no_id read_valtype input
 
 let read_mut input =
-  <span data-count="306">l</span>et* b, input = read_byt<span data-count="306">e</span> ~msg:"read_mut" input in
-  <span data-count="306">m</span>atch b with
+  <span data-count="310">l</span>et* b, input = read_byt<span data-count="310">e</span> ~msg:"read_mut" input in
+  <span data-count="310">m</span>atch b with
   | <span data-count="25">'</span>\x00' -&gt; Ok ((Text.Const : Text.mut), input)
-  | <span data-count="277">'</span>\x01' -&gt; Ok (Var, input)
+  | <span data-count="281">'</span>\x01' -&gt; Ok (Var, input)
   | <span data-count="4">_</span>c -&gt; parse_fail "malformed mutability"
 
 let read_table_limits input =
@@ -4431,13 +4431,13 @@ let read_table_limits input =
   | <span data-count="3">_</span>c -&gt; parse_fail "integer too large (read_limits)"
 
 let read_memory_limits input =
-  <span data-count="338">l</span>et* b, input =
-    read_byt<span data-count="338">e</span> ~msg:"unexpected end of section or function (read_limits)" input
+  <span data-count="342">l</span>et* b, input =
+    read_byt<span data-count="342">e</span> ~msg:"unexpected end of section or function (read_limits)" input
   in
-  <span data-count="336">m</span>atch b with
-  | <span data-count="327">'</span>\x00' -&gt;
-    let+ min, input = read_U<span data-count="327">N</span> 32 input in
-    <span data-count="323">(</span>Binary.Mem.Type.I32 { min = Int64.to_int3<span data-count="323">2</span> min; max = None }, input)
+  <span data-count="340">m</span>atch b with
+  | <span data-count="331">'</span>\x00' -&gt;
+    let+ min, input = read_U<span data-count="331">N</span> 32 input in
+    <span data-count="327">(</span>Binary.Mem.Type.I32 { min = Int64.to_int3<span data-count="327">2</span> min; max = None }, input)
   | <span data-count="5">'</span>\x01' -&gt;
     let* min, input = read_U<span data-count="5">N</span> 32 input in
     <span data-count="5">l</span>et+ max, input = read_U<span data-count="5">N</span> 32 input in
@@ -4775,8 +4775,8 @@ let read_FD input =
 
 let block_type_of_sub_type st =
   (* TODO: this is a ugly hack, it is necessary for now and should be removed at some point... *)
-  <span data-count="6199">m</span>atch st with
-  | <span data-count="6199">{</span> final = true; ids = []; ct = Def_func_t (pt, rt) } -&gt; (None, (pt, rt))
+  <span data-count="6207">m</span>atch st with
+  | <span data-count="6207">{</span> final = true; ids = []; ct = Def_func_t (pt, rt) } -&gt; (None, (pt, rt))
   | <span data-count="0">_</span> -&gt; Fmt.failwith "block_type_of_sub_type: not a function type"
 
 let read_block_type types input =
@@ -4794,8 +4794,8 @@ let read_block_type types input =
     end
 
 let rec read_instr types input =
-  <span data-count="226631">l</span>et* b, input = read_byt<span data-count="226631">e</span> ~msg:"read_instr" input in
-  <span data-count="226631">m</span>atch b with
+  <span data-count="226643">l</span>et* b, input = read_byt<span data-count="226643">e</span> ~msg:"read_instr" input in
+  <span data-count="226643">m</span>atch b with
   | <span data-count="753">'</span>\x00' -&gt; Ok (Simple Unreachable, input)
   | <span data-count="2">'</span>\x01' -&gt; Ok (Simple Nop, input)
   | <span data-count="8781">'</span>\x02' -&gt;
@@ -4862,9 +4862,9 @@ let rec read_instr types input =
     <span data-count="232">l</span>et+ x, input = read_indic<span data-count="232">e</span> input in
     <span data-count="232">(</span>Br_table (xs, x), input)
   | <span data-count="1253">'</span>\x0F' -&gt; Ok (Return, input)
-  | <span data-count="9168">'</span>\x10' -&gt;
-    let+ funcidx, input = read_indic<span data-count="9168">e</span> input in
-    <span data-count="9168">(</span>Call funcidx, input)
+  | <span data-count="9172">'</span>\x10' -&gt;
+    let+ funcidx, input = read_indic<span data-count="9172">e</span> input in
+    <span data-count="9172">(</span>Call funcidx, input)
   | <span data-count="1117">'</span>\x11' -&gt;
     let* typeidx, input = read_indic<span data-count="1117">e</span> input in
     <span data-count="1117">l</span>et+ tableidx, input = read_indic<span data-count="1117">e</span> input in
@@ -4984,9 +4984,9 @@ let rec read_instr types input =
   | <span data-count="209">'</span>\x40' -&gt;
     let+ id, input = read_indic<span data-count="209">e</span> input in
     <span data-count="209">(</span>Simple (Memory (Grow id)), input)
-  | <span data-count="34981">'</span>\x41' -&gt;
-    let+ i32, input = read_S3<span data-count="34981">2</span> input in
-    <span data-count="34975">(</span>Simple (I32 (Const i32)), input)
+  | <span data-count="34989">'</span>\x41' -&gt;
+    let+ i32, input = read_S3<span data-count="34989">2</span> input in
+    <span data-count="34983">(</span>Simple (I32 (Const i32)), input)
   | <span data-count="1664">'</span>\x42' -&gt;
     let+ i64, input = read_S6<span data-count="1664">4</span> input in
     <span data-count="1658">(</span>Simple (I64 (Const i64)), input)
@@ -5151,27 +5151,27 @@ let rec read_instr types input =
     <span data-count="2">p</span>arse_fail "illegal opcode %2x" (Char.cod<span data-count="2">e</span> c)
 
 and read_expr types input =
-  <span data-count="16225">l</span>et rec aux acc input =
-    <span data-count="242840">m</span>atch read_byte ~msg:"read_expr" input with
-    | <span data-count="16186">O</span>k ((<span data-count="139">'</span>\x05' | <span data-count="16047">'</span>\x0B'), _) | <span data-count="6">E</span>rror _ -&gt;
-      let acc = List.rev acc |&gt; <span data-count="16192">A</span>nnotated.dummy in
-      <span data-count="16192">O</span>k (acc, input)
+  <span data-count="16237">l</span>et rec aux acc input =
+    <span data-count="242864">m</span>atch read_byte ~msg:"read_expr" input with
+    | <span data-count="16198">O</span>k ((<span data-count="139">'</span>\x05' | <span data-count="16059">'</span>\x0B'), _) | <span data-count="6">E</span>rror _ -&gt;
+      let acc = List.rev acc |&gt; <span data-count="16204">A</span>nnotated.dummy in
+      <span data-count="16204">O</span>k (acc, input)
     | <span data-count="17">O</span>k ('\xd2', input) -&gt; begin
       let* id, input = read_indic<span data-count="17">e</span> input in
       <span data-count="17">l</span>et instr = Annotated.dummy (Simple (Ref (Func id))) in
       <span data-count="17">a</span>ux (instr :: acc) input
       end
-    | <span data-count="226631">O</span>k _ -&gt;
-      let* instr, input = read_inst<span data-count="226631">r</span> types input in
-      <span data-count="226598">l</span>et instr = Annotated.dummy instr in
-      <span data-count="226598">a</span>ux (instr :: acc) input
+    | <span data-count="226643">O</span>k _ -&gt;
+      let* instr, input = read_inst<span data-count="226643">r</span> types input in
+      <span data-count="226610">l</span>et instr = Annotated.dummy instr in
+      <span data-count="226610">a</span>ux (instr :: acc) input
   in
   aux [] input
 
 let read_const types input =
-  <span data-count="970">l</span>et* c, input = read_exp<span data-count="970">r</span> types input in
-  <span data-count="957">l</span>et+ input = check_end_opcod<span data-count="957">e</span> input in
-  <span data-count="955">(</span>c, input)
+  <span data-count="974">l</span>et* c, input = read_exp<span data-count="974">r</span> types input in
+  <span data-count="961">l</span>et+ input = check_end_opcod<span data-count="961">e</span> input in
+  <span data-count="959">(</span>c, input)
 
 type import =
   | Func of int
@@ -5181,67 +5181,67 @@ type import =
   | Tag of int
 
 let magic_check str =
-  <span data-count="1102">i</span>f String.lengt<span data-count="1102">h</span> str &lt; 4 then <span data-count="3">p</span>arse_fail "unexpected end"
+  <span data-count="1106">i</span>f String.lengt<span data-count="1106">h</span> str &lt; 4 then <span data-count="3">p</span>arse_fail "unexpected end"
   else
-    <span data-count="1099">l</span>et magic = String.sub str 0 4 in
-    <span data-count="1099">i</span>f String.equal magic "\x00\x61\x73\x6d" then <span data-count="1083">O</span>k ()
+    <span data-count="1103">l</span>et magic = String.sub str 0 4 in
+    <span data-count="1103">i</span>f String.equal magic "\x00\x61\x73\x6d" then <span data-count="1087">O</span>k ()
     else <span data-count="16">p</span>arse_fail "magic header not detected"
 
 let version_check str =
-  <span data-count="1083">i</span>f String.lengt<span data-count="1083">h</span> str &lt; 8 then <span data-count="3">p</span>arse_fail "unexpected end"
+  <span data-count="1087">i</span>f String.lengt<span data-count="1087">h</span> str &lt; 8 then <span data-count="3">p</span>arse_fail "unexpected end"
   else
-    <span data-count="1080">l</span>et version = String.sub str 4 4 in
-    <span data-count="1080">i</span>f String.equal version "\x01\x00\x00\x00" then <span data-count="1074">O</span>k ()
+    <span data-count="1084">l</span>et version = String.sub str 4 4 in
+    <span data-count="1084">i</span>f String.equal version "\x01\x00\x00\x00" then <span data-count="1078">O</span>k ()
     else <span data-count="6">p</span>arse_fail "unknown binary version"
 
 let check_section_id = function
-  | <span data-count="14163">'</span>\x00' .. '\x0D' -&gt; Ok ()
+  | <span data-count="14271">'</span>\x00' .. '\x0D' -&gt; Ok ()
   | <span data-count="6">c</span> -&gt; parse_fail "malformed section id %s" (Char.escape<span data-count="6">d</span> c)
 
 let section_parse input ~expected_id default section_content_parse =
-  <span data-count="15421">m</span>atch Input.get 0 input with
-  | <span data-count="14169">S</span>ome id when Char.equa<span data-count="14169">l</span> id expected_id -&gt;
-    <span data-count="4691">l</span>et* () = check_section_i<span data-count="4691">d</span> id in
-    <span data-count="4691">l</span>et* input = Input.sub_suffi<span data-count="4691">x</span> 1 input in
-    <span data-count="4691">l</span>et* () =
-      if Input.siz<span data-count="4691">e</span> input = 0 then <span data-count="1">p</span>arse_fai<span data-count="1">l</span> "unexpected end" else <span data-count="4690">O</span>k ()
+  <span data-count="15541">m</span>atch Input.get 0 input with
+  | <span data-count="14277">S</span>ome id when Char.equa<span data-count="14277">l</span> id expected_id -&gt;
+    <span data-count="4727">l</span>et* () = check_section_i<span data-count="4727">d</span> id in
+    <span data-count="4727">l</span>et* input = Input.sub_suffi<span data-count="4727">x</span> 1 input in
+    <span data-count="4727">l</span>et* () =
+      if Input.siz<span data-count="4727">e</span> input = 0 then <span data-count="1">p</span>arse_fai<span data-count="1">l</span> "unexpected end" else <span data-count="4726">O</span>k ()
     in
-    <span data-count="4690">l</span>et* size, input = read_U3<span data-count="4690">2</span> input in
-    <span data-count="4688">l</span>et* () =
-      if size &gt; Input.siz<span data-count="4688">e</span> input then <span data-count="3">p</span>arse_fai<span data-count="3">l</span> "length out of bounds"
-      else <span data-count="4685">O</span>k ()
+    <span data-count="4726">l</span>et* size, input = read_U3<span data-count="4726">2</span> input in
+    <span data-count="4724">l</span>et* () =
+      if size &gt; Input.siz<span data-count="4724">e</span> input then <span data-count="3">p</span>arse_fai<span data-count="3">l</span> "length out of bounds"
+      else <span data-count="4721">O</span>k ()
     in
-    <span data-count="4685">l</span>et* section_input = Input.sub_prefi<span data-count="4685">x</span> size input in
-    <span data-count="4685">l</span>et* next_input = Input.sub_suffi<span data-count="4685">x</span> size input in
-    <span data-count="4685">l</span>et* res, after_section_input = section_content_pars<span data-count="4685">e</span> section_input in
-    <span data-count="4053">i</span>f Input.siz<span data-count="4053">e</span> after_section_input &gt; 0 then
+    <span data-count="4721">l</span>et* section_input = Input.sub_prefi<span data-count="4721">x</span> size input in
+    <span data-count="4721">l</span>et* next_input = Input.sub_suffi<span data-count="4721">x</span> size input in
+    <span data-count="4721">l</span>et* res, after_section_input = section_content_pars<span data-count="4721">e</span> section_input in
+    <span data-count="4089">i</span>f Input.siz<span data-count="4089">e</span> after_section_input &gt; 0 then
       <span data-count="7">p</span>arse_fail "section size mismatch"
-    else <span data-count="4046">O</span>k (res, next_input)
-  | <span data-count="1252">N</span>one -&gt; Ok (default, input)
-  | <span data-count="9478">S</span>ome id -&gt;
-    let* () = check_section_i<span data-count="9478">d</span> id in
-    <span data-count="9472">O</span>k (default, input)
+    else <span data-count="4082">O</span>k (res, next_input)
+  | <span data-count="1264">N</span>one -&gt; Ok (default, input)
+  | <span data-count="9550">S</span>ome id -&gt;
+    let* () = check_section_i<span data-count="9550">d</span> id in
+    <span data-count="9544">O</span>k (default, input)
 
 let parse_utf8_name input =
-  <span data-count="4017">l</span>et* () =
-    if Input.siz<span data-count="4017">e</span> input = 0 then
+  <span data-count="4029">l</span>et* () =
+    if Input.siz<span data-count="4029">e</span> input = 0 then
       <span data-count="3">p</span>arse_fai<span data-count="3">l</span> "unexpected end of section or function"
-    else <span data-count="4014">O</span>k ()
+    else <span data-count="4026">O</span>k ()
   in
-  <span data-count="4014">l</span>et* name, input = read_byte<span data-count="4014">s</span> ~msg:"parse_utf8_name" input in
-  <span data-count="4008">l</span>et name = string_of_char_list name in
-  <span data-count="4008">l</span>et+ () = Wutf8.check_utf<span data-count="4008">8</span> name in
-  <span data-count="3480">(</span>name, input)
+  <span data-count="4026">l</span>et* name, input = read_byte<span data-count="4026">s</span> ~msg:"parse_utf8_name" input in
+  <span data-count="4020">l</span>et name = string_of_char_list name in
+  <span data-count="4020">l</span>et+ () = Wutf8.check_utf<span data-count="4020">8</span> name in
+  <span data-count="3492">(</span>name, input)
 
 let section_custom input =
-  <span data-count="8438">l</span>et consume_to_end x input =
-    <span data-count="858">l</span>et+ input = Input.su<span data-count="858">b</span> ~pos:0 ~len:0 input in
-    <span data-count="858">(</span>x, input)
+  <span data-count="8506">l</span>et consume_to_end x input =
+    <span data-count="870">l</span>et+ input = Input.su<span data-count="870">b</span> ~pos:0 ~len:0 input in
+    <span data-count="870">(</span>x, input)
   in
   section_parse input ~expected_id:'\x00' None @@ fun input -&gt;
-  <span data-count="1038">l</span>et* name, input = parse_utf8_nam<span data-count="1038">e</span> input in
-  <span data-count="858">l</span>et+ (), input = consume_to_en<span data-count="858">d</span> () input in
-  <span data-count="858">(</span>Some name, input)
+  <span data-count="1050">l</span>et* name, input = parse_utf8_nam<span data-count="1050">e</span> input in
+  <span data-count="870">l</span>et+ (), input = consume_to_en<span data-count="870">d</span> () input in
+  <span data-count="870">(</span>Some name, input)
 
 let read_storage_type input =
   <span data-count="0">l</span>et* b, input' = read_byt<span data-count="0">e</span> ~msg:"read_type" input in
@@ -5258,12 +5258,12 @@ let read_field_type input =
   <span data-count="0">O</span>k ((mut, st), input)
 
 let read_comp_type ?b input =
-  <span data-count="1763">l</span>et* fcttype, input =
+  <span data-count="1771">l</span>et* fcttype, input =
     match b with
-    | <span data-count="1763">S</span>ome b -&gt; Ok (b, input)
+    | <span data-count="1771">S</span>ome b -&gt; Ok (b, input)
     | <span data-count="0">N</span>one -&gt; read_byt<span data-count="0">e</span> ~msg:"read_type" input
   in
-  <span data-count="1763">m</span>atch fcttype with
+  <span data-count="1771">m</span>atch fcttype with
   | <span data-count="0">'</span>\x5E' -&gt;
     let+ ft, input = read_field_typ<span data-count="0">e</span> input in
     <span data-count="0">(</span>Def_array_t ft, input)
@@ -5276,27 +5276,27 @@ let read_comp_type ?b input =
         input
     in
     <span data-count="0">(</span>Def_struct_t ftl, input)
-  | <span data-count="1762">'</span>\x60' -&gt;
+  | <span data-count="1770">'</span>\x60' -&gt;
     let* params, input =
-      vector_no_i<span data-count="1762">d</span>
+      vector_no_i<span data-count="1770">d</span>
         (fun input -&gt;
-          <span data-count="2204">l</span>et+ vt, input = read_valtyp<span data-count="2204">e</span> input in
-          <span data-count="2203">(</span>(None, vt), input) )
+          <span data-count="2212">l</span>et+ vt, input = read_valtyp<span data-count="2212">e</span> input in
+          <span data-count="2211">(</span>(None, vt), input) )
         input
     in
-    <span data-count="1759">l</span>et+ results, input = read_valtype<span data-count="1759">s</span> input in
-    <span data-count="1757">(</span>Def_func_t (params, results), input)
+    <span data-count="1767">l</span>et+ results, input = read_valtype<span data-count="1767">s</span> input in
+    <span data-count="1765">(</span>Def_func_t (params, results), input)
   | <span data-count="1">_</span> -&gt;
     parse_fail "integer representation too long (read_type) %2x"
       (Char.cod<span data-count="1">e</span> fcttype)
 
 let read_sub_type ?b input =
-  <span data-count="1763">l</span>et* fcttype, input =
+  <span data-count="1771">l</span>et* fcttype, input =
     match b with
-    | <span data-count="1763">S</span>ome b -&gt; Ok (b, input)
+    | <span data-count="1771">S</span>ome b -&gt; Ok (b, input)
     | <span data-count="0">N</span>one -&gt; read_byt<span data-count="0">e</span> ~msg:"read_type" input
   in
-  <span data-count="1763">m</span>atch fcttype with
+  <span data-count="1771">m</span>atch fcttype with
   | <span data-count="0">'</span>\x4F' -&gt;
     let* ids, input = vector_no_i<span data-count="0">d</span> read_indice input in
     <span data-count="0">l</span>et+ ct, input = read_comp_typ<span data-count="0">e</span> input in
@@ -5305,13 +5305,13 @@ let read_sub_type ?b input =
     let* ids, input = vector_no_i<span data-count="0">d</span> read_indice input in
     <span data-count="0">l</span>et+ ct, input = read_comp_typ<span data-count="0">e</span> input in
     <span data-count="0">(</span>{ final = false; ids; ct }, input)
-  | <span data-count="1763">_</span> -&gt;
-    let+ ct, input = read_comp_typ<span data-count="1763">e</span> ~b:fcttype input in
-    <span data-count="1757">(</span>{ final = true; ids = []; ct }, input)
+  | <span data-count="1771">_</span> -&gt;
+    let+ ct, input = read_comp_typ<span data-count="1771">e</span> ~b:fcttype input in
+    <span data-count="1765">(</span>{ final = true; ids = []; ct }, input)
 
 let read_type _id input =
-  <span data-count="1763">l</span>et* fcttype, input = read_byt<span data-count="1763">e</span> ~msg:"read_type" input in
-  <span data-count="1763">m</span>atch fcttype with
+  <span data-count="1771">l</span>et* fcttype, input = read_byt<span data-count="1771">e</span> ~msg:"read_type" input in
+  <span data-count="1771">m</span>atch fcttype with
   | <span data-count="0">'</span>\x4E' -&gt;
     let+ stl, input =
       vector_no_i<span data-count="0">d</span>
@@ -5321,14 +5321,14 @@ let read_type _id input =
         input
     in
     <span data-count="0">(</span>Typedef.RecType stl, input)
-  | <span data-count="1763">_</span> -&gt;
-    let+ st, input = read_sub_typ<span data-count="1763">e</span> ~b:fcttype input in
-    <span data-count="1757">(</span>Typedef.SimpleType (None, st), input)
+  | <span data-count="1771">_</span> -&gt;
+    let+ st, input = read_sub_typ<span data-count="1771">e</span> ~b:fcttype input in
+    <span data-count="1765">(</span>Typedef.SimpleType (None, st), input)
 
 let read_global_type input =
-  <span data-count="307">l</span>et* val_type, input = read_valtyp<span data-count="307">e</span> input in
-  <span data-count="306">l</span>et+ mut, input = read_mu<span data-count="306">t</span> input in
-  <span data-count="302">(</span>(mut, val_type), input)
+  <span data-count="311">l</span>et* val_type, input = read_valtyp<span data-count="311">e</span> input in
+  <span data-count="310">l</span>et+ mut, input = read_mu<span data-count="310">t</span> input in
+  <span data-count="306">(</span>(mut, val_type), input)
 
 let read_import input =
   <span data-count="1579">l</span>et* modul, input = parse_utf8_nam<span data-count="1579">e</span> input in
@@ -5379,20 +5379,20 @@ let read_table input =
     <span data-count="207">(</span>(limits, ref_type, None), input)
 
 let read_memory input =
-  <span data-count="338">l</span>et+ limits, input = read_memory_limit<span data-count="338">s</span> input in
-  <span data-count="325">(</span>(None, limits), input)
+  <span data-count="342">l</span>et+ limits, input = read_memory_limit<span data-count="342">s</span> input in
+  <span data-count="329">(</span>(None, limits), input)
 
 let read_global types input =
-  <span data-count="305">l</span>et* typ, input = read_global_typ<span data-count="305">e</span> input in
-  <span data-count="302">l</span>et+ init, input = read_cons<span data-count="302">t</span> types input in
-  <span data-count="289">(</span>{ Global.typ; init; id = None }, input)
+  <span data-count="309">l</span>et* typ, input = read_global_typ<span data-count="309">e</span> input in
+  <span data-count="306">l</span>et+ init, input = read_cons<span data-count="306">t</span> types input in
+  <span data-count="293">(</span>{ Global.typ; init; id = None }, input)
 
 let read_export input =
-  <span data-count="638">l</span>et* name, input = read_byte<span data-count="638">s</span> ~msg:"read_export 1" input in
-  <span data-count="635">l</span>et name = string_of_char_list name in
-  <span data-count="635">l</span>et* export_typeidx, input = read_byt<span data-count="635">e</span> ~msg:"read_export 2" input in
-  <span data-count="635">l</span>et+ id, input = read_U3<span data-count="635">2</span> input in
-  <span data-count="633">(</span>(export_typeidx, { Export.id; name }), input)
+  <span data-count="646">l</span>et* name, input = read_byte<span data-count="646">s</span> ~msg:"read_export 1" input in
+  <span data-count="643">l</span>et name = string_of_char_list name in
+  <span data-count="643">l</span>et* export_typeidx, input = read_byt<span data-count="643">e</span> ~msg:"read_export 2" input in
+  <span data-count="643">l</span>et+ id, input = read_U3<span data-count="643">2</span> input in
+  <span data-count="641">(</span>(export_typeidx, { Export.id; name }), input)
 
 let read_elem_active types input =
   <span data-count="9">l</span>et* index, input = read_indic<span data-count="9">e</span> input in
@@ -5472,34 +5472,34 @@ let read_local input =
   <span data-count="2565">(</span>(n, t), input)
 
 let read_locals input =
-  <span data-count="3892">l</span>et* nts, input = vector_no_i<span data-count="3892">d</span> read_local input in
-  <span data-count="3890">l</span>et ns =
+  <span data-count="3900">l</span>et* nts, input = vector_no_i<span data-count="3900">d</span> read_local input in
+  <span data-count="3898">l</span>et ns =
     List.map (fun (n, _t) -&gt; <span data-count="2565">C</span>oncrete_i64.extend_i32_u @@ Int32.of_in<span data-count="2565">t</span> n) nts
   in
-  <span data-count="3890">l</span>et+ () =
-    if not @@ Int64.lt_<span data-count="3890">u</span> (List.fold_lef<span data-count="3890">t</span> Int64.add 0L ns) 0x1_0000_0000L then
+  <span data-count="3898">l</span>et+ () =
+    if not @@ Int64.lt_<span data-count="3898">u</span> (List.fold_lef<span data-count="3898">t</span> Int64.add 0L ns) 0x1_0000_0000L then
       <span data-count="2">p</span>arse_fai<span data-count="2">l</span> "too many locals"
-    else <span data-count="3888">O</span>k ()
+    else <span data-count="3896">O</span>k ()
   in
-  <span data-count="3888">l</span>et locals = List.map (fun (n, t) -&gt; <span data-count="2559">L</span>ist.init n (fun _i -&gt; <span data-count="8093">(</span>None, t))) nts in
-  <span data-count="3888">l</span>et locals = List.flatten locals in
-  <span data-count="3888">(</span>locals, input)
+  <span data-count="3896">l</span>et locals = List.map (fun (n, t) -&gt; <span data-count="2559">L</span>ist.init n (fun _i -&gt; <span data-count="8093">(</span>None, t))) nts in
+  <span data-count="3896">l</span>et locals = List.flatten locals in
+  <span data-count="3896">(</span>locals, input)
 
 let read_code types input =
-  <span data-count="3892">l</span>et* size, input = read_U3<span data-count="3892">2</span> input in
-  <span data-count="3892">l</span>et* code_input = Input.sub_prefi<span data-count="3892">x</span> size input in
-  <span data-count="3892">l</span>et* next_input = Input.sub_suffi<span data-count="3892">x</span> size input in
-  <span data-count="3892">l</span>et* locals, code_input = read_local<span data-count="3892">s</span> code_input in
-  <span data-count="3888">l</span>et* code, code_input = read_exp<span data-count="3888">r</span> types code_input in
-  <span data-count="3868">l</span>et* () =
-    if Input.siz<span data-count="3868">e</span> code_input = 0 &amp;&amp; <span data-count="3">I</span>nput.siz<span data-count="3">e</span> next_input = 0 then
+  <span data-count="3900">l</span>et* size, input = read_U3<span data-count="3900">2</span> input in
+  <span data-count="3900">l</span>et* code_input = Input.sub_prefi<span data-count="3900">x</span> size input in
+  <span data-count="3900">l</span>et* next_input = Input.sub_suffi<span data-count="3900">x</span> size input in
+  <span data-count="3900">l</span>et* locals, code_input = read_local<span data-count="3900">s</span> code_input in
+  <span data-count="3896">l</span>et* code, code_input = read_exp<span data-count="3896">r</span> types code_input in
+  <span data-count="3876">l</span>et* () =
+    if Input.siz<span data-count="3876">e</span> code_input = 0 &amp;&amp; <span data-count="3">I</span>nput.siz<span data-count="3">e</span> next_input = 0 then
       <span data-count="2">p</span>arse_fai<span data-count="2">l</span> "unexpected end of section or function"
-    else <span data-count="3866">O</span>k ()
+    else <span data-count="3874">O</span>k ()
   in
-  <span data-count="3866">l</span>et* code_input = check_end_opcod<span data-count="3866">e</span> code_input in
-  <span data-count="3865">i</span>f Input.siz<span data-count="3865">e</span> code_input &gt; 0 then
+  <span data-count="3874">l</span>et* code_input = check_end_opcod<span data-count="3874">e</span> code_input in
+  <span data-count="3873">i</span>f Input.siz<span data-count="3873">e</span> code_input &gt; 0 then
     <span data-count="0">p</span>arse_fail "unexpected end of section or function"
-  else <span data-count="3865">O</span>k ((locals, code), next_input)
+  else <span data-count="3873">O</span>k ((locals, code), next_input)
 
 (* TODO: merge Elem and Data modes ? *)
 let read_data_active types input =
@@ -5547,161 +5547,161 @@ let read_tag input =
   <span data-count="7">(</span>typeidx, input)
 
 let parse_many_custom_section input =
-  <span data-count="7580">l</span>et rec aux acc input =
-    <span data-count="8438">l</span>et* custom_section, input = section_custo<span data-count="8438">m</span> input in
-    <span data-count="8247">m</span>atch custom_section with
-    | <span data-count="7389">N</span>one -&gt; Ok (List.re<span data-count="7389">v</span> acc, input)
-    | <span data-count="858">S</span>ome _ as custom_section -&gt; aux (custom_section :: acc) input
+  <span data-count="7636">l</span>et rec aux acc input =
+    <span data-count="8506">l</span>et* custom_section, input = section_custo<span data-count="8506">m</span> input in
+    <span data-count="8315">m</span>atch custom_section with
+    | <span data-count="7445">N</span>one -&gt; Ok (List.re<span data-count="7445">v</span> acc, input)
+    | <span data-count="870">S</span>ome _ as custom_section -&gt; aux (custom_section :: acc) input
   in
   aux [] input
 
 let sections_iterate (input : Input.t) =
   (* Custom *)
-  <span data-count="1074">l</span>et* custom_sections, input = parse_many_custom_sectio<span data-count="1074">n</span> input in
+  <span data-count="1078">l</span>et* custom_sections, input = parse_many_custom_sectio<span data-count="1078">n</span> input in
 
   (* Type *)
-  <span data-count="883">l</span>et* type_defs, input =
-    section_pars<span data-count="883">e</span> input ~expected_id:'\x01' [] (vecto<span data-count="883">r</span> read_type)
+  <span data-count="887">l</span>et* type_defs, input =
+    section_pars<span data-count="887">e</span> input ~expected_id:'\x01' [] (vecto<span data-count="887">r</span> read_type)
   in
-  <span data-count="875">l</span>et type_defs = Array.of_list type_defs in
-  <span data-count="875">l</span>et types =
+  <span data-count="879">l</span>et type_defs = Array.of_list type_defs in
+  <span data-count="879">l</span>et types =
     let types =
       Array.fold_left
         (fun acc ty -&gt;
-          <span data-count="1756">m</span>atch ty with
-          | <span data-count="1756">T</span>ypedef.SimpleType (_, st) -&gt; st :: acc
+          <span data-count="1764">m</span>atch ty with
+          | <span data-count="1764">T</span>ypedef.SimpleType (_, st) -&gt; st :: acc
           | <span data-count="0">T</span>ypedef.RecType stl -&gt;
             List.fold_left (fun acc (_, st) -&gt; <span data-count="0">s</span>t :: acc) acc stl )
         [] type_defs
     in
-    <span data-count="875">A</span>rray.of_lis<span data-count="875">t</span> (List.re<span data-count="875">v</span> types)
+    <span data-count="879">A</span>rray.of_lis<span data-count="879">t</span> (List.re<span data-count="879">v</span> types)
   in
 
   (* Custom *)
-  let* custom_sections', input = parse_many_custom_sectio<span data-count="875">n</span> input in
-  <span data-count="875">l</span>et custom_sections = custom_sections @ custom_sections' in
+  let* custom_sections', input = parse_many_custom_sectio<span data-count="879">n</span> input in
+  <span data-count="879">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Imports *)
   let* import_section, input =
-    section_pars<span data-count="875">e</span> input ~expected_id:'\x02' [] (vector_no_i<span data-count="875">d</span> read_import)
+    section_pars<span data-count="879">e</span> input ~expected_id:'\x02' [] (vector_no_i<span data-count="879">d</span> read_import)
   in
 
   (* Custom *)
-  <span data-count="507">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="507">n</span> input in
-  <span data-count="507">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="511">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="511">n</span> input in
+  <span data-count="511">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Function *)
   let* function_section, input =
-    section_pars<span data-count="507">e</span> input ~expected_id:'\x03' [] (vector_no_i<span data-count="507">d</span> read_U32)
+    section_pars<span data-count="511">e</span> input ~expected_id:'\x03' [] (vector_no_i<span data-count="511">d</span> read_U32)
+  in
+
+  (* Custom *)
+  <span data-count="509">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="509">n</span> input in
+  <span data-count="509">l</span>et custom_sections = custom_sections @ custom_sections' in
+
+  (* Tables *)
+  let* table_section, input =
+    section_pars<span data-count="509">e</span> input ~expected_id:'\x04' [] (vector_no_i<span data-count="509">d</span> read_table)
   in
 
   (* Custom *)
   <span data-count="505">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="505">n</span> input in
   <span data-count="505">l</span>et custom_sections = custom_sections @ custom_sections' in
 
-  (* Tables *)
-  let* table_section, input =
-    section_pars<span data-count="505">e</span> input ~expected_id:'\x04' [] (vector_no_i<span data-count="505">d</span> read_table)
-  in
-
-  (* Custom *)
-  <span data-count="501">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="501">n</span> input in
-  <span data-count="501">l</span>et custom_sections = custom_sections @ custom_sections' in
-
   (* Memory *)
   let* memory_section, input =
-    section_pars<span data-count="501">e</span> input ~expected_id:'\x05' []
-      (vector_no_i<span data-count="501">d</span> (fun input -&gt; <span data-count="338">r</span>ead_memory input))
+    section_pars<span data-count="505">e</span> input ~expected_id:'\x05' []
+      (vector_no_i<span data-count="505">d</span> (fun input -&gt; <span data-count="342">r</span>ead_memory input))
   in
 
   (* Custom *)
-  <span data-count="488">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="488">n</span> input in
-  <span data-count="488">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="492">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="492">n</span> input in
+  <span data-count="492">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   let* tag_section, input =
-    section_pars<span data-count="488">e</span> input ~expected_id:'\x0D' [] (vector_no_i<span data-count="488">d</span> read_tag)
+    section_pars<span data-count="492">e</span> input ~expected_id:'\x0D' [] (vector_no_i<span data-count="492">d</span> read_tag)
   in
 
-  <span data-count="488">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="488">n</span> input in
-  <span data-count="488">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="492">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="492">n</span> input in
+  <span data-count="492">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Globals *)
   let* global_section, input =
-    section_pars<span data-count="488">e</span> input ~expected_id:'\x06' []
-      (vector_no_i<span data-count="488">d</span> (read_globa<span data-count="488">l</span> types))
+    section_pars<span data-count="492">e</span> input ~expected_id:'\x06' []
+      (vector_no_i<span data-count="492">d</span> (read_globa<span data-count="492">l</span> types))
   in
 
   (* Custom *)
-  <span data-count="471">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="471">n</span> input in
-  <span data-count="471">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="475">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="475">n</span> input in
+  <span data-count="475">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Exports *)
   let* export_section, input =
-    section_pars<span data-count="471">e</span> input ~expected_id:'\x07' [] (vector_no_i<span data-count="471">d</span> read_export)
+    section_pars<span data-count="475">e</span> input ~expected_id:'\x07' [] (vector_no_i<span data-count="475">d</span> read_export)
   in
 
   (* Custom *)
-  <span data-count="465">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="465">n</span> input in
-  <span data-count="465">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="469">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="469">n</span> input in
+  <span data-count="469">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Start *)
   let* start_section, input =
-    section_parse input ~expected_id:'\x08' Non<span data-count="465">e</span> @@ fun input -&gt;
+    section_parse input ~expected_id:'\x08' Non<span data-count="469">e</span> @@ fun input -&gt;
     <span data-count="32">l</span>et+ idx_start_func, input = read_U3<span data-count="32">2</span> input in
     <span data-count="32">(</span>Some idx_start_func, input)
   in
 
   (* Custom *)
-  <span data-count="465">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="465">n</span> input in
-  <span data-count="465">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="469">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="469">n</span> input in
+  <span data-count="469">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Elements *)
   let* element_section, input =
-    section_parse input ~expected_id:'\x09' [<span data-count="465">]</span>
-    @@ vector_no_i<span data-count="465">d</span> (read_elemen<span data-count="465">t</span> types)
+    section_parse input ~expected_id:'\x09' [<span data-count="469">]</span>
+    @@ vector_no_i<span data-count="469">d</span> (read_elemen<span data-count="469">t</span> types)
   in
 
   (* Custom *)
-  <span data-count="458">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="458">n</span> input in
-  <span data-count="458">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="462">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="462">n</span> input in
+  <span data-count="462">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Data_count *)
   let* data_count_section, input =
-    section_parse input ~expected_id:'\x0C' Non<span data-count="458">e</span> @@ fun input -&gt;
+    section_parse input ~expected_id:'\x0C' Non<span data-count="462">e</span> @@ fun input -&gt;
     <span data-count="35">l</span>et+ i, input = read_U3<span data-count="35">2</span> input in
     <span data-count="35">(</span>Some i, input)
   in
 
   (* Custom *)
-  <span data-count="458">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="458">n</span> input in
-  <span data-count="458">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="462">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="462">n</span> input in
+  <span data-count="462">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Code *)
   let* code_section, input =
-    section_pars<span data-count="458">e</span> input ~expected_id:'\x0A' [] (vector_no_i<span data-count="458">d</span> (read_cod<span data-count="458">e</span> types))
+    section_pars<span data-count="462">e</span> input ~expected_id:'\x0A' [] (vector_no_i<span data-count="462">d</span> (read_cod<span data-count="462">e</span> types))
   in
 
-  <span data-count="429">l</span>et* () =
-    if List.compare_length<span data-count="429">s</span> function_section code_section &lt;&gt; 0 then
+  <span data-count="433">l</span>et* () =
+    if List.compare_length<span data-count="433">s</span> function_section code_section &lt;&gt; 0 then
       <span data-count="10">p</span>arse_fai<span data-count="10">l</span> "function and code section have inconsistent lengths"
-    else <span data-count="419">O</span>k ()
+    else <span data-count="423">O</span>k ()
   in
 
   (* Custom *)
-  <span data-count="419">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="419">n</span> input in
-  <span data-count="419">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="423">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="423">n</span> input in
+  <span data-count="423">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   (* Data *)
   let+ data, input =
-    section_pars<span data-count="419">e</span> input ~expected_id:'\x0B' [] (vector_no_i<span data-count="419">d</span> (read_dat<span data-count="419">a</span> types))
+    section_pars<span data-count="423">e</span> input ~expected_id:'\x0B' [] (vector_no_i<span data-count="423">d</span> (read_dat<span data-count="423">a</span> types))
   in
 
   (* Data *)
-  <span data-count="413">l</span>et data = Array.of_list data in
+  <span data-count="417">l</span>et data = Array.of_list data in
 
-  <span data-count="413">l</span>et* () =
-    match (Array.lengt<span data-count="413">h</span> data, data_count_section) with
-    | <span data-count="147">0</span>, None -&gt; Ok ()
+  <span data-count="417">l</span>et* () =
+    match (Array.lengt<span data-count="417">h</span> data, data_count_section) with
+    | <span data-count="151">0</span>, None -&gt; Ok ()
     | <span data-count="231">_</span>data_len, None -&gt;
       let code_use_dataidx = ref false in
       let f_iter = <span data-count="192190">f</span>unction
@@ -5721,18 +5721,18 @@ let sections_iterate (input : Input.t) =
   in
 
   (* Custom *)
-  <span data-count="406">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="406">n</span> input in
-  <span data-count="406">l</span>et custom_sections = custom_sections @ custom_sections' in
+  <span data-count="410">l</span>et* custom_sections', input = parse_many_custom_sectio<span data-count="410">n</span> input in
+  <span data-count="410">l</span>et custom_sections = custom_sections @ custom_sections' in
 
   let+ () =
-    if not @@ Input.is_empt<span data-count="406">y</span> input then <span data-count="16">p</span>arse_fai<span data-count="16">l</span> "malformed section id"
-    else <span data-count="390">O</span>k ()
+    if not @@ Input.is_empt<span data-count="410">y</span> input then <span data-count="16">p</span>arse_fai<span data-count="16">l</span> "malformed section id"
+    else <span data-count="394">O</span>k ()
   in
 
   (* Memories *)
-  <span data-count="390">l</span>et mem =
-    let local = List.map (fun mem -&gt; <span data-count="295">O</span>rigin.Local mem) memory_section in
-    <span data-count="390">l</span>et imported =
+  <span data-count="394">l</span>et mem =
+    let local = List.map (fun mem -&gt; <span data-count="299">O</span>rigin.Local mem) memory_section in
+    <span data-count="394">l</span>et imported =
       List.filter_map
         (function
           | <span data-count="0">m</span>odul_name, name, Mem typ -&gt;
@@ -5741,13 +5741,13 @@ let sections_iterate (input : Input.t) =
           | <span data-count="1210">_</span>not_a_memory_import -&gt; None )
         import_section
     in
-    <span data-count="390">A</span>rray.of_lis<span data-count="390">t</span> (imported @ local)
+    <span data-count="394">A</span>rray.of_lis<span data-count="394">t</span> (imported @ local)
   in
 
   (* Globals *)
   let global =
-    let local = List.map (fun g -&gt; <span data-count="287">O</span>rigin.Local g) global_section in
-    <span data-count="390">l</span>et imported =
+    let local = List.map (fun g -&gt; <span data-count="291">O</span>rigin.Local g) global_section in
+    <span data-count="394">l</span>et imported =
       List.filter_map
         (function
           | <span data-count="0">m</span>odul_name, name, Global (mut, typ) -&gt;
@@ -5757,7 +5757,7 @@ let sections_iterate (input : Input.t) =
           | <span data-count="1210">_</span>not_a_global_import -&gt; None )
         import_section
     in
-    <span data-count="390">A</span>rray.of_lis<span data-count="390">t</span> (imported @ local)
+    <span data-count="394">A</span>rray.of_lis<span data-count="394">t</span> (imported @ local)
   in
 
   (* Functions *)
@@ -5765,15 +5765,15 @@ let sections_iterate (input : Input.t) =
     let local =
       List.map2
         (fun typeidx (locals, body) -&gt;
-          <span data-count="3858">O</span>rigin.Local
-            { Func.type_f = block_type_of_sub_typ<span data-count="3858">e</span> types.(typeidx)
+          <span data-count="3866">O</span>rigin.Local
+            { Func.type_f = block_type_of_sub_typ<span data-count="3866">e</span> types.(typeidx)
             ; locals
             ; body
             ; id = None
             } )
         function_section code_section
     in
-    <span data-count="390">l</span>et imported =
+    <span data-count="394">l</span>et imported =
       List.filter_map
         (function
           | <span data-count="1210">m</span>odul_name, name, Func idx -&gt;
@@ -5783,7 +5783,7 @@ let sections_iterate (input : Input.t) =
           | <span data-count="0">_</span>not_a_function_import -&gt; None )
         import_section
     in
-    <span data-count="390">A</span>rray.of_lis<span data-count="390">t</span> (imported @ local)
+    <span data-count="394">A</span>rray.of_lis<span data-count="394">t</span> (imported @ local)
   in
 
   (* Tables *)
@@ -5794,7 +5794,7 @@ let sections_iterate (input : Input.t) =
           <span data-count="208">O</span>rigin.Local Table.{ id = None; typ = (limits, ref_type); init } )
         table_section
     in
-    <span data-count="390">l</span>et imported =
+    <span data-count="394">l</span>et imported =
       List.filter_map
         (function
           | <span data-count="0">m</span>odul_name, name, Table (limits, ref_type, _) -&gt;
@@ -5804,14 +5804,14 @@ let sections_iterate (input : Input.t) =
           | <span data-count="1210">_</span>not_a_table_import -&gt; None )
         import_section
     in
-    <span data-count="390">A</span>rray.of_lis<span data-count="390">t</span> (imported @ local)
+    <span data-count="394">A</span>rray.of_lis<span data-count="394">t</span> (imported @ local)
   in
 
   (* Elems *)
   let elem = Array.of_list element_section in
 
   (* Tags *)
-  <span data-count="390">l</span>et tag =
+  <span data-count="394">l</span>et tag =
     let local =
       List.map
         (fun typeidx -&gt;
@@ -5819,7 +5819,7 @@ let sections_iterate (input : Input.t) =
             { Tag.typ = block_type_of_sub_typ<span data-count="7">e</span> types.(typeidx); id = None } )
         tag_section
     in
-    <span data-count="390">l</span>et imported =
+    <span data-count="394">l</span>et imported =
       List.filter_map
         (function
           | <span data-count="0">m</span>odul_name, name, Tag idx -&gt;
@@ -5829,48 +5829,48 @@ let sections_iterate (input : Input.t) =
           | <span data-count="1210">_</span> -&gt; None )
         import_section
     in
-    <span data-count="390">A</span>rray.of_lis<span data-count="390">t</span> (imported @ local)
+    <span data-count="394">A</span>rray.of_lis<span data-count="394">t</span> (imported @ local)
   in
 
   (* Exports *)
   (* We use an intermediate stack because the values are in reverse order *)
-  let module Stack = Prelude.Stack in
+  let module Stack = Stdlib.Stack in
   let global_exports = Stack.create () in
-  <span data-count="390">l</span>et mem_exports = Stack.create () in
-  <span data-count="390">l</span>et table_exports = Stack.create () in
-  <span data-count="390">l</span>et func_exports = Stack.create () in
-  <span data-count="390">l</span>et tag_exports = Stack.create () in
-  <span data-count="390">L</span>ist.iter
+  <span data-count="394">l</span>et mem_exports = Stack.create () in
+  <span data-count="394">l</span>et table_exports = Stack.create () in
+  <span data-count="394">l</span>et func_exports = Stack.create () in
+  <span data-count="394">l</span>et tag_exports = Stack.create () in
+  <span data-count="394">L</span>ist.iter
     (fun (export_typeidx, export) -&gt;
-      <span data-count="631">m</span>atch export_typeidx with
-      | <span data-count="368">'</span>\x00' -&gt; Stack.push export func_exports
+      <span data-count="639">m</span>atch export_typeidx with
+      | <span data-count="372">'</span>\x00' -&gt; Stack.push export func_exports
       | <span data-count="0">'</span>\x01' -&gt; Stack.push export table_exports
-      | <span data-count="263">'</span>\x02' -&gt; Stack.push export mem_exports
+      | <span data-count="267">'</span>\x02' -&gt; Stack.push export mem_exports
       | <span data-count="0">'</span>\x03' -&gt; Stack.push export global_exports
       | <span data-count="0">'</span>\x04' -&gt; Stack.push export tag_exports
       | <span data-count="0">_</span> -&gt; Fmt.failwith "read_exportdesc error" )
     export_section;
-  <span data-count="390">l</span>et stack_to_array s =
-    <span data-count="1950">A</span>rray.init (Stack.lengt<span data-count="1950">h</span> s) (fun _i -&gt;
-      <span data-count="631">m</span>atch Stack.pop_opt s with <span data-count="631">S</span>ome v -&gt; v | None -&gt; assert false )
+  <span data-count="394">l</span>et stack_to_array s =
+    <span data-count="1970">A</span>rray.init (Stack.lengt<span data-count="1970">h</span> s) (fun _i -&gt;
+      <span data-count="639">m</span>atch Stack.pop_opt s with <span data-count="639">S</span>ome v -&gt; v | None -&gt; assert false )
   in
   let exports =
-    { Module.Exports.func = stack_to_arra<span data-count="390">y</span> func_exports
-    ; table = stack_to_arra<span data-count="390">y</span> table_exports
-    ; mem = stack_to_arra<span data-count="390">y</span> mem_exports
-    ; global = stack_to_arra<span data-count="390">y</span> global_exports
-    ; tag = stack_to_arra<span data-count="390">y</span> tag_exports
+    { Module.Exports.func = stack_to_arra<span data-count="394">y</span> func_exports
+    ; table = stack_to_arra<span data-count="394">y</span> table_exports
+    ; mem = stack_to_arra<span data-count="394">y</span> mem_exports
+    ; global = stack_to_arra<span data-count="394">y</span> global_exports
+    ; tag = stack_to_arra<span data-count="394">y</span> tag_exports
     }
   in
 
   (* Custom *)
   let custom =
     List.filter_map
-      (Option.ma<span data-count="390">p</span> (fun x -&gt; <span data-count="856">C</span>ustom.Uninterpreted x))
+      (Option.ma<span data-count="394">p</span> (fun x -&gt; <span data-count="868">C</span>ustom.Uninterpreted x))
       custom_sections
   in
 
-  <span data-count="390">{</span> Module.id = None
+  <span data-count="394">{</span> Module.id = None
   ; type_defs
   ; types
   ; global
@@ -5886,21 +5886,21 @@ let sections_iterate (input : Input.t) =
   }
 
 let from_string content =
-  <span data-count="1102">l</span>et* () = magic_chec<span data-count="1102">k</span> content in
-  <span data-count="1083">l</span>et* () = version_chec<span data-count="1083">k</span> content in
-  <span data-count="1074">l</span>et* input = Input.of_string content |&gt; <span data-count="1074">I</span>nput.sub_suffi<span data-count="1074">x</span> 8 in
-  <span data-count="1074">l</span>et* m = sections_iterat<span data-count="1074">e</span> input in
-  <span data-count="413">m</span>
+  <span data-count="1106">l</span>et* () = magic_chec<span data-count="1106">k</span> content in
+  <span data-count="1087">l</span>et* () = version_chec<span data-count="1087">k</span> content in
+  <span data-count="1078">l</span>et* input = Input.of_string content |&gt; <span data-count="1078">I</span>nput.sub_suffi<span data-count="1078">x</span> 8 in
+  <span data-count="1078">l</span>et* m = sections_iterat<span data-count="1078">e</span> input in
+  <span data-count="417">m</span>
 
 let from_channel chan =
-  <span data-count="293">l</span>et content = In_channel.input_all chan in
-  <span data-count="293">f</span>rom_string content
+  <span data-count="297">l</span>et content = In_channel.input_all chan in
+  <span data-count="297">f</span>rom_string content
 
 let from_file (filename : Fpath.t) =
-  <span data-count="293">l</span>et* res =
-    Bos.OS.File.with_i<span data-count="293">c</span> filename (fun chan () -&gt; <span data-count="293">f</span>rom_channel chan) ()
+  <span data-count="297">l</span>et* res =
+    Bos.OS.File.with_i<span data-count="297">c</span> filename (fun chan () -&gt; <span data-count="297">f</span>rom_channel chan) ()
   in
-  <span data-count="293">r</span>es
+  <span data-count="297">r</span>es
 </code></pre>
       </div>
     </div>

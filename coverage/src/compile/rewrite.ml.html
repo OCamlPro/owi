@@ -2258,72 +2258,72 @@ open Syntax
 
 let rewrite_heap_type (assigned : Assigned.t) (ht : Text.heap_type) :
   Binary.heap_type Result.t =
-  <span data-count="4374">m</span>atch ht with
-  | <span data-count="1274">T</span>ext.TypeUse id -&gt;
-    let* id = Assigned.find_typ<span data-count="1274">e</span> assigned id in
-    <span data-count="1274">O</span>k (Binary.TypeUse id)
+  <span data-count="4411">m</span>atch ht with
+  | <span data-count="1283">T</span>ext.TypeUse id -&gt;
+    let* id = Assigned.find_typ<span data-count="1283">e</span> assigned id in
+    <span data-count="1283">O</span>k (Binary.TypeUse id)
   | <span data-count="228">A</span>ny_ht -&gt; Ok Any_ht
   | <span data-count="8">E</span>q_ht -&gt; Ok Eq_ht
   | <span data-count="39">I</span>31_ht -&gt; Ok I31_ht
   | <span data-count="211">S</span>truct_ht -&gt; Ok Struct_ht
   | <span data-count="32">A</span>rray_ht -&gt; Ok Array_ht
   | <span data-count="35">N</span>one_ht -&gt; Ok None_ht
-  | <span data-count="2152">F</span>unc_ht -&gt; Ok Func_ht
+  | <span data-count="2176">F</span>unc_ht -&gt; Ok Func_ht
   | <span data-count="25">N</span>oFunc_ht -&gt; Ok NoFunc_ht
   | <span data-count="77">E</span>xn_ht -&gt; Ok Exn_ht
   | <span data-count="7">N</span>oExn_ht -&gt; Ok NoExn_ht
-  | <span data-count="263">E</span>xtern_ht -&gt; Ok Extern_ht
+  | <span data-count="267">E</span>xtern_ht -&gt; Ok Extern_ht
   | <span data-count="23">N</span>oExtern_ht -&gt; Ok NoExtern_ht
 
 let rewrite_val_type (assigned : Assigned.t) (vt : Text.val_type) :
   Binary.val_type Result.t =
-  <span data-count="36930">m</span>atch vt with
-  | <span data-count="1776">T</span>ext.Ref_type (n, ht) -&gt;
-    let* ht = rewrite_heap_typ<span data-count="1776">e</span> assigned ht in
-    <span data-count="1776">O</span>k (Binary.Ref_type (n, ht))
-  | <span data-count="35154">N</span>um_type nt -&gt; Ok (Num_type nt)
+  <span data-count="36992">m</span>atch vt with
+  | <span data-count="1778">T</span>ext.Ref_type (n, ht) -&gt;
+    let* ht = rewrite_heap_typ<span data-count="1778">e</span> assigned ht in
+    <span data-count="1778">O</span>k (Binary.Ref_type (n, ht))
+  | <span data-count="35214">N</span>um_type nt -&gt; Ok (Num_type nt)
 
 let rewrite_func_type (assigned : Assigned.t) ((param, res) : Text.func_type) :
   Binary.func_type Result.t =
-  <span data-count="27560">l</span>et* param' =
-    list_ma<span data-count="27560">p</span>
+  <span data-count="27619">l</span>et* param' =
+    list_ma<span data-count="27619">p</span>
       (fun (n, vt) -&gt;
-        <span data-count="15154">l</span>et* vt = rewrite_val_typ<span data-count="15154">e</span> assigned vt in
-        <span data-count="15154">O</span>k (n, vt) )
+        <span data-count="15178">l</span>et* vt = rewrite_val_typ<span data-count="15178">e</span> assigned vt in
+        <span data-count="15178">O</span>k (n, vt) )
       param
   in
-  <span data-count="27560">l</span>et* res' = list_ma<span data-count="27560">p</span> (rewrite_val_typ<span data-count="27560">e</span> assigned) res in
-  <span data-count="27560">O</span>k (param', res')
+  <span data-count="27619">l</span>et* res' = list_ma<span data-count="27619">p</span> (rewrite_val_typ<span data-count="27619">e</span> assigned) res in
+  <span data-count="27619">O</span>k (param', res')
 
 let rewrite_block_type (assigned : Assigned.t) (block_type : Text.block_type) :
   (Text.param list * Binary.block_type) Result.t =
-  <span data-count="17699">m</span>atch block_type with
-  | <span data-count="711">B</span>t_ind id -&gt;
-    let* idx = Assigned.find_typ<span data-count="711">e</span> assigned id in
-    <span data-count="711">l</span>et* ((params, _) as t) =
+  <span data-count="17723">m</span>atch block_type with
+  | <span data-count="718">B</span>t_ind id -&gt;
+    let* idx = Assigned.find_typ<span data-count="718">e</span> assigned id in
+    <span data-count="718">l</span>et* ((params, _) as t) =
       match Assigned.get_func_type assigned idx with
       | <span data-count="11">N</span>one -&gt; Error (`Unknown_type id)
-      | <span data-count="700">S</span>ome v -&gt; Ok v
+      | <span data-count="707">S</span>ome v -&gt; Ok v
     in
-    <span data-count="700">l</span>et* t = rewrite_func_typ<span data-count="700">e</span> assigned t in
-    <span data-count="700">O</span>k (params, (Some idx, t))
-  | <span data-count="16988">B</span>t_raw (_, ((params, _) as func_type)) -&gt;
+    <span data-count="707">l</span>et* t = rewrite_func_typ<span data-count="707">e</span> assigned t in
+    <span data-count="707">O</span>k (params, (Some idx, t))
+  | <span data-count="17005">B</span>t_raw (_, ((params, _) as func_type)) -&gt;
     let idx = Assigned.find_raw_func_type assigned func_type in
-    <span data-count="16988">l</span>et* func_type = rewrite_func_typ<span data-count="16988">e</span> assigned func_type in
-    <span data-count="16988">O</span>k (params, (Some idx, func_type))
+    <span data-count="17005">l</span>et* func_type = rewrite_func_typ<span data-count="17005">e</span> assigned func_type in
+    <span data-count="17005">O</span>k (params, (Some idx, func_type))
 
 let rewrite_memarg ({ offset; align } : Text.memarg) : Binary.memarg Result.t =
-  <span data-count="4483">l</span>et* offset =
+  <span data-count="4488">l</span>et* offset =
     match offset with
-    | <span data-count="1948">N</span>one -&gt; Ok Int64.zero
+    | <span data-count="1953">N</span>one -&gt; Ok Int64.zero
     | <span data-count="2535">S</span>ome offset -&gt; (
       match Int64.of_string offset with
       | <span data-count="0">N</span>one -&gt; Error (`Msg "offset")
       | <span data-count="2535">S</span>ome n -&gt; Ok n )
   in
-  <span data-count="4483">l</span>et+ align =
+  <span data-count="4488">l</span>et+ align =
     match align with
-    | <span data-count="1873">N</span>one -&gt; Ok Int32.zero
+    | <span data-count="1878">N</span>one -&gt; Ok Int32.zero
     | <span data-count="2610">S</span>ome align -&gt; (
       match Int32.of_string align with
       | <span data-count="1">N</span>one -&gt; Error `Alignment_too_large
@@ -2332,15 +2332,15 @@ let rewrite_memarg ({ offset; align } : Text.memarg) : Binary.memarg Result.t =
           <span data-count="0">E</span>rror `Alignment_too_large
         else <span data-count="2609">O</span>k (Int32.di<span data-count="2609">v</span> n 2l) )
   in
-  <span data-count="4482">B</span>inary.{ offset; align }
+  <span data-count="4487">B</span>inary.{ offset; align }
 
 let rewrite_i32_instr assigned : Text.i32_instr -&gt; Binary.i32_instr Result.t =
   function
-  | <span data-count="13769">C</span>onst i -&gt; Ok (Binary.Const i : Binary.i32_instr)
+  | <span data-count="13806">C</span>onst i -&gt; Ok (Binary.Const i : Binary.i32_instr)
   | <span data-count="8">C</span>lz -&gt; Ok Clz
   | <span data-count="57">C</span>tz -&gt; Ok Ctz
   | <span data-count="4">P</span>opcnt -&gt; Ok Popcnt
-  | <span data-count="458">A</span>dd -&gt; Ok Add
+  | <span data-count="459">A</span>dd -&gt; Ok Add
   | <span data-count="90">S</span>ub -&gt; Ok Sub
   | <span data-count="112">M</span>ul -&gt; Ok Mul
   | <span data-count="33">D</span>iv_s -&gt; Ok Div_s
@@ -2382,10 +2382,10 @@ let rewrite_i32_instr assigned : Text.i32_instr -&gt; Binary.i32_instr Result.t 
     let* memarg = rewrite_memar<span data-count="34">g</span> memarg in
     <span data-count="34">l</span>et+ indice = Assigned.find_memor<span data-count="34">y</span> assigned indice in
     <span data-count="34">(</span>Load8_s (indice, memarg) : Binary.i32_instr)
-  | <span data-count="109">L</span>oad8_u (indice, memarg) -&gt;
-    let* memarg = rewrite_memar<span data-count="109">g</span> memarg in
-    <span data-count="109">l</span>et+ indice = Assigned.find_memor<span data-count="109">y</span> assigned indice in
-    <span data-count="109">(</span>Load8_u (indice, memarg) : Binary.i32_instr)
+  | <span data-count="114">L</span>oad8_u (indice, memarg) -&gt;
+    let* memarg = rewrite_memar<span data-count="114">g</span> memarg in
+    <span data-count="114">l</span>et+ indice = Assigned.find_memor<span data-count="114">y</span> assigned indice in
+    <span data-count="114">(</span>Load8_u (indice, memarg) : Binary.i32_instr)
   | <span data-count="27">L</span>oad16_s (indice, memarg) -&gt;
     let* memarg = rewrite_memar<span data-count="27">g</span> memarg in
     <span data-count="27">l</span>et+ indice = Assigned.find_memor<span data-count="27">y</span> assigned indice in
@@ -2671,14 +2671,14 @@ let rewrite_v128_instr assigned : Text.v128_instr -&gt; Binary.v128_instr Result
 
 let rewrite_ref_instr assigned : Text.ref_instr -&gt; Binary.ref_instr Result.t =
   function
-  | <span data-count="218">N</span>ull heap_type -&gt;
-    let+ heap_type = rewrite_heap_typ<span data-count="218">e</span> assigned heap_type in
-    <span data-count="218">B</span>inary.Null heap_type
+  | <span data-count="219">N</span>ull heap_type -&gt;
+    let+ heap_type = rewrite_heap_typ<span data-count="219">e</span> assigned heap_type in
+    <span data-count="219">B</span>inary.Null heap_type
   | <span data-count="28">I</span>s_null -&gt; Ok Binary.Is_null
   | <span data-count="16">A</span>s_non_null -&gt; Ok Binary.As_non_null
-  | <span data-count="2492">F</span>unc indice -&gt;
-    let+ indice = Assigned.find_fun<span data-count="2492">c</span> assigned indice in
-    <span data-count="2492">B</span>inary.Func indice
+  | <span data-count="2506">F</span>unc indice -&gt;
+    let+ indice = Assigned.find_fun<span data-count="2506">c</span> assigned indice in
+    <span data-count="2506">B</span>inary.Func indice
   | <span data-count="11">E</span>q -&gt; Ok Eq
   | <span data-count="157">T</span>est (n, ht) -&gt;
     let+ ht = rewrite_heap_typ<span data-count="157">e</span> assigned ht in
@@ -2692,9 +2692,9 @@ let rewrite_global_instr assigned :
   | <span data-count="137">S</span>et id -&gt;
     let+ idx = Assigned.find_globa<span data-count="137">l</span> assigned id in
     <span data-count="137">(</span>Set idx : Binary.global_instr)
-  | <span data-count="465">G</span>et id -&gt;
-    let+ idx = Assigned.find_globa<span data-count="465">l</span> assigned id in
-    <span data-count="465">(</span>Get idx : Binary.global_instr)
+  | <span data-count="467">G</span>et id -&gt;
+    let+ idx = Assigned.find_globa<span data-count="467">l</span> assigned id in
+    <span data-count="467">(</span>Get idx : Binary.global_instr)
 
 let rewrite_table_instr assigned :
   Text.table_instr -&gt; Binary.table_instr Result.t = function
@@ -2744,9 +2744,9 @@ let rewrite_memory_instr assigned :
   | <span data-count="186">F</span>ill indice -&gt;
     let+ indice = Assigned.find_memor<span data-count="186">y</span> assigned indice in
     <span data-count="186">(</span>Binary.Fill indice : Binary.memory_instr)
-  | <span data-count="73">G</span>row indice -&gt;
-    let+ indice = Assigned.find_memor<span data-count="73">y</span> assigned indice in
-    <span data-count="73">B</span>inary.Grow indice
+  | <span data-count="74">G</span>row indice -&gt;
+    let+ indice = Assigned.find_memor<span data-count="74">y</span> assigned indice in
+    <span data-count="74">B</span>inary.Grow indice
 
 let rewrite_data_instr assigned : Text.data_instr -&gt; Binary.data_instr Result.t
     = function
@@ -2757,7 +2757,7 @@ let rewrite_data_instr assigned : Text.data_instr -&gt; Binary.data_instr Result
 let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
   (iexpr : Text.expr) : Binary.expr Annotated.t Result.t =
   (* block_ids handling *)
-  <span data-count="15897">l</span>et block_id_to_raw (loop_count, block_ids) id =
+  <span data-count="15960">l</span>et block_id_to_raw (loop_count, block_ids) id =
     <span data-count="34591">l</span>et* id =
       match id with
       | <span data-count="533">T</span>ext.Text id -&gt;
@@ -2788,22 +2788,22 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
   let seen_locals = Hashtbl.create 64 in
 
   (* Fill locals *)
-  <span data-count="15897">l</span>et* (_ : int) =
-    list_fold_lef<span data-count="15897">t</span>
+  <span data-count="15960">l</span>et* (_ : int) =
+    list_fold_lef<span data-count="15960">t</span>
       (fun next_free_int ((name, _type) : Text.param) -&gt;
-        <span data-count="7795">m</span>atch name with
-        | <span data-count="4641">N</span>one -&gt; Ok (next_free_int + 1)
-        | <span data-count="3154">S</span>ome name -&gt;
+        <span data-count="7802">m</span>atch name with
+        | <span data-count="4644">N</span>one -&gt; Ok (next_free_int + 1)
+        | <span data-count="3158">S</span>ome name -&gt;
           if Hashtbl.mem seen_locals name then <span data-count="3">E</span>rror (`Duplicate_local name)
-          else <span data-count="3151">b</span>egin
+          else <span data-count="3155">b</span>egin
             Hashtbl.add seen_locals name next_free_int;
-            <span data-count="3151">O</span>k (next_free_int + 1)
+            <span data-count="3155">O</span>k (next_free_int + 1)
           end )
       0 locals
   in
 
-  <span data-count="15894">l</span>et find_local : Text.indice -&gt; Binary.indice = function
-    | <span data-count="5776">R</span>aw i -&gt; i
+  <span data-count="15957">l</span>et find_local : Text.indice -&gt; Binary.indice = function
+    | <span data-count="5780">R</span>aw i -&gt; i
     | <span data-count="4596">T</span>ext name -&gt; (
       match Hashtbl.find_opt seen_locals name with
       | <span data-count="4596">S</span>ome id -&gt; id
@@ -2814,9 +2814,9 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
     | <span data-count="2063">S</span>et id -&gt;
       let id = find_local id in
       <span data-count="2063">S</span>et id
-    | <span data-count="8032">G</span>et id -&gt;
+    | <span data-count="8036">G</span>et id -&gt;
       let id = find_local id in
-      <span data-count="8032">G</span>et id
+      <span data-count="8036">G</span>et id
     | <span data-count="277">T</span>ee id -&gt;
       let id = find_local id in
       <span data-count="277">T</span>ee id
@@ -2899,9 +2899,9 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
 
   let rec rewrite_instr (loop_count, block_ids) :
     Text.instr -&gt; Binary.instr Result.t = function
-    | <span data-count="16189">T</span>ext.I32 i -&gt;
-      let+ i = rewrite_i32_inst<span data-count="16189">r</span> assigned i in
-      <span data-count="16188">B</span>inary.Simple (I32 i)
+    | <span data-count="16232">T</span>ext.I32 i -&gt;
+      let+ i = rewrite_i32_inst<span data-count="16232">r</span> assigned i in
+      <span data-count="16231">B</span>inary.Simple (I32 i)
     | <span data-count="4600">I</span>64 i -&gt;
       let+ i = rewrite_i64_inst<span data-count="4600">r</span> assigned i in
       <span data-count="4600">B</span>inary.Simple (I64 i)
@@ -2920,24 +2920,24 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
     | <span data-count="157">I</span>64x2 i -&gt; Ok (Simple (I64x2 i))
     | <span data-count="255">F</span>32x4 i -&gt; Ok (Simple (F32x4 i))
     | <span data-count="259">F</span>64x2 i -&gt; Ok (Simple (F64x2 i))
-    | <span data-count="3009">R</span>ef i -&gt;
-      let+ i = rewrite_ref_inst<span data-count="3009">r</span> assigned i in
-      <span data-count="3009">B</span>inary.Simple (Ref i)
-    | <span data-count="10372">L</span>ocal i -&gt;
+    | <span data-count="3024">R</span>ef i -&gt;
+      let+ i = rewrite_ref_inst<span data-count="3024">r</span> assigned i in
+      <span data-count="3024">B</span>inary.Simple (Ref i)
+    | <span data-count="10376">L</span>ocal i -&gt;
       let i = rewrite_local_instr i in
-      <span data-count="10372">O</span>k (Binary.Simple (Local i))
-    | <span data-count="602">G</span>lobal i -&gt;
-      let+ i = rewrite_global_inst<span data-count="602">r</span> assigned i in
-      <span data-count="602">B</span>inary.Simple (Global i)
+      <span data-count="10376">O</span>k (Binary.Simple (Local i))
+    | <span data-count="604">G</span>lobal i -&gt;
+      let+ i = rewrite_global_inst<span data-count="604">r</span> assigned i in
+      <span data-count="604">B</span>inary.Simple (Global i)
     | <span data-count="617">T</span>able i -&gt;
       let+ i = rewrite_table_inst<span data-count="617">r</span> assigned i in
       <span data-count="617">B</span>inary.Simple (Table i)
     | <span data-count="20">E</span>lem i -&gt;
       let+ i = rewrite_elem_inst<span data-count="20">r</span> assigned i in
       <span data-count="20">B</span>inary.Simple (Elem i)
-    | <span data-count="598">M</span>emory i -&gt;
-      let+ i = rewrite_memory_inst<span data-count="598">r</span> assigned i in
-      <span data-count="598">B</span>inary.Simple (Memory i)
+    | <span data-count="599">M</span>emory i -&gt;
+      let+ i = rewrite_memory_inst<span data-count="599">r</span> assigned i in
+      <span data-count="599">B</span>inary.Simple (Memory i)
     | <span data-count="24">D</span>ata i -&gt;
       let+ i = rewrite_data_inst<span data-count="24">r</span> assigned i in
       <span data-count="24">B</span>inary.Simple (Data i)
@@ -2975,9 +2975,9 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
       <span data-count="76">l</span>et* ht1 = rewrite_heap_typ<span data-count="76">e</span> assigned ht1 in
       <span data-count="76">l</span>et+ ht2 = rewrite_heap_typ<span data-count="76">e</span> assigned ht2 in
       <span data-count="76">B</span>inary.Br_on_cast_fail (id, (n1, ht1), (n2, ht2))
-    | <span data-count="1906">C</span>all id -&gt;
-      let+ id = Assigned.find_fun<span data-count="1906">c</span> assigned id in
-      <span data-count="1905">B</span>inary.Call id
+    | <span data-count="1907">C</span>all id -&gt;
+      let+ id = Assigned.find_fun<span data-count="1907">c</span> assigned id in
+      <span data-count="1906">B</span>inary.Call id
     | <span data-count="41">R</span>eturn_call id -&gt;
       let+ id = Assigned.find_fun<span data-count="41">c</span> assigned id in
       <span data-count="41">B</span>inary.Return_call id
@@ -3022,10 +3022,10 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
       let+ tag = Assigned.find_ta<span data-count="54">g</span> assigned tag in
       <span data-count="54">B</span>inary.Throw tag
     | <span data-count="15">T</span>hrow_ref -&gt; Ok Binary.Throw_ref
-    | <span data-count="383">C</span>all_indirect (tbl_i, bt) -&gt;
-      let* tbl_i = Assigned.find_tabl<span data-count="383">e</span> assigned tbl_i in
-      <span data-count="383">l</span>et+ _, bt = rewrite_block_typ<span data-count="383">e</span> assigned bt in
-      <span data-count="380">B</span>inary.Call_indirect (tbl_i, bt)
+    | <span data-count="384">C</span>all_indirect (tbl_i, bt) -&gt;
+      let* tbl_i = Assigned.find_tabl<span data-count="384">e</span> assigned tbl_i in
+      <span data-count="384">l</span>et+ _, bt = rewrite_block_typ<span data-count="384">e</span> assigned bt in
+      <span data-count="381">B</span>inary.Call_indirect (tbl_i, bt)
     | <span data-count="56">R</span>eturn_call_indirect (tbl_i, bt) -&gt;
       let* tbl_i = Assigned.find_tabl<span data-count="56">e</span> assigned tbl_i in
       <span data-count="56">l</span>et+ _, bt = rewrite_block_typ<span data-count="56">e</span> assigned bt in
@@ -3044,7 +3044,7 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
         <span data-count="20">B</span>inary.Simple (Select (Some [ t ]))
       | <span data-count="1">S</span>ome [] | <span data-count="1">S</span>ome (_ :: _ :: _) -&gt; Error `Invalid_result_arity
       end
-    | <span data-count="658">U</span>nreachable -&gt; Ok (Simple Unreachable)
+    | <span data-count="659">U</span>nreachable -&gt; Ok (Simple Unreachable)
     | <span data-count="1747">D</span>rop -&gt; Ok (Simple Drop)
     | <span data-count="531">N</span>op -&gt; Ok (Simple Nop)
     | <span data-count="617">R</span>eturn -&gt; Ok Binary.Return
@@ -3052,20 +3052,20 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
     | <span data-count="11">E</span>xtern_convert_any -&gt; Ok (Simple Extern_convert_any)
   and expr (e : Text.expr) (loop_count, block_ids) :
     Binary.expr Annotated.t Result.t =
-    <span data-count="20265">l</span>et+ e =
-      list_ma<span data-count="20265">p</span>
+    <span data-count="20328">l</span>et+ e =
+      list_ma<span data-count="20328">p</span>
         (fun i -&gt;
-          <span data-count="56687">l</span>et+ i = rewrite_inst<span data-count="56687">r</span> (loop_count, block_ids) i in
-          <span data-count="56633">A</span>nnotated.dummy i )
+          <span data-count="56755">l</span>et+ i = rewrite_inst<span data-count="56755">r</span> (loop_count, block_ids) i in
+          <span data-count="56701">A</span>nnotated.dummy i )
         e
     in
-    <span data-count="20211">A</span>nnotated.dummy e
+    <span data-count="20274">A</span>nnotated.dummy e
   in
   expr iexpr (0, [])
 
 let rewrite_table_limits ({ is_i64; min; max } : Text.limits) :
   Binary.Table.Type.limits Result.t =
-  <span data-count="944">i</span>f is_i64 then
+  <span data-count="968">i</span>f is_i64 then
     <span data-count="0">l</span>et* min =
       try Ok (Int64.of_string_ex<span data-count="0">n</span> min) with <span data-count="0">F</span>ailure _ -&gt; Error `Table_size
     in
@@ -3075,23 +3075,23 @@ let rewrite_table_limits ({ is_i64; min; max } : Text.limits) :
     in
     <span data-count="0">O</span>k (Binary.Table.Type.I64 { min; max })
   else
-    <span data-count="944">l</span>et* min =
-      try Ok (Int32.of_string_ex<span data-count="942">n</span> min) with <span data-count="2">F</span>ailure _ -&gt; Error `Table_size
+    <span data-count="968">l</span>et* min =
+      try Ok (Int32.of_string_ex<span data-count="966">n</span> min) with <span data-count="2">F</span>ailure _ -&gt; Error `Table_size
     in
-    <span data-count="942">l</span>et* max =
-      try Ok (Option.ma<span data-count="941">p</span> Int32.of_string_exn max)
+    <span data-count="966">l</span>et* max =
+      try Ok (Option.ma<span data-count="965">p</span> Int32.of_string_exn max)
       with <span data-count="1">F</span>ailure _ -&gt; Error `Table_size
     in
-    <span data-count="941">O</span>k (Binary.Table.Type.I32 { min; max })
+    <span data-count="965">O</span>k (Binary.Table.Type.I32 { min; max })
 
 let rewrite_table (assigned : Assigned.t)
   ({ id; typ = limits, (null, ht); init } : Text.Table.t) :
   Binary.Table.t Result.t =
-  <span data-count="876">m</span>atch init with
-  | <span data-count="854">N</span>one -&gt;
-    let* ht = rewrite_heap_typ<span data-count="854">e</span> assigned ht in
-    <span data-count="854">l</span>et+ limits = rewrite_table_limit<span data-count="854">s</span> limits in
-    <span data-count="851">{</span> Binary.Table.id; typ = (limits, (null, ht)); init = None }
+  <span data-count="882">m</span>atch init with
+  | <span data-count="860">N</span>one -&gt;
+    let* ht = rewrite_heap_typ<span data-count="860">e</span> assigned ht in
+    <span data-count="860">l</span>et+ limits = rewrite_table_limit<span data-count="860">s</span> limits in
+    <span data-count="857">{</span> Binary.Table.id; typ = (limits, (null, ht)); init = None }
   | <span data-count="22">S</span>ome e -&gt;
     let* ht = rewrite_heap_typ<span data-count="22">e</span> assigned ht in
     <span data-count="22">l</span>et* e = rewrite_exp<span data-count="22">r</span> assigned [] e in
@@ -3100,7 +3100,7 @@ let rewrite_table (assigned : Assigned.t)
 
 let rewrite_memory_limits ({ is_i64; min; max } : Text.limits) :
   Binary.Mem.Type.limits Result.t =
-  <span data-count="1411">i</span>f is_i64 then
+  <span data-count="1429">i</span>f is_i64 then
     <span data-count="0">l</span>et* min =
       match int_of_string_opt min with
       | <span data-count="0">S</span>ome min -&gt; Ok min
@@ -3116,43 +3116,43 @@ let rewrite_memory_limits ({ is_i64; min; max } : Text.limits) :
     in
     <span data-count="0">O</span>k (Binary.Mem.Type.I64 { min; max })
   else
-    <span data-count="1411">l</span>et* min =
-      try Ok (Int32.of_string_ex<span data-count="1409">n</span> min)
+    <span data-count="1429">l</span>et* min =
+      try Ok (Int32.of_string_ex<span data-count="1427">n</span> min)
       with <span data-count="2">F</span>ailure _ -&gt; Error `Constant_out_of_range
     in
-    <span data-count="1409">l</span>et* max =
-      try Ok (Option.ma<span data-count="1408">p</span> Int32.of_string_exn max)
+    <span data-count="1427">l</span>et* max =
+      try Ok (Option.ma<span data-count="1426">p</span> Int32.of_string_exn max)
       with <span data-count="1">F</span>ailure _ -&gt; Error `Constant_out_of_range
     in
-    <span data-count="1408">O</span>k (Binary.Mem.Type.I32 { min; max })
+    <span data-count="1426">O</span>k (Binary.Mem.Type.I32 { min; max })
 
 let rewrite_memory ((id, limits) : Text.Mem.t) : Binary.Mem.t Result.t =
-  <span data-count="1267">l</span>et+ limits = rewrite_memory_limit<span data-count="1267">s</span> limits in
-  <span data-count="1267">(</span>id, limits)
+  <span data-count="1273">l</span>et+ limits = rewrite_memory_limit<span data-count="1273">s</span> limits in
+  <span data-count="1273">(</span>id, limits)
 
 let rewrite_global (assigned : Assigned.t) (global : Text.Global.t) :
   Binary.Global.t Result.t =
-  <span data-count="1430">l</span>et mut, vt = global.typ in
-  let* vt = rewrite_val_typ<span data-count="1430">e</span> assigned vt in
-  <span data-count="1430">l</span>et+ init = rewrite_exp<span data-count="1430">r</span> assigned [] global.init in
-  <span data-count="1430">{</span> Binary.Global.id = global.id; init; typ = (mut, vt) }
+  <span data-count="1435">l</span>et mut, vt = global.typ in
+  let* vt = rewrite_val_typ<span data-count="1435">e</span> assigned vt in
+  <span data-count="1435">l</span>et+ init = rewrite_exp<span data-count="1435">r</span> assigned [] global.init in
+  <span data-count="1435">{</span> Binary.Global.id = global.id; init; typ = (mut, vt) }
 
 let rewrite_elem (assigned : Assigned.t) (elem : Text.Elem.t) :
   Binary.Elem.t Result.t =
-  <span data-count="910">l</span>et* (mode : Binary.Elem.Mode.t) =
+  <span data-count="920">l</span>et* (mode : Binary.Elem.Mode.t) =
     match elem.mode with
     | <span data-count="67">D</span>eclarative -&gt; Ok Binary.Elem.Mode.Declarative
     | <span data-count="389">P</span>assive -&gt; Ok Passive
     | Active (None, _expr) -&gt; assert false
-    | <span data-count="454">A</span>ctive (Some id, expr) -&gt;
-      let* indice = Assigned.find_tabl<span data-count="454">e</span> assigned id in
-      <span data-count="454">l</span>et+ expr = rewrite_exp<span data-count="454">r</span> assigned [] expr in
-      <span data-count="454">B</span>inary.Elem.Mode.Active (indice, expr)
+    | <span data-count="464">A</span>ctive (Some id, expr) -&gt;
+      let* indice = Assigned.find_tabl<span data-count="464">e</span> assigned id in
+      <span data-count="464">l</span>et+ expr = rewrite_exp<span data-count="464">r</span> assigned [] expr in
+      <span data-count="464">B</span>inary.Elem.Mode.Active (indice, expr)
   in
-  <span data-count="910">l</span>et* init = list_ma<span data-count="910">p</span> (rewrite_exp<span data-count="910">r</span> assigned []) elem.init in
-  <span data-count="910">l</span>et nullable, ht = elem.typ in
-  let+ ht = rewrite_heap_typ<span data-count="910">e</span> assigned ht in
-  <span data-count="910">{</span> Binary.Elem.init
+  <span data-count="920">l</span>et* init = list_ma<span data-count="920">p</span> (rewrite_exp<span data-count="920">r</span> assigned []) elem.init in
+  <span data-count="920">l</span>et nullable, ht = elem.typ in
+  let+ ht = rewrite_heap_typ<span data-count="920">e</span> assigned ht in
+  <span data-count="920">{</span> Binary.Elem.init
   ; mode
   ; id = elem.id
   ; typ = (nullable, ht)
@@ -3161,56 +3161,56 @@ let rewrite_elem (assigned : Assigned.t) (elem : Text.Elem.t) :
 
 let rewrite_data (assigned : Assigned.t) (data : Text.Data.t) :
   Binary.Data.t Result.t =
-  <span data-count="583">l</span>et+ mode =
+  <span data-count="599">l</span>et+ mode =
     match data.mode with
     | <span data-count="296">P</span>assive -&gt; Ok Binary.Data.Mode.Passive
     | Active (None, _expr) -&gt; assert false
-    | <span data-count="287">A</span>ctive (Some indice, expr) -&gt;
-      let* indice = Assigned.find_memor<span data-count="287">y</span> assigned indice in
-      <span data-count="287">l</span>et+ expr = rewrite_exp<span data-count="287">r</span> assigned [] expr in
-      <span data-count="287">B</span>inary.Data.Mode.Active (indice, expr)
+    | <span data-count="303">A</span>ctive (Some indice, expr) -&gt;
+      let* indice = Assigned.find_memor<span data-count="303">y</span> assigned indice in
+      <span data-count="303">l</span>et+ expr = rewrite_exp<span data-count="303">r</span> assigned [] expr in
+      <span data-count="303">B</span>inary.Data.Mode.Active (indice, expr)
   in
-  <span data-count="583">{</span> Binary.Data.mode; id = data.id; init = data.init }
+  <span data-count="599">{</span> Binary.Data.mode; id = data.id; init = data.init }
 
 let rewrite_export find assigned (exports : Grouped.opt_export Array.t) :
   Binary.Export.t Array.t Result.t =
-  <span data-count="26285">a</span>rray_map
+  <span data-count="26450">a</span>rray_map
     (fun { Grouped.name; id } -&gt;
-      <span data-count="12002">m</span>atch find assigned id with
+      <span data-count="12027">m</span>atch find assigned id with
       | <span data-count="0">E</span>rror _ -&gt; Error (`Unknown_export id)
-      | <span data-count="12002">O</span>k id -&gt; Ok { Binary.Export.name; id } )
+      | <span data-count="12027">O</span>k id -&gt; Ok { Binary.Export.name; id } )
     exports
 
 let rewrite_exports (modul : Grouped.t) (assigned : Assigned.t) :
   Binary.Module.Exports.t Result.t =
-  <span data-count="5257">l</span>et* global =
-    rewrite_expor<span data-count="5257">t</span> Assigned.find_global assigned modul.global_exports
+  <span data-count="5290">l</span>et* global =
+    rewrite_expor<span data-count="5290">t</span> Assigned.find_global assigned modul.global_exports
   in
-  <span data-count="5257">l</span>et* mem = rewrite_expor<span data-count="5257">t</span> Assigned.find_memory assigned modul.mem_exports in
-  <span data-count="5257">l</span>et* table =
-    rewrite_expor<span data-count="5257">t</span> Assigned.find_table assigned modul.table_exports
+  <span data-count="5290">l</span>et* mem = rewrite_expor<span data-count="5290">t</span> Assigned.find_memory assigned modul.mem_exports in
+  <span data-count="5290">l</span>et* table =
+    rewrite_expor<span data-count="5290">t</span> Assigned.find_table assigned modul.table_exports
   in
-  <span data-count="5257">l</span>et* func = rewrite_expor<span data-count="5257">t</span> Assigned.find_func assigned modul.func_exports in
-  <span data-count="5257">l</span>et+ tag = rewrite_expor<span data-count="5257">t</span> Assigned.find_tag assigned modul.tag_exports in
-  <span data-count="5257">{</span> Binary.Module.Exports.global; mem; table; func; tag }
+  <span data-count="5290">l</span>et* func = rewrite_expor<span data-count="5290">t</span> Assigned.find_func assigned modul.func_exports in
+  <span data-count="5290">l</span>et+ tag = rewrite_expor<span data-count="5290">t</span> Assigned.find_tag assigned modul.tag_exports in
+  <span data-count="5290">{</span> Binary.Module.Exports.global; mem; table; func; tag }
 
 let rewrite_func (assigned : Assigned.t)
   ({ id; type_f; locals; body; _ } : Text.Func.t) : Binary.Func.t Result.t =
-  <span data-count="11312">l</span>et* params, type_f = rewrite_block_typ<span data-count="11312">e</span> assigned type_f in
-  <span data-count="11308">l</span>et* body = rewrite_exp<span data-count="11308">r</span> assigned (params @ locals) body in
-  <span data-count="11272">l</span>et+ locals : Binary.param_type =
-    list_ma<span data-count="11272">p</span>
+  <span data-count="11330">l</span>et* params, type_f = rewrite_block_typ<span data-count="11330">e</span> assigned type_f in
+  <span data-count="11326">l</span>et* body = rewrite_exp<span data-count="11326">r</span> assigned (params @ locals) body in
+  <span data-count="11290">l</span>et+ locals : Binary.param_type =
+    list_ma<span data-count="11290">p</span>
       (fun (_n, vt) -&gt;
         <span data-count="2038">l</span>et* vt = rewrite_val_typ<span data-count="2038">e</span> assigned vt in
         <span data-count="2038">O</span>k (None, vt) )
       locals
   in
-  <span data-count="11272">{</span> Binary.Func.body; type_f; id; locals }
+  <span data-count="11290">{</span> Binary.Func.body; type_f; id; locals }
 
 let rewrite_tag (assigned : Assigned.t) ({ id; typ } : Text.Tag.t) :
   Binary.Tag.t Result.t =
-  <span data-count="45">l</span>et+ _, typ = rewrite_block_typ<span data-count="45">e</span> assigned typ in
-  <span data-count="45">B</span>inary.Tag.{ id; typ }
+  <span data-count="46">l</span>et+ _, typ = rewrite_block_typ<span data-count="46">e</span> assigned typ in
+  <span data-count="46">B</span>inary.Tag.{ id; typ }
 
 let rewrite_storage_type (assigned : Assigned.t) :
   Text.storage_type -&gt; Binary.storage_type Result.t = function
@@ -3231,9 +3231,9 @@ let rewrite_field (assigned : Assigned.t) ((_, ft) : Text.field) :
 
 let rewrite_comp_type (assigned : Assigned.t) :
   Text.comp_type -&gt; Binary.comp_type Result.t = function
-  | <span data-count="9872">T</span>ext.Def_func_t ft -&gt;
-    let+ ft = rewrite_func_typ<span data-count="9872">e</span> assigned ft in
-    <span data-count="9872">B</span>inary.Def_func_t ft
+  | <span data-count="9907">T</span>ext.Def_func_t ft -&gt;
+    let+ ft = rewrite_func_typ<span data-count="9907">e</span> assigned ft in
+    <span data-count="9907">B</span>inary.Def_func_t ft
   | <span data-count="394">T</span>ext.Def_struct_t fields -&gt;
     let+ fields = list_ma<span data-count="394">p</span> (rewrite_fiel<span data-count="394">d</span> assigned) fields in
     <span data-count="394">B</span>inary.Def_struct_t fields
@@ -3243,15 +3243,15 @@ let rewrite_comp_type (assigned : Assigned.t) :
 
 let rewrite_sub_type (assigned : Assigned.t)
   ({ Text.final; ids; ct } : Text.sub_type) : Binary.sub_type Result.t =
-  <span data-count="10498">l</span>et* ct = rewrite_comp_typ<span data-count="10498">e</span> assigned ct in
-  <span data-count="10498">l</span>et* ids = list_ma<span data-count="10498">p</span> (Assigned.find_typ<span data-count="10498">e</span> assigned) ids in
-  <span data-count="10498">O</span>k { Binary.final; ids; ct }
+  <span data-count="10533">l</span>et* ct = rewrite_comp_typ<span data-count="10533">e</span> assigned ct in
+  <span data-count="10533">l</span>et* ids = list_ma<span data-count="10533">p</span> (Assigned.find_typ<span data-count="10533">e</span> assigned) ids in
+  <span data-count="10533">O</span>k { Binary.final; ids; ct }
 
 let rewrite_typedef (assigned : Assigned.t) :
   Text.Typedef.t -&gt; Binary.Typedef.t Result.t = function
-  | <span data-count="715">T</span>ext.Typedef.SimpleType (name, st) -&gt;
-    let+ st = rewrite_sub_typ<span data-count="715">e</span> assigned st in
-    <span data-count="715">B</span>inary.Typedef.SimpleType (name, st)
+  | <span data-count="725">T</span>ext.Typedef.SimpleType (name, st) -&gt;
+    let+ st = rewrite_sub_typ<span data-count="725">e</span> assigned st in
+    <span data-count="725">B</span>inary.Typedef.SimpleType (name, st)
   | <span data-count="126">T</span>ext.Typedef.RecType members -&gt;
     let+ members =
       list_ma<span data-count="126">p</span>
@@ -3264,79 +3264,79 @@ let rewrite_typedef (assigned : Assigned.t) :
 
 let modul (modul : Grouped.t) (assigned : Assigned.t) : Binary.Module.t Result.t
     =
-  <span data-count="5263">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "rewriting    ...");
-  <span data-count="5263">l</span>et* global =
-    let f_local g = <span data-count="1430">r</span>ewrite_global assigned g in
+  <span data-count="5296">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "rewriting    ...");
+  <span data-count="5296">l</span>et* global =
+    let f_local g = <span data-count="1435">r</span>ewrite_global assigned g in
     let f_imported (m, val_type) =
-      <span data-count="140">l</span>et+ val_type = rewrite_val_typ<span data-count="140">e</span> assigned val_type in
-      <span data-count="140">(</span>m, val_type)
+      <span data-count="142">l</span>et+ val_type = rewrite_val_typ<span data-count="142">e</span> assigned val_type in
+      <span data-count="142">(</span>m, val_type)
     in
-    array_ma<span data-count="5263">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.global
+    array_ma<span data-count="5296">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.global
   in
-  <span data-count="5263">l</span>et* table =
-    let f_local g = <span data-count="876">r</span>ewrite_table assigned g in
+  <span data-count="5296">l</span>et* table =
+    let f_local g = <span data-count="882">r</span>ewrite_table assigned g in
     let f_imported (l, (n, ht)) =
-      <span data-count="68">l</span>et* l = rewrite_table_limit<span data-count="68">s</span> l in
-      <span data-count="68">l</span>et+ ht = rewrite_heap_typ<span data-count="68">e</span> assigned ht in
-      <span data-count="68">(</span>l, (n, ht))
+      <span data-count="86">l</span>et* l = rewrite_table_limit<span data-count="86">s</span> l in
+      <span data-count="86">l</span>et+ ht = rewrite_heap_typ<span data-count="86">e</span> assigned ht in
+      <span data-count="86">(</span>l, (n, ht))
     in
-    array_ma<span data-count="5263">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.table
+    array_ma<span data-count="5296">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.table
   in
-  <span data-count="5260">l</span>et* mem =
-    let f_local g = <span data-count="1267">r</span>ewrite_memory g in
+  <span data-count="5293">l</span>et* mem =
+    let f_local g = <span data-count="1273">r</span>ewrite_memory g in
     let f_imported = rewrite_memory_limits in
-    array_ma<span data-count="5260">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.mem
+    array_ma<span data-count="5293">p</span> (Origin.monadic_map ~f_local ~f_imported) modul.mem
   in
-  <span data-count="5257">l</span>et* elem = array_ma<span data-count="5257">p</span> (rewrite_ele<span data-count="5257">m</span> assigned) modul.elem in
-  <span data-count="5257">l</span>et* data = array_ma<span data-count="5257">p</span> (rewrite_dat<span data-count="5257">a</span> assigned) modul.data in
-  <span data-count="5257">l</span>et* exports = rewrite_export<span data-count="5257">s</span> modul assigned in
-  <span data-count="5257">l</span>et* func =
+  <span data-count="5290">l</span>et* elem = array_ma<span data-count="5290">p</span> (rewrite_ele<span data-count="5290">m</span> assigned) modul.elem in
+  <span data-count="5290">l</span>et* data = array_ma<span data-count="5290">p</span> (rewrite_dat<span data-count="5290">a</span> assigned) modul.data in
+  <span data-count="5290">l</span>et* exports = rewrite_export<span data-count="5290">s</span> modul assigned in
+  <span data-count="5290">l</span>et* func =
     let f_imported bt =
-      <span data-count="3595">l</span>et+ _, rt = rewrite_block_typ<span data-count="3595">e</span> assigned bt in
-      <span data-count="3593">r</span>t
+      <span data-count="3598">l</span>et+ _, rt = rewrite_block_typ<span data-count="3598">e</span> assigned bt in
+      <span data-count="3596">r</span>t
     in
     let f_local = rewrite_func assigned in
-    <span data-count="5257">l</span>et runtime = Origin.monadic_map ~f_local ~f_imported in
-    array_ma<span data-count="5257">p</span> runtime modul.func
+    <span data-count="5290">l</span>et runtime = Origin.monadic_map ~f_local ~f_imported in
+    array_ma<span data-count="5290">p</span> runtime modul.func
   in
-  <span data-count="5215">l</span>et* tag =
+  <span data-count="5248">l</span>et* tag =
     let f_imported bt =
-      <span data-count="21">l</span>et+ _, rt = rewrite_block_typ<span data-count="21">e</span> assigned bt in
-      <span data-count="21">r</span>t
+      <span data-count="22">l</span>et+ _, rt = rewrite_block_typ<span data-count="22">e</span> assigned bt in
+      <span data-count="22">r</span>t
     in
     let f_local = rewrite_tag assigned in
-    <span data-count="5215">l</span>et runtime = Origin.monadic_map ~f_local ~f_imported in
-    array_ma<span data-count="5215">p</span> runtime modul.tag
+    <span data-count="5248">l</span>et runtime = Origin.monadic_map ~f_local ~f_imported in
+    array_ma<span data-count="5248">p</span> runtime modul.tag
   in
   (* TODO: should be factorized, we rewrite the types twice, as flat types and
      as type definitions, and the implicit types are added manually to
      type_defs. *)
-  <span data-count="5215">l</span>et* types =
-    array_ma<span data-count="5215">p</span> (rewrite_sub_typ<span data-count="5215">e</span> assigned) (Assigned.get_type<span data-count="5215">s</span> assigned)
+  <span data-count="5248">l</span>et* types =
+    array_ma<span data-count="5248">p</span> (rewrite_sub_typ<span data-count="5248">e</span> assigned) (Assigned.get_type<span data-count="5248">s</span> assigned)
   in
-  <span data-count="5215">l</span>et explicit_count =
+  <span data-count="5248">l</span>et explicit_count =
     Array.fold_left
       (fun acc -&gt; function
-        | <span data-count="715">T</span>ext.Typedef.SimpleType _ -&gt; acc + 1
+        | <span data-count="725">T</span>ext.Typedef.SimpleType _ -&gt; acc + 1
         | <span data-count="126">T</span>ext.Typedef.RecType members -&gt; acc + List.lengt<span data-count="126">h</span> members )
       0 modul.typ
   in
-  <span data-count="5215">l</span>et* explicit_type_defs = array_ma<span data-count="5215">p</span> (rewrite_typede<span data-count="5215">f</span> assigned) modul.typ in
-  <span data-count="5215">l</span>et implicit_type_defs =
+  <span data-count="5248">l</span>et* explicit_type_defs = array_ma<span data-count="5248">p</span> (rewrite_typede<span data-count="5248">f</span> assigned) modul.typ in
+  <span data-count="5248">l</span>et implicit_type_defs =
     Array.init
-      (Array.lengt<span data-count="5215">h</span> types - explicit_count)
-      (fun i -&gt; <span data-count="8550">B</span>inary.Typedef.SimpleType (None, types.(explicit_count + i)))
+      (Array.lengt<span data-count="5248">h</span> types - explicit_count)
+      (fun i -&gt; <span data-count="8565">B</span>inary.Typedef.SimpleType (None, types.(explicit_count + i)))
   in
-  <span data-count="5215">l</span>et type_defs = Array.append explicit_type_defs implicit_type_defs in
-  <span data-count="5215">l</span>et+ start =
+  <span data-count="5248">l</span>et type_defs = Array.append explicit_type_defs implicit_type_defs in
+  <span data-count="5248">l</span>et+ start =
     match modul.start with
-    | <span data-count="4947">N</span>one -&gt; Ok None
-    | <span data-count="268">S</span>ome id -&gt;
-      let+ id = Assigned.find_fun<span data-count="268">c</span> assigned id in
-      <span data-count="268">S</span>ome id
+    | <span data-count="4979">N</span>one -&gt; Ok None
+    | <span data-count="269">S</span>ome id -&gt;
+      let+ id = Assigned.find_fun<span data-count="269">c</span> assigned id in
+      <span data-count="269">S</span>ome id
   in
 
-  <span data-count="5215">{</span> Binary.Module.id = modul.id
+  <span data-count="5248">{</span> Binary.Module.id = modul.id
   ; mem
   ; table
   ; type_defs

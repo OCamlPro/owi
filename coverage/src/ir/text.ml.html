@@ -4349,7 +4349,7 @@ open Fmt
 
 exception Parse_fail of string
 
-let sp ppf () = <span data-count="156">F</span>mt.char ppf ' '
+let sp ppf () = <span data-count="160">F</span>mt.char ppf ' '
 
 (* identifiers *)
 
@@ -4359,16 +4359,16 @@ type indice =
 
 let pp_id ppf id = <span data-count="396">p</span>f ppf "$%s" id
 
-let pp_id_opt ppf = function <span data-count="1004">N</span>one -&gt; () | <span data-count="254">S</span>ome i -&gt; pf ppf " %a" pp_id i
+let pp_id_opt ppf = function <span data-count="1026">N</span>one -&gt; () | <span data-count="254">S</span>ome i -&gt; pf ppf " %a" pp_id i
 
-let pp_indice ppf = function <span data-count="614">R</span>aw u -&gt; int ppf u | <span data-count="142">T</span>ext i -&gt; pp_id ppf i
+let pp_indice ppf = function <span data-count="620">R</span>aw u -&gt; int ppf u | <span data-count="142">T</span>ext i -&gt; pp_id ppf i
 
 let pp_indice_not0 ppf = function
   | <span data-count="0">T</span>ext i -&gt; pp_id ppf i
   | <span data-count="26">R</span>aw 0 -&gt; ()
   | <span data-count="0">R</span>aw u -&gt; Fmt.pf ppf " %d" u
 
-let pp_indice_opt ppf = function <span data-count="32">N</span>one -&gt; () | <span data-count="3">S</span>ome i -&gt; pp_indice ppf i
+let pp_indice_opt ppf = function <span data-count="32">N</span>one -&gt; () | <span data-count="7">S</span>ome i -&gt; pp_indice ppf i
 
 let compare_indice id1 id2 =
   <span data-count="264">m</span>atch (id1, id2) with
@@ -4385,15 +4385,15 @@ type nonrec num_type =
   | V128
 
 let pp_num_type ppf = function
-  | <span data-count="3122">I</span>32 -&gt; pf ppf "i32"
+  | <span data-count="3140">I</span>32 -&gt; pf ppf "i32"
   | <span data-count="644">I</span>64 -&gt; pf ppf "i64"
   | <span data-count="707">F</span>32 -&gt; pf ppf "f32"
   | <span data-count="395">F</span>64 -&gt; pf ppf "f64"
   | <span data-count="1093">V</span>128 -&gt; pf ppf "v128"
 
 let num_type_eq t1 t2 =
-  <span data-count="1661098">m</span>atch (t1, t2) with
-  | <span data-count="1501185">I</span>32, I32 | <span data-count="48142">I</span>64, I64 | <span data-count="47635">F</span>32, F32 | <span data-count="48405">F</span>64, F64 | <span data-count="6276">V</span>128, V128 -&gt; true
+  <span data-count="1661157">m</span>atch (t1, t2) with
+  | <span data-count="1501246">I</span>32, I32 | <span data-count="48142">I</span>64, I64 | <span data-count="47635">F</span>32, F32 | <span data-count="48405">F</span>64, F64 | <span data-count="6276">V</span>128, V128 -&gt; true
   | <span data-count="9453">(</span><span data-count="3252">I</span>32 | <span data-count="1793">I</span>64 | <span data-count="1349">F</span>32 | <span data-count="2948">F</span>64 | <span data-count="111">V</span>128), _ -&gt; false
 
 let compare_num_type t1 t2 =
@@ -4448,11 +4448,11 @@ type nonrec limits =
   ; max : string option
   }
 
-let pp_addr_type ppf is_i64 = <span data-count="17">i</span>f is_i64 then <span data-count="0">F</span>mt.pf ppf "i64 "
+let pp_addr_type ppf is_i64 = <span data-count="19">i</span>f is_i64 then <span data-count="0">F</span>mt.pf ppf "i64 "
 
 let pp_limits ppf { is_i64; min; max } =
-  <span data-count="17">m</span>atch max with
-  | <span data-count="13">N</span>one -&gt; pf ppf "%a%s" pp_addr_type is_i64 min
+  <span data-count="19">m</span>atch max with
+  | <span data-count="15">N</span>one -&gt; pf ppf "%a%s" pp_addr_type is_i64 min
   | <span data-count="4">S</span>ome max -&gt; pf ppf "%a%s %s" pp_addr_type is_i64 min max
 
 (** Structure *)
@@ -4605,12 +4605,12 @@ type nonrec val_type =
   | Ref_type of ref_type
 
 let pp_val_type fmt = function
-  | <span data-count="456">N</span>um_type t -&gt; pp_num_type fmt t
+  | <span data-count="474">N</span>um_type t -&gt; pp_num_type fmt t
   | <span data-count="0">R</span>ef_type t -&gt; pp_ref_type fmt t
 
 let val_type_eq t1 t2 =
-  <span data-count="46198">m</span>atch (t1, t2) with
-  | <span data-count="44631">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
+  <span data-count="46221">m</span>atch (t1, t2) with
+  | <span data-count="44654">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
   | <span data-count="968">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
   | <span data-count="599">_</span>, _ -&gt; false
 
@@ -4642,46 +4642,46 @@ let pp_storage_type fmt = function
 
 type nonrec param = string option * val_type
 
-let pp_param ppf (id, vt) = <span data-count="248">p</span>f ppf "(param%a %a)" pp_id_opt id pp_val_type vt
+let pp_param ppf (id, vt) = <span data-count="256">p</span>f ppf "(param%a %a)" pp_id_opt id pp_val_type vt
 
-let param_eq (_, t1) (_, t2) = <span data-count="25059">v</span>al_type_eq t1 t2
+let param_eq (_, t1) (_, t2) = <span data-count="25068">v</span>al_type_eq t1 t2
 
 let compare_param (_, t1) (_, t2) = <span data-count="0">c</span>ompare_val_type t1 t2
 
 type nonrec param_type = param list
 
-let pp_param_type ppf params = <span data-count="124">l</span>ist ~sep:sp pp_param ppf params
+let pp_param_type ppf params = <span data-count="128">l</span>ist ~sep:sp pp_param ppf params
 
-let param_type_eq t1 t2 = <span data-count="56804">L</span>ist.equal param_eq t1 t2
+let param_type_eq t1 t2 = <span data-count="56825">L</span>ist.equal param_eq t1 t2
 
 let compare_param_type t1 t2 = <span data-count="0">L</span>ist.compare compare_param t1 t2
 
 type nonrec result_type = val_type list
 
-let pp_result_ ppf vt = <span data-count="127">p</span>f ppf "(result %a)" pp_val_type vt
+let pp_result_ ppf vt = <span data-count="135">p</span>f ppf "(result %a)" pp_val_type vt
 
-let pp_result_type ppf results = <span data-count="127">l</span>ist ~sep:sp pp_result_ ppf results
+let pp_result_type ppf results = <span data-count="135">l</span>ist ~sep:sp pp_result_ ppf results
 
-let result_type_eq t1 t2 = <span data-count="32079">L</span>ist.equal val_type_eq t1 t2
+let result_type_eq t1 t2 = <span data-count="32099">L</span>ist.equal val_type_eq t1 t2
 
 let compare_result_type t1 t2 = <span data-count="0">L</span>ist.compare compare_val_type t1 t2
 
 (* wrap printer to print a space before a non empty list *)
 (* TODO or make it an optional arg of pp_list? *)
 let with_space_list printer ppf l =
-  <span data-count="780">m</span>atch l with <span data-count="486">[</span>] -&gt; () | <span data-count="294">_</span>l -&gt; pf ppf " %a" printer l
+  <span data-count="800">m</span>atch l with <span data-count="494">[</span>] -&gt; () | <span data-count="306">_</span>l -&gt; pf ppf " %a" printer l
 
 type nonrec func_type = param_type * result_type
 
 let pp_func_type ppf (params, results) =
-  <span data-count="59">p</span>f ppf "(func%a%a)"
-    (with_space_lis<span data-count="59">t</span> pp_param_type)
+  <span data-count="63">p</span>f ppf "(func%a%a)"
+    (with_space_lis<span data-count="63">t</span> pp_param_type)
     params
-    (with_space_lis<span data-count="59">t</span> pp_result_type)
+    (with_space_lis<span data-count="63">t</span> pp_result_type)
     results
 
 let func_type_eq (pt1, rt1) (pt2, rt2) =
-  <span data-count="56804">p</span>aram_type_e<span data-count="56804">q</span> pt1 pt2 &amp;&amp; <span data-count="32079">r</span>esult_type_eq rt1 rt2
+  <span data-count="56825">p</span>aram_type_e<span data-count="56825">q</span> pt1 pt2 &amp;&amp; <span data-count="32099">r</span>esult_type_eq rt1 rt2
 
 type field_type = mut * storage_type
 
@@ -4703,7 +4703,7 @@ let pp_comp_type fmt = function
   | <span data-count="0">D</span>ef_struct_t fl -&gt;
     Fmt.pf fmt "(struct %a)" (Fmt.lis<span data-count="0">t</span> ~sep:Fmt.comma pp_field) fl
   | <span data-count="0">D</span>ef_array_t ft -&gt; Fmt.pf fmt "(array %a)" pp_field_type ft
-  | <span data-count="57">D</span>ef_func_t ft -&gt; Fmt.pf fmt "%a" pp_func_type ft
+  | <span data-count="61">D</span>ef_func_t ft -&gt; Fmt.pf fmt "%a" pp_func_type ft
 (* TODO: ensure proper printing *)
 
 let storage_type_eq st1 st2 =
@@ -4739,10 +4739,10 @@ let sub_type_eq { final = f1; ct = ct1; _ } { final = f2; ct = ct2; _ } =
   <span data-count="0">B</span>ool.equa<span data-count="0">l</span> f1 f2 &amp;&amp; <span data-count="0">c</span>omp_type_eq ct1 ct2
 
 let pp_sub_type fmt { final; ids; ct } =
-  <span data-count="57">F</span>mt.pf fmt "%a%a%a"
-    (fun fmt b -&gt; <span data-count="57">i</span>f b &amp;&amp; <span data-count="57">n</span>ot (List.is_empt<span data-count="57">y</span> ids) then <span data-count="0">F</span>mt.pf fmt "final ")
+  <span data-count="61">F</span>mt.pf fmt "%a%a%a"
+    (fun fmt b -&gt; <span data-count="61">i</span>f b &amp;&amp; <span data-count="61">n</span>ot (List.is_empt<span data-count="61">y</span> ids) then <span data-count="0">F</span>mt.pf fmt "final ")
     final
-    (Fmt.lis<span data-count="57">t</span> (fun fmt id -&gt; <span data-count="0">F</span>mt.pf fmt "%a " pp_indice id))
+    (Fmt.lis<span data-count="61">t</span> (fun fmt id -&gt; <span data-count="0">F</span>mt.pf fmt "%a " pp_indice id))
     ids pp_comp_type ct
 
 type block_type =
@@ -4751,11 +4751,11 @@ type block_type =
 
 let pp_block_type ppf = function
   | <span data-count="3">B</span>t_ind ind -&gt; pf ppf "(type %a)" pp_indice ind
-  | <span data-count="230">B</span>t_raw (_ind, (pt, rt)) -&gt;
+  | <span data-count="234">B</span>t_raw (_ind, (pt, rt)) -&gt;
     pf ppf "%a%a"
-      (with_space_lis<span data-count="230">t</span> pp_param_type)
+      (with_space_lis<span data-count="234">t</span> pp_param_type)
       pt
-      (with_space_lis<span data-count="230">t</span> pp_result_type)
+      (with_space_lis<span data-count="234">t</span> pp_result_type)
       rt
 
 let pp_block_type_opt ppf = function
@@ -4817,7 +4817,7 @@ type i32_instr =
   | Store16 of indice * memarg
 
 let pp_i32_instr ppf = function
-  | <span data-count="268">C</span>onst i -&gt; pf ppf "i32.const %ld" i
+  | <span data-count="272">C</span>onst i -&gt; pf ppf "i32.const %ld" i
   | <span data-count="2">C</span>lz -&gt; pf ppf "i32.clz"
   | <span data-count="2">C</span>tz -&gt; pf ppf "i32.ctz"
   | <span data-count="2">P</span>opcnt -&gt; pf ppf "i32.popcnt"
@@ -5873,10 +5873,10 @@ type instr =
 
 and expr = instr list
 
-let pp_newline ppf () = <span data-count="1402">p</span>f ppf "@\n"
+let pp_newline ppf () = <span data-count="1416">p</span>f ppf "@\n"
 
 let rec pp_instr ~short ppf = function
-  | <span data-count="452">I</span>32 i -&gt; pp_i32_instr ppf i
+  | <span data-count="456">I</span>32 i -&gt; pp_i32_instr ppf i
   | <span data-count="38">I</span>64 i -&gt; pp_i64_instr ppf i
   | <span data-count="31">F</span>32 i -&gt; pp_f32_instr ppf i
   | <span data-count="3">F</span>64 i -&gt; pp_f64_instr ppf i
@@ -5942,7 +5942,7 @@ let rec pp_instr ~short ppf = function
   | <span data-count="0">R</span>eturn_call_indirect (tbl_id, ty_id) -&gt;
     pf ppf "return_call_indirect %a %a" pp_indice tbl_id pp_block_type ty_id
   | <span data-count="0">R</span>eturn_call_ref ty_id -&gt; pf ppf "return_call_ref %a" pp_block_type ty_id
-  | <span data-count="71">C</span>all id -&gt; pf ppf "call %a" pp_indice id
+  | <span data-count="73">C</span>all id -&gt; pf ppf "call %a" pp_indice id
   | <span data-count="4">C</span>all_indirect (tbl_id, ty_id) -&gt;
     pf ppf "call_indirect %a %a" pp_indice tbl_id pp_block_type ty_id
   | <span data-count="0">C</span>all_ref ty_id -&gt; pf ppf "call_ref %a" pp_indice ty_id
@@ -5968,7 +5968,7 @@ let rec pp_instr ~short ppf = function
   | <span data-count="0">E</span>xtern_convert_any -&gt; pf ppf "extern.convert_any"
 
 and pp_expr ~short ppf instrs =
-  <span data-count="265">l</span>ist ~sep:pp_newline (fun ppf i -&gt; <span data-count="974">(</span>pp_inst<span data-count="974">r</span> ~short ppf) i) ppf instrs
+  <span data-count="271">l</span>ist ~sep:pp_newline (fun ppf i -&gt; <span data-count="980">(</span>pp_inst<span data-count="980">r</span> ~short ppf) i) ppf instrs
 
 module Func = struct
   type t =
@@ -5984,8 +5984,8 @@ module Func = struct
 
   let pp ppf f =
     (* TODO: type_use ? *)
-    <span data-count="202">p</span>f ppf "(func%a%a%a@\n  @[&lt;v&gt;%a@]@\n)" pp_id_opt f.id pp_block_type f.type_f
-      (with_space_lis<span data-count="202">t</span> pp_locals)
+    <span data-count="206">p</span>f ppf "(func%a%a%a@\n  @[&lt;v&gt;%a@]@\n)" pp_id_opt f.id pp_block_type f.type_f
+      (with_space_lis<span data-count="206">t</span> pp_locals)
       f.locals (pp_expr ~short:false) f.body
 end
 
@@ -5994,11 +5994,11 @@ module Typedef = struct
     | SimpleType of (string option * sub_type)
     | RecType of (string option * sub_type) list
 
-  let pp_ty fmt (id, ty) = <span data-count="55">p</span>f fmt "(type%a %a)" pp_id_opt id pp_sub_type ty
+  let pp_ty fmt (id, ty) = <span data-count="59">p</span>f fmt "(type%a %a)" pp_id_opt id pp_sub_type ty
 
   let pp fmt t =
-    <span data-count="55">m</span>atch t with
-    | <span data-count="55">S</span>impleType (id, ty) -&gt; Fmt.pf fmt "%a" pp_ty (id, ty)
+    <span data-count="59">m</span>atch t with
+    | <span data-count="59">S</span>impleType (id, ty) -&gt; Fmt.pf fmt "%a" pp_ty (id, ty)
     | <span data-count="0">R</span>ecType tyl -&gt; Fmt.pf fmt "(rec %a)" (Fmt.lis<span data-count="0">t</span> ~sep:Fmt.sp pp_ty) tyl
 end
 
@@ -6030,8 +6030,8 @@ module Global = struct
     type nonrec t = mut * val_type
 
     let pp ppf (mut, val_type) =
-      <span data-count="6">m</span>atch mut with
-      | <span data-count="5">V</span>ar -&gt; pf ppf "(mut %a)" pp_val_type val_type
+      <span data-count="8">m</span>atch mut with
+      | <span data-count="7">V</span>ar -&gt; pf ppf "(mut %a)" pp_val_type val_type
       | <span data-count="1">C</span>onst -&gt; pf ppf "%a" pp_val_type val_type
   end
 
@@ -6042,7 +6042,7 @@ module Global = struct
     }
 
   let pp ppf (g : t) =
-    <span data-count="6">p</span>f ppf "(global%a %a %a)" pp_id_opt g.id Type.pp g.typ
+    <span data-count="8">p</span>f ppf "(global%a %a %a)" pp_id_opt g.id Type.pp g.typ
       (pp_expr ~short:false) g.init
 end
 
@@ -6115,7 +6115,7 @@ end
 module Mem = struct
   type nonrec t = string option * limits
 
-  let pp ppf (id, ty) = <span data-count="13">p</span>f ppf "(memory%a %a)" pp_id_opt id pp_limits ty
+  let pp ppf (id, ty) = <span data-count="15">p</span>f ppf "(memory%a %a)" pp_id_opt id pp_limits ty
 end
 
 module Import = struct
@@ -6157,9 +6157,9 @@ module Export = struct
       | Tag of indice option
 
     let pp ppf = function
-      | <span data-count="32">F</span>unc id -&gt; pf ppf "(func %a)" pp_indice_opt id
+      | <span data-count="34">F</span>unc id -&gt; pf ppf "(func %a)" pp_indice_opt id
       | <span data-count="0">T</span>able id -&gt; pf ppf "(table %a)" pp_indice_opt id
-      | <span data-count="1">M</span>em id -&gt; pf ppf "(memory %a)" pp_indice_opt id
+      | <span data-count="3">M</span>em id -&gt; pf ppf "(memory %a)" pp_indice_opt id
       | <span data-count="0">G</span>lobal id -&gt; pf ppf "(global %a)" pp_indice_opt id
       | <span data-count="0">T</span>ag id -&gt; pf ppf "(tag %a)" pp_indice_opt id
   end
@@ -6169,7 +6169,7 @@ module Export = struct
     ; typ : Type.t
     }
 
-  let pp ppf (e : t) = <span data-count="33">p</span>f ppf {|(export "%s" %a)|} e.name Type.pp e.typ
+  let pp ppf (e : t) = <span data-count="37">p</span>f ppf {|(export "%s" %a)|} e.name Type.pp e.typ
 end
 
 module Module = struct
@@ -6190,17 +6190,17 @@ module Module = struct
     let pp_start ppf start = <span data-count="24">p</span>f ppf "(start %a)" pp_indice start
 
     let pp ppf = function
-      | <span data-count="55">T</span>ypedef t -&gt; Typedef.pp ppf t
-      | <span data-count="6">G</span>lobal g -&gt; Global.pp ppf g
+      | <span data-count="59">T</span>ypedef t -&gt; Typedef.pp ppf t
+      | <span data-count="8">G</span>lobal g -&gt; Global.pp ppf g
       | <span data-count="4">T</span>able t -&gt; Table.pp ppf t
-      | <span data-count="13">M</span>em m -&gt; Mem.pp ppf m
-      | <span data-count="201">F</span>unc f -&gt; Func.pp ppf f
+      | <span data-count="15">M</span>em m -&gt; Mem.pp ppf m
+      | <span data-count="205">F</span>unc f -&gt; Func.pp ppf f
       | <span data-count="4">E</span>lem e -&gt; Elem.pp ppf e
       | <span data-count="1">D</span>ata d -&gt; Data.pp ppf d
       | <span data-count="0">T</span>ag t -&gt; Tag.pp ppf t
       | <span data-count="24">S</span>tart s -&gt; pp_start ppf s
       | <span data-count="8">I</span>mport i -&gt; Import.pp ppf i
-      | <span data-count="33">E</span>xport e -&gt; Export.pp ppf e
+      | <span data-count="37">E</span>xport e -&gt; Export.pp ppf e
   end
 
   type t =
@@ -6209,10 +6209,10 @@ module Module = struct
     }
 
   let pp_fields ppf fields =
-    <span data-count="115">F</span>mt.pf ppf "%a" (lis<span data-count="115">t</span> ~sep:pp_newline Field.pp) fields
+    <span data-count="117">F</span>mt.pf ppf "%a" (lis<span data-count="117">t</span> ~sep:pp_newline Field.pp) fields
 
   let pp ppf m =
-    <span data-count="114">p</span>f ppf "(module%a@\n  @[&lt;v&gt;%a@]@\n)" pp_id_opt m.id pp_fields m.fields
+    <span data-count="116">p</span>f ppf "(module%a@\n  @[&lt;v&gt;%a@]@\n)" pp_id_opt m.id pp_fields m.fields
 end
 </code></pre>
       </div>

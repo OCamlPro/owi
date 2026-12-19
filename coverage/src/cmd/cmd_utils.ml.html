@@ -654,31 +654,31 @@ let set_entry_point entry_point invoke_with_symbols (m : Binary.Module.t) =
 
 (* Installed files  *)
 
-let c_files_location = List.ma<span data-count="1017">p</span> Fpath.v Share.Sites.c_files
+let c_files_location = List.ma<span data-count="1021">p</span> Fpath.v Share.Sites.c_files
 
-let rust_files_location = List.ma<span data-count="1017">p</span> Fpath.v Share.Sites.rust_files
+let rust_files_location = List.ma<span data-count="1021">p</span> Fpath.v Share.Sites.rust_files
 
-let zig_files_location = List.ma<span data-count="1017">p</span> Fpath.v Share.Sites.zig_files
+let zig_files_location = List.ma<span data-count="1021">p</span> Fpath.v Share.Sites.zig_files
 
 let find location file : Fpath.t Result.t =
-  <span data-count="500">l</span>et* l =
-    list_ma<span data-count="500">p</span>
+  <span data-count="504">l</span>et* l =
+    list_ma<span data-count="504">p</span>
       (fun dir -&gt;
-        <span data-count="500">l</span>et filename = Fpath.append dir file in
-        <span data-count="500">m</span>atch Bos.OS.File.exists filename with
-        | <span data-count="500">O</span>k true -&gt; Ok (Some filename)
+        <span data-count="504">l</span>et filename = Fpath.append dir file in
+        <span data-count="504">m</span>atch Bos.OS.File.exists filename with
+        | <span data-count="504">O</span>k true -&gt; Ok (Some filename)
         | <span data-count="0">O</span>k false -&gt; Ok None
         | <span data-count="0">E</span>rror _ as e -&gt; e )
       location
   in
-  <span data-count="500">l</span>et rec loop = function
+  <span data-count="504">l</span>et rec loop = function
     | <span data-count="0">[</span>] -&gt; Fmt.error_msg "can't find file %a" Fpath.pp file
     | <span data-count="0">N</span>one :: tl -&gt; loop tl
-    | <span data-count="500">S</span>ome file :: _tl -&gt; Ok file
+    | <span data-count="504">S</span>ome file :: _tl -&gt; Ok file
   in
   loop l
 
-let find_installed_c_file filename = <span data-count="494">f</span>ind c_files_location filename
+let find_installed_c_file filename = <span data-count="498">f</span>ind c_files_location filename
 
 let find_installed_rust_file filename = <span data-count="6">f</span>ind rust_files_location filename
 

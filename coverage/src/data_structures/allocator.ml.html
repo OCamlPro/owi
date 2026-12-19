@@ -28,19 +28,23 @@
 <a id="L4"></a><span > </span>
 <a id="L5"></a><span > </span>
 <a id="L6"></a><span > </span>
-<a id="L7"></a><span class="visited"> </span>
+<a id="L7"></a><span > </span>
 <a id="L8"></a><span > </span>
-<a id="L9"></a><span class="visited"> </span>
+<a id="L9"></a><span > </span>
 <a id="L10"></a><span > </span>
-<a id="L11"></a><span > </span>
-<a id="L12"></a><span class="visited"> </span>
+<a id="L11"></a><span class="visited"> </span>
+<a id="L12"></a><span > </span>
 <a id="L13"></a><span class="visited"> </span>
-<a id="L14"></a><span class="visited"> </span>
+<a id="L14"></a><span > </span>
 <a id="L15"></a><span > </span>
-<a id="L16"></a><span > </span>
+<a id="L16"></a><span class="visited"> </span>
 <a id="L17"></a><span class="visited"> </span>
 <a id="L18"></a><span class="visited"> </span>
-<a id="L19"></a><span class="visited"> </span>
+<a id="L19"></a><span > </span>
+<a id="L20"></a><span > </span>
+<a id="L21"></a><span class="visited"> </span>
+<a id="L22"></a><span class="visited"> </span>
+<a id="L23"></a><span class="visited"> </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -64,6 +68,10 @@
 <a href="#L17">17</a>
 <a href="#L18">18</a>
 <a href="#L19">19</a>
+<a href="#L20">20</a>
+<a href="#L21">21</a>
+<a href="#L22">22</a>
+<a href="#L23">23</a>
 </pre>
 <pre><code class="ocaml">(* SPDX-License-Identifier: AGPL-3.0-or-later *)
 (* Copyright © 2021-2026 OCamlPro *)
@@ -71,14 +79,18 @@
 
 include Map.Make (Int)
 
-let next_key map = <span data-count="40758">c</span>ardinal map
+(* the linker allocates [next_key map + i] for the i-th item of a module,
+including imports, but imports are not added to the map. So the [next_key]
+function must return the largest key + 1, not [cardinal]. *)
+let next_key map =
+  <span data-count="40879">m</span>atch max_binding_opt map with <span data-count="4168">N</span>one -&gt; 0 | <span data-count="36711">S</span>ome (key, _) -&gt; key + 1
 
-let add_manual k v map = <span data-count="641494">a</span>dd k v map
+let add_manual k v map = <span data-count="641425">a</span>dd k v map
 
 let add v map =
-  <span data-count="22273">l</span>et key = next_key map in
-  <span data-count="22273">l</span>et map = add key v map in
-  <span data-count="22273">(</span>map, key)
+  <span data-count="22327">l</span>et key = next_key map in
+  <span data-count="22327">l</span>et map = add key v map in
+  <span data-count="22327">(</span>map, key)
 
 let pp pp_v =
   <span data-count="6">F</span>mt.braces

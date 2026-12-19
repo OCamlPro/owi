@@ -648,14 +648,14 @@ open Syntax
    [model]. When [replay] is true, a failed assertion means the bug was
    reproduced and is not an error. *)
 let extern_module ~replay model =
-  <span data-count="31">l</span>et next =
-    let next = ref ~<span data-count="31">-</span>1 in
+  <span data-count="34">l</span>et next =
+    let next = ref ~<span data-count="34">-</span>1 in
     fun () -&gt;
       <span data-count="14">i</span>ncr next;
       <span data-count="14">!</span>next
   in
   let covered_labels = Hashtbl.create 16 in
-  <span data-count="31">l</span>et scopes = ref Symbol_scope.empty in
+  <span data-count="34">l</span>et scopes = ref Symbol_scope.empty in
 
   let add_sym i =
     (* the type doesn't matter, we just want the name for now *)
@@ -675,7 +675,7 @@ let extern_module ~replay model =
     let assume _ = <span data-count="3">C</span>oncrete_choice.return ()
 
     let assert' n =
-      <span data-count="8">i</span>f not (Prelude.Int32.equa<span data-count="8">l</span> n 0l) then <span data-count="3">C</span>oncrete_choice.return ()
+      <span data-count="8">i</span>f not (Stdlib.Int32.equa<span data-count="8">l</span> n 0l) then <span data-count="3">C</span>oncrete_choice.return ()
       else <span data-count="5">i</span>f replay then <span data-count="5">b</span>egin
         Log.info (fun m -&gt; <span data-count="0">m</span> "scopes : [%a]" Symbol_scope.pp !scopes);
         <span data-count="5">L</span>og.app (fun m -&gt; <span data-count="5">m</span> "Assertion failure was correctly reached!");
@@ -818,27 +818,27 @@ let extern_module ~replay model =
   let open M in
   let open Concrete_extern.Func in
   let open Concrete_extern.Func.Syntax in
-  [ ("i32_symbol", Extern_func (unit ^-&gt;<span data-count="31">.</span> i32, symbol_i32))
-  ; ("i64_symbol", Extern_func (unit ^-&gt;<span data-count="31">.</span> i64, symbol_i64))
-  ; ("f32_symbol", Extern_func (unit ^-&gt;<span data-count="31">.</span> f32, symbol_f32))
-  ; ("f64_symbol", Extern_func (unit ^-&gt;<span data-count="31">.</span> f64, symbol_f64))
-  ; ("v128_symbol", Extern_func (unit ^-&gt;<span data-count="31">.</span> v128, symbol_v128))
-  ; ("range_symbol", Extern_func (i32 ^-<span data-count="31">&gt;</span> i32 ^-&gt;<span data-count="31">.</span> i32, symbol_range))
-  ; ("assume", Extern_func (i32 ^-&gt;<span data-count="31">.</span> unit, assume))
-  ; ("assert", Extern_func (i32 ^-&gt;<span data-count="31">.</span> unit, assert'))
-  ; ("in_replay_mode", Extern_func (unit ^-&gt;<span data-count="31">.</span> i32, in_replay_mode))
-  ; ("malloc_zero_mode", Extern_func (unit ^-&gt;<span data-count="31">.</span> i32, malloc_zero_mode))
-  ; ("print_char", Extern_func (i32 ^-&gt;<span data-count="31">.</span> unit, print_char))
-  ; ("cov_label_is_covered", Extern_func (i32 ^-&gt;<span data-count="31">.</span> i32, cov_label_is_covered))
+  [ ("i32_symbol", Extern_func (unit ^-&gt;<span data-count="34">.</span> i32, symbol_i32))
+  ; ("i64_symbol", Extern_func (unit ^-&gt;<span data-count="34">.</span> i64, symbol_i64))
+  ; ("f32_symbol", Extern_func (unit ^-&gt;<span data-count="34">.</span> f32, symbol_f32))
+  ; ("f64_symbol", Extern_func (unit ^-&gt;<span data-count="34">.</span> f64, symbol_f64))
+  ; ("v128_symbol", Extern_func (unit ^-&gt;<span data-count="34">.</span> v128, symbol_v128))
+  ; ("range_symbol", Extern_func (i32 ^-<span data-count="34">&gt;</span> i32 ^-&gt;<span data-count="34">.</span> i32, symbol_range))
+  ; ("assume", Extern_func (i32 ^-&gt;<span data-count="34">.</span> unit, assume))
+  ; ("assert", Extern_func (i32 ^-&gt;<span data-count="34">.</span> unit, assert'))
+  ; ("in_replay_mode", Extern_func (unit ^-&gt;<span data-count="34">.</span> i32, in_replay_mode))
+  ; ("malloc_zero_mode", Extern_func (unit ^-&gt;<span data-count="34">.</span> i32, malloc_zero_mode))
+  ; ("print_char", Extern_func (i32 ^-&gt;<span data-count="34">.</span> unit, print_char))
+  ; ("cov_label_is_covered", Extern_func (i32 ^-&gt;<span data-count="34">.</span> i32, cov_label_is_covered))
   ; ( "cov_label_set"
-    , Extern_func (memor<span data-count="31">y</span> 0 ^-<span data-count="31">&gt;</span> i32 ^-<span data-count="31">&gt;</span> i32 ^-&gt;<span data-count="31">.</span> unit, cov_label_set) )
+    , Extern_func (memor<span data-count="34">y</span> 0 ^-<span data-count="34">&gt;</span> i32 ^-<span data-count="34">&gt;</span> i32 ^-&gt;<span data-count="34">.</span> unit, cov_label_set) )
   ; ( "open_scope_null_terminated"
-    , Extern_func (memor<span data-count="31">y</span> 0 ^-<span data-count="31">&gt;</span> i32 ^-&gt;<span data-count="31">.</span> unit, open_scope_null_terminated) )
+    , Extern_func (memor<span data-count="34">y</span> 0 ^-<span data-count="34">&gt;</span> i32 ^-&gt;<span data-count="34">.</span> unit, open_scope_null_terminated) )
   ; ( "open_scope_of_length"
-    , Extern_func (memor<span data-count="31">y</span> 0 ^-<span data-count="31">&gt;</span> i32 ^-<span data-count="31">&gt;</span> i32 ^-&gt;<span data-count="31">.</span> unit, open_scope_of_length) )
-  ; ("close_scope", Extern_func (unit ^-&gt;<span data-count="31">.</span> unit, close_scope))
-  ; ("prune", Extern_func (unit ^-&gt;<span data-count="31">.</span> unit, prune))
-  ; ("exit", Extern_func (i32 ^-&gt;<span data-count="31">.</span> unit, exit))
+    , Extern_func (memor<span data-count="34">y</span> 0 ^-<span data-count="34">&gt;</span> i32 ^-<span data-count="34">&gt;</span> i32 ^-&gt;<span data-count="34">.</span> unit, open_scope_of_length) )
+  ; ("close_scope", Extern_func (unit ^-&gt;<span data-count="34">.</span> unit, close_scope))
+  ; ("prune", Extern_func (unit ^-&gt;<span data-count="34">.</span> unit, prune))
+  ; ("exit", Extern_func (i32 ^-&gt;<span data-count="34">.</span> unit, exit))
   ]
 
 let compile_file ~unsafe ~entry_point ~invoke_with_symbols filename model =

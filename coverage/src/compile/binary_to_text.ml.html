@@ -2142,7 +2142,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-let convert_indice : Binary.indice -&gt; Text.indice = function <span data-count="172">i</span> -&gt; Text.Raw i
+let convert_indice : Binary.indice -&gt; Text.indice = function <span data-count="174">i</span> -&gt; Text.Raw i
 
 let convert_heap_type : Binary.heap_type -&gt; Text.heap_type = function
   | <span data-count="0">T</span>ypeUse id -&gt; TypeUse (Raw id)
@@ -2163,17 +2163,17 @@ let convert_ref_type ((n, ht) : Binary.ref_type) : Text.ref_type =
   <span data-count="2">(</span>n, convert_heap_typ<span data-count="2">e</span> ht)
 
 let convert_val_type : Binary.val_type -&gt; Text.val_type = function
-  | <span data-count="253">N</span>um_type nt -&gt; Num_type nt
+  | <span data-count="271">N</span>um_type nt -&gt; Num_type nt
   | <span data-count="0">R</span>ef_type rt -&gt; Ref_type (convert_ref_typ<span data-count="0">e</span> rt)
 
 let convert_func_type ((pt, rt) : Binary.func_type) : Text.func_type =
-  <span data-count="152">(</span> List.ma<span data-count="152">p</span> (fun (id, vt) -&gt; <span data-count="140">(</span>id, convert_val_typ<span data-count="140">e</span> vt)) pt
-  , List.ma<span data-count="152">p</span> convert_val_type rt )
+  <span data-count="160">(</span> List.ma<span data-count="160">p</span> (fun (id, vt) -&gt; <span data-count="148">(</span>id, convert_val_typ<span data-count="148">e</span> vt)) pt
+  , List.ma<span data-count="160">p</span> convert_val_type rt )
 
 let convert_block_type : Binary.block_type -&gt; Text.block_type = function
-  | <span data-count="102">o</span>pt, ft -&gt;
+  | <span data-count="106">o</span>pt, ft -&gt;
     let opt = Option.map convert_indice opt in
-    <span data-count="102">T</span>ext.Bt_raw (opt, convert_func_typ<span data-count="102">e</span> ft)
+    <span data-count="106">T</span>ext.Bt_raw (opt, convert_func_typ<span data-count="106">e</span> ft)
 
 let convert_memarg ({ offset; align } : Binary.memarg) : Text.memarg =
   <span data-count="12">l</span>et offset =
@@ -2186,7 +2186,7 @@ let convert_memarg ({ offset; align } : Binary.memarg) : Text.memarg =
   { offset; align }
 
 let convert_i32_instr : Binary.i32_instr -&gt; Text.i32_instr = function
-  | <span data-count="125">(</span>Binary.Const i : Binary.i32_instr) -&gt; Const i
+  | <span data-count="129">(</span>Binary.Const i : Binary.i32_instr) -&gt; Const i
   | <span data-count="0">C</span>lz -&gt; Clz
   | <span data-count="0">C</span>tz -&gt; Ctz
   | <span data-count="0">P</span>opcnt -&gt; Popcnt
@@ -2625,7 +2625,7 @@ let convert_array_instr : Binary.array_instr -&gt; Text.array_instr = function
 
 let convert_simple_instruction : Binary.simple_instruction -&gt; Text.instr =
   function
-  | <span data-count="168">B</span>inary.I32 i -&gt; Text.I32 (convert_i32_inst<span data-count="168">r</span> i)
+  | <span data-count="172">B</span>inary.I32 i -&gt; Text.I32 (convert_i32_inst<span data-count="172">r</span> i)
   | <span data-count="9">I</span>64 i -&gt; Text.I64 (convert_i64_inst<span data-count="9">r</span> i)
   | <span data-count="6">F</span>32 i -&gt; Text.F32 (convert_f32_inst<span data-count="6">r</span> i)
   | <span data-count="3">F</span>64 i -&gt; Text.F64 (convert_f64_inst<span data-count="3">r</span> i)
@@ -2662,7 +2662,7 @@ let convert_simple_instruction : Binary.simple_instruction -&gt; Text.instr =
   | <span data-count="0">E</span>xtern_convert_any -&gt; Extern_convert_any
 
 let rec convert_instr : Binary.instr -&gt; Text.instr = function
-  | <span data-count="316">B</span>inary.Simple i -&gt; convert_simple_instruction i
+  | <span data-count="320">B</span>inary.Simple i -&gt; convert_simple_instruction i
   | <span data-count="2">R</span>eturn -&gt; Return
   | <span data-count="0">B</span>r_table (ids, id) -&gt;
     let ids = Array.map convert_indice ids in
@@ -2690,9 +2690,9 @@ let rec convert_instr : Binary.instr -&gt; Text.instr = function
     <span data-count="0">l</span>et rt1 = convert_ref_type rt1 in
     <span data-count="0">l</span>et rt2 = convert_ref_type rt2 in
     <span data-count="0">B</span>r_on_cast_fail (id, rt1, rt2)
-  | <span data-count="65">C</span>all id -&gt;
+  | <span data-count="67">C</span>all id -&gt;
     let id = convert_indice id in
-    <span data-count="65">C</span>all id
+    <span data-count="67">C</span>all id
   | <span data-count="0">R</span>eturn_call id -&gt;
     let id = convert_indice id in
     <span data-count="0">R</span>eturn_call id
@@ -2742,7 +2742,7 @@ let rec convert_instr : Binary.instr -&gt; Text.instr = function
     <span data-count="0">R</span>eturn_call_ref bt
 
 and convert_expr (e : Binary.expr Annotated.t) : Text.expr =
-  <span data-count="89">L</span>ist.map (fun i -&gt; <span data-count="398">c</span>onvert_instr i.Annotated.raw) e.raw
+  <span data-count="95">L</span>ist.map (fun i -&gt; <span data-count="404">c</span>onvert_instr i.Annotated.raw) e.raw
 
 let convert_elem_mode : Binary.Elem.Mode.t -&gt; Text.Elem.Mode.t = function
   | <span data-count="0">B</span>inary.Elem.Mode.Passive -&gt; Text.Elem.Mode.Passive
@@ -2774,9 +2774,9 @@ let convert_storage_type : Binary.storage_type -&gt; Text.storage_type = functio
   | <span data-count="0">P</span>ack_type pt -&gt; Pack_type pt
 
 let convert_sub_type Binary.{ final; ids; ct } : Text.sub_type =
-  <span data-count="50">l</span>et ids = List.map convert_indice ids in
-  <span data-count="50">m</span>atch ct with
-  | <span data-count="50">D</span>ef_func_t ft -&gt; { final; ids; ct = Def_func_t (convert_func_typ<span data-count="50">e</span> ft) }
+  <span data-count="54">l</span>et ids = List.map convert_indice ids in
+  <span data-count="54">m</span>atch ct with
+  | <span data-count="54">D</span>ef_func_t ft -&gt; { final; ids; ct = Def_func_t (convert_func_typ<span data-count="54">e</span> ft) }
   | <span data-count="0">D</span>ef_array_t (mut, st) -&gt;
     { final; ids; ct = Def_array_t (mut, convert_storage_typ<span data-count="0">e</span> st) }
   | <span data-count="0">D</span>ef_struct_t fl -&gt;
@@ -2793,24 +2793,24 @@ let convert_sub_type Binary.{ final; ids; ct } : Text.sub_type =
     }
 
 let from_type_defs type_defs : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (fun (ty : Binary.Typedef.t) -&gt;
-      <span data-count="50">m</span>atch ty with
-      | <span data-count="50">S</span>impleType (id, ft) -&gt;
-        Text.Module.Field.Typedef (SimpleType (id, convert_sub_typ<span data-count="50">e</span> ft))
+      <span data-count="54">m</span>atch ty with
+      | <span data-count="54">S</span>impleType (id, ft) -&gt;
+        Text.Module.Field.Typedef (SimpleType (id, convert_sub_typ<span data-count="54">e</span> ft))
       | <span data-count="0">R</span>ecType ftl -&gt;
         Text.Module.Field.Typedef
           (RecType (List.ma<span data-count="0">p</span> (fun (id, ft) -&gt; <span data-count="0">(</span>id, convert_sub_typ<span data-count="0">e</span> ft)) ftl)) )
     type_defs
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_global (global : (Binary.Global.t, Binary.Global.Type.t) Origin.t array)
   : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (function
-      | <span data-count="3">O</span>rigin.Local ({ typ = mut, vt; init; id } : Binary.Global.t) -&gt;
+      | <span data-count="5">O</span>rigin.Local ({ typ = mut, vt; init; id } : Binary.Global.t) -&gt;
         let init = convert_expr init in
-        <span data-count="3">l</span>et typ = (mut, convert_val_typ<span data-count="3">e</span> vt) in
+        <span data-count="5">l</span>et typ = (mut, convert_val_typ<span data-count="5">e</span> vt) in
         Text.Module.Field.Global { typ; init; id }
       | <span data-count="0">I</span>mported { modul_name; name; assigned_name; typ = mut, vt } -&gt;
         let typ =
@@ -2818,7 +2818,7 @@ let from_global (global : (Binary.Global.t, Binary.Global.Type.t) Origin.t array
         in
         Text.Module.Field.Import { modul_name; name; typ } )
     global
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let convert_table_limits : Binary.Table.Type.limits -&gt; Text.limits = function
   | <span data-count="0">I</span>64 { min; max } -&gt;
@@ -2833,7 +2833,7 @@ let convert_table_limits : Binary.Table.Type.limits -&gt; Text.limits = function
     }
 
 let from_table table : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (function
       | <span data-count="1">O</span>rigin.Local Binary.Table.{ id; typ = limits, rt; init } -&gt;
         let init = Option.map convert_expr init in
@@ -2846,7 +2846,7 @@ let from_table table : Text.Module.Field.t list =
         in
         Import { modul_name; name; typ } )
     table
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let convert_mem_limits : Binary.Mem.Type.limits -&gt; Text.limits = function
   | <span data-count="0">I</span>64 { min; max } -&gt;
@@ -2854,45 +2854,45 @@ let convert_mem_limits : Binary.Mem.Type.limits -&gt; Text.limits = function
     ; min = Int.to_strin<span data-count="0">g</span> min
     ; max = Option.ma<span data-count="0">p</span> Int.to_string max
     }
-  | <span data-count="3">I</span>32 { min; max } -&gt;
+  | <span data-count="5">I</span>32 { min; max } -&gt;
     { is_i64 = false
-    ; min = Int32.to_string_<span data-count="3">u</span> min
-    ; max = Option.ma<span data-count="3">p</span> Int32.to_string_u max
+    ; min = Int32.to_string_<span data-count="5">u</span> min
+    ; max = Option.ma<span data-count="5">p</span> Int32.to_string_u max
     }
 
 let from_mem mem : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (function
-      | <span data-count="3">O</span>rigin.Local (name, t) -&gt;
-        Text.Module.Field.Mem (name, convert_mem_limit<span data-count="3">s</span> t)
+      | <span data-count="5">O</span>rigin.Local (name, t) -&gt;
+        Text.Module.Field.Mem (name, convert_mem_limit<span data-count="5">s</span> t)
       | <span data-count="0">I</span>mported { modul_name; name; assigned_name; typ } -&gt;
         let typ =
           Text.Import.Type.Mem (assigned_name, convert_mem_limit<span data-count="0">s</span> typ)
         in
         Import { modul_name; name; typ } )
     mem
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_func func : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (function
-      | <span data-count="62">O</span>rigin.Local (func : Binary.Func.t) -&gt;
+      | <span data-count="66">O</span>rigin.Local (func : Binary.Func.t) -&gt;
         let type_f = convert_block_type func.type_f in
-        <span data-count="62">l</span>et body = convert_expr func.body in
-        <span data-count="62">l</span>et id = func.id in
+        <span data-count="66">l</span>et body = convert_expr func.body in
+        <span data-count="66">l</span>et id = func.id in
         let locals =
           List.map (fun (id, vt) -&gt; <span data-count="49">(</span>id, convert_val_typ<span data-count="49">e</span> vt)) func.locals
         in
-        <span data-count="62">T</span>ext.Module.Field.Func { type_f; locals; body; id }
+        <span data-count="66">T</span>ext.Module.Field.Func { type_f; locals; body; id }
       | <span data-count="27">I</span>mported { modul_name; name; assigned_name; typ } -&gt;
         let typ = convert_block_type typ in
         <span data-count="27">l</span>et typ = Text.Import.Type.Func (assigned_name, typ) in
         Text.Module.Field.Import { modul_name; name; typ } )
     func
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_tag tag : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (function
       | <span data-count="0">O</span>rigin.Local ({ id; typ } : Binary.Tag.t) -&gt;
         Text.Module.Field.Tag { id; typ = convert_block_typ<span data-count="0">e</span> typ }
@@ -2902,27 +2902,27 @@ let from_tag tag : Text.Module.Field.t list =
         in
         Text.Module.Field.Import { modul_name; name; typ } )
     tag
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_elem elem : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (fun (elem : Binary.Elem.t) -&gt;
       <span data-count="1">l</span>et elem = convert_elem elem in
       <span data-count="1">T</span>ext.Module.Field.Elem elem )
     elem
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_data data : Text.Module.Field.t list =
-  <span data-count="26">A</span>rray.map
+  <span data-count="28">A</span>rray.map
     (fun (data : Binary.Data.t) -&gt;
       <span data-count="1">l</span>et data = convert_data data in
       <span data-count="1">T</span>ext.Module.Field.Data data )
     data
-  |&gt; <span data-count="26">A</span>rray.to_list
+  |&gt; <span data-count="28">A</span>rray.to_list
 
 let from_exports (exports : Binary.Module.Exports.t) : Text.Module.Field.t list
     =
-  <span data-count="26">l</span>et global =
+  <span data-count="28">l</span>et global =
     Array.map
       (fun ({ name; id } : Binary.Export.t) -&gt;
         <span data-count="0">l</span>et id = Some (Text.Raw id) in
@@ -2930,15 +2930,15 @@ let from_exports (exports : Binary.Module.Exports.t) : Text.Module.Field.t list
       exports.global
   in
 
-  <span data-count="26">l</span>et mem =
+  <span data-count="28">l</span>et mem =
     Array.map
       (fun ({ name; id } : Binary.Export.t) -&gt;
-        <span data-count="1">l</span>et id = Some (Text.Raw id) in
+        <span data-count="3">l</span>et id = Some (Text.Raw id) in
         Text.Module.Field.Export { name; typ = Mem id } )
       exports.mem
   in
 
-  <span data-count="26">l</span>et table =
+  <span data-count="28">l</span>et table =
     Array.map
       (fun ({ name; id } : Binary.Export.t) -&gt;
         <span data-count="0">l</span>et id = Some (Text.Raw id) in
@@ -2946,15 +2946,15 @@ let from_exports (exports : Binary.Module.Exports.t) : Text.Module.Field.t list
       exports.table
   in
 
-  <span data-count="26">l</span>et func =
+  <span data-count="28">l</span>et func =
     Array.map
       (fun ({ name; id } : Binary.Export.t) -&gt;
-        <span data-count="1">l</span>et id = Some (Text.Raw id) in
+        <span data-count="3">l</span>et id = Some (Text.Raw id) in
         Text.Module.Field.Export { name; typ = Func id } )
       exports.func
   in
 
-  <span data-count="26">l</span>et tag =
+  <span data-count="28">l</span>et tag =
     Array.map
       (fun ({ name; id } : Binary.Export.t) -&gt;
         <span data-count="0">l</span>et id = Some (Text.Raw id) in
@@ -2962,11 +2962,11 @@ let from_exports (exports : Binary.Module.Exports.t) : Text.Module.Field.t list
       exports.tag
   in
 
-  <span data-count="26">A</span>rray.to_lis<span data-count="26">t</span> global @ Array.to_lis<span data-count="26">t</span> mem @ Array.to_lis<span data-count="26">t</span> table
-  @ Array.to_lis<span data-count="26">t</span> func @ Array.to_lis<span data-count="26">t</span> tag
+  <span data-count="28">A</span>rray.to_lis<span data-count="28">t</span> global @ Array.to_lis<span data-count="28">t</span> mem @ Array.to_lis<span data-count="28">t</span> table
+  @ Array.to_lis<span data-count="28">t</span> func @ Array.to_lis<span data-count="28">t</span> tag
 
 let from_start = function
-  | <span data-count="4">N</span>one -&gt; []
+  | <span data-count="6">N</span>one -&gt; []
   | <span data-count="22">S</span>ome n -&gt; [ Text.Module.Field.Start (Raw n) ]
 
 let modul
@@ -2983,19 +2983,19 @@ let modul
   ; tag
   ; _
   } =
-  <span data-count="26">l</span>et fields =
-    from_type_def<span data-count="26">s</span> type_defs @ from_globa<span data-count="26">l</span> global @ from_tabl<span data-count="26">e</span> table
-    @ from_me<span data-count="26">m</span> mem @ from_ta<span data-count="26">g</span> tag @ from_fun<span data-count="26">c</span> func @ from_ele<span data-count="26">m</span> elem
-    @ from_dat<span data-count="26">a</span> data @ from_export<span data-count="26">s</span> exports @ from_star<span data-count="26">t</span> start
+  <span data-count="28">l</span>et fields =
+    from_type_def<span data-count="28">s</span> type_defs @ from_globa<span data-count="28">l</span> global @ from_tabl<span data-count="28">e</span> table
+    @ from_me<span data-count="28">m</span> mem @ from_ta<span data-count="28">g</span> tag @ from_fun<span data-count="28">c</span> func @ from_ele<span data-count="28">m</span> elem
+    @ from_dat<span data-count="28">a</span> data @ from_export<span data-count="28">s</span> exports @ from_star<span data-count="28">t</span> start
   in
   let imported, locals =
     List.partition_map
       (function
         | <span data-count="27">T</span>ext.Module.Field.Import _ as import -&gt; Either.Left import
-        | <span data-count="145">l</span>ocal -&gt; Either.Right local )
+        | <span data-count="161">l</span>ocal -&gt; Either.Right local )
       fields
   in
-  <span data-count="26">l</span>et fields = imported @ locals in
+  <span data-count="28">l</span>et fields = imported @ locals in
 
   { Text.Module.id; fields }
 </code></pre>

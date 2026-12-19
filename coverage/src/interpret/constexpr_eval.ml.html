@@ -483,7 +483,7 @@ module Make (Value : Value_intf.T) :
     | <span data-count="9">P</span>ack_type _ -&gt; I32 (Value.I32.of_int3<span data-count="9">2</span> 0l)
 
   let i32_instr stack : Binary.i32_instr -&gt; _ = function
-    | <span data-count="666">C</span>onst i -&gt; Stack.push_i32 stack (Value.I32.of_int3<span data-count="666">2</span> i)
+    | <span data-count="671">C</span>onst i -&gt; Stack.push_i32 stack (Value.I32.of_int3<span data-count="671">2</span> i)
     | <span data-count="2">A</span>dd -&gt; Stack.apply_i32_i32_i32 stack Value.I32.add
     | <span data-count="1">S</span>ub -&gt; Stack.apply_i32_i32_i32 stack Value.I32.sub
     | <span data-count="1">M</span>ul -&gt; Stack.apply_i32_i32_i32 stack Value.I32.mul
@@ -497,21 +497,21 @@ module Make (Value : Value_intf.T) :
     | _ -&gt; assert false
 
   let simple_instruction ~get_const_type ~get_const_global stack = function
-    | <span data-count="670">B</span>inary.I32 i -&gt; i32_instr stack i
+    | <span data-count="675">B</span>inary.I32 i -&gt; i32_instr stack i
     | <span data-count="278">B</span>inary.I64 i -&gt; i64_instr stack i
     | <span data-count="272">F</span>32 (Const f) -&gt; Stack.push_f32 stack (Value.F32.of_float3<span data-count="272">2</span> f)
     | <span data-count="261">F</span>64 (Const f) -&gt;
       Stack.push_f64 stack (Value.F64.of_floa<span data-count="261">t</span> (Float64.to_floa<span data-count="261">t</span> f))
     | <span data-count="14">V</span>128 (Const v) -&gt; Stack.push_v128 stack (Value.V128.of_concret<span data-count="14">e</span> v)
-    | <span data-count="57">R</span>ef (Null t) -&gt;
+    | <span data-count="58">R</span>ef (Null t) -&gt;
       let t = Binary.abstract_heap_type get_const_type t in
-      <span data-count="57">S</span>tack.push_ref stack (Value.Ref.nul<span data-count="57">l</span> t)
-    | <span data-count="2786">R</span>ef (Func id) -&gt;
+      <span data-count="58">S</span>tack.push_ref stack (Value.Ref.nul<span data-count="58">l</span> t)
+    | <span data-count="2798">R</span>ef (Func id) -&gt;
       let value = Value.Ref (Func (Some id)) in
       Stack.push stack value
-    | <span data-count="11">G</span>lobal (Get id) -&gt;
+    | <span data-count="12">G</span>lobal (Get id) -&gt;
       let g = get_const_global id in
-      <span data-count="11">S</span>tack.push stack g
+      <span data-count="12">S</span>tack.push stack g
     | <span data-count="6">A</span>rray (New id) -&gt;
       let n, stack = Stack.pop_i32 stack in
       <span data-count="6">l</span>et v, stack = Stack.pop stack in
@@ -586,8 +586,8 @@ module Make (Value : Value_intf.T) :
       assert false
 
   let instr ~get_const_type ~get_const_global stack instr =
-    <span data-count="4405">m</span>atch instr.Annotated.raw with
-    | <span data-count="4405">B</span>inary.Simple i -&gt;
+    <span data-count="4424">m</span>atch instr.Annotated.raw with
+    | <span data-count="4424">B</span>inary.Simple i -&gt;
       simple_instruction ~get_const_type ~get_const_global stack i
     | _ -&gt;
       (* typechecking ensures this can not happen *)
@@ -595,19 +595,19 @@ module Make (Value : Value_intf.T) :
 
   (* TODO: the modul parameter can probably be removed *)
   let expr _ctx ~get_const_type ~get_const_global (e : Binary.expr) : Value.t =
-    <span data-count="4316">l</span>et stack =
+    <span data-count="4335">l</span>et stack =
       List.fold_left (instr ~get_const_type ~get_const_global) Stack.empty e
     in
-    <span data-count="4316">m</span>atch stack with
+    <span data-count="4335">m</span>atch stack with
     | [] | _ :: _ :: _ -&gt;
       (* typechecking ensures this can not happen *)
       assert false
-    | <span data-count="4316">[</span> result ] -&gt; result
+    | <span data-count="4335">[</span> result ] -&gt; result
 
   let ref_expr ctx ~get_const_type ~get_const_global (e : Binary.expr) :
     Value.t Value.Ref.t =
-    <span data-count="2786">m</span>atch expr ctx ~get_const_type ~get_const_global e with
-    | <span data-count="2786">R</span>ef v -&gt; v
+    <span data-count="2798">m</span>atch expr ctx ~get_const_type ~get_const_global e with
+    | <span data-count="2798">R</span>ef v -&gt; v
     | _ -&gt; assert false
 end
 

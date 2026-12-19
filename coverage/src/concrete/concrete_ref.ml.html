@@ -344,10 +344,10 @@ let pp fmt = function
   | <span data-count="0">A</span>nyAsExtern _ -&gt; pf fmt "externref"
 
 (* TODO: Is this the same as Symbolic_ref.null? *)
-let null = <span data-count="924">f</span>unction
-  | <span data-count="696">B</span>inary.Func_ht | <span data-count="5">N</span>oFunc_ht | <span data-count="0">T</span>ypeUse _ -&gt; Func None
+let null = <span data-count="931">f</span>unction
+  | <span data-count="702">B</span>inary.Func_ht | <span data-count="5">N</span>oFunc_ht | <span data-count="0">T</span>ypeUse _ -&gt; Func None
   (* TODO: is this correct? Are all nulls equal? *)
-  | <span data-count="58">E</span>xtern_ht | <span data-count="4">N</span>oExtern_ht -&gt; Extern None
+  | <span data-count="59">E</span>xtern_ht | <span data-count="4">N</span>oExtern_ht -&gt; Extern None
   | <span data-count="20">E</span>xn_ht | <span data-count="3">N</span>oExn_ht -&gt; NullExn
   | <span data-count="19">A</span>ny_ht | <span data-count="5">N</span>one_ht | <span data-count="76">S</span>truct_ht | <span data-count="30">A</span>rray_ht -&gt; NullRef
   | <span data-count="2">E</span>q_ht | <span data-count="6">I</span>31_ht -&gt; NullI31
@@ -393,9 +393,9 @@ let rec ref_eq (r1 : 'value t) (r2 : 'value t) : bool =
     | <span data-count="32">_</span> -&gt; false
 
 let get_func (r : 'value t) : int get_ref =
-  <span data-count="5826773">m</span>atch r with
-  | <span data-count="5825000">F</span>unc (Some f) -&gt; Ref_value f
-  | <span data-count="1773">F</span>unc None -&gt; Null
+  <span data-count="5826792">m</span>atch r with
+  | <span data-count="5825014">F</span>unc (Some f) -&gt; Ref_value f
+  | <span data-count="1778">F</span>unc None -&gt; Null
   | <span data-count="0">_</span> -&gt; Type_mismatch
 
 let get_i31 (r : 'value t) : i32 get_ref =

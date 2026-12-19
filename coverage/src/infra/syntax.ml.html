@@ -423,21 +423,21 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-open Prelude.Result
+open Stdlib.Result
 include Syntax
 
 let[@inline] list_iter f l =
-  <span data-count="63067">l</span>et rec aux = function
-    | <span data-count="62996">[</span>] -&gt; Ok ()
-    | <span data-count="27654">x</span> :: xs -&gt; ( match f x with <span data-count="27583">O</span>k () -&gt; aux xs | <span data-count="70">E</span>rror _ as e -&gt; e )
+  <span data-count="63223">l</span>et rec aux = function
+    | <span data-count="63154">[</span>] -&gt; Ok ()
+    | <span data-count="27713">x</span> :: xs -&gt; ( match f x with <span data-count="27644">O</span>k () -&gt; aux xs | <span data-count="68">E</span>rror _ as e -&gt; e )
   in
   aux l
 
 let[@inline] list_map f l =
-  <span data-count="99448">l</span>et rec aux acc = function
-    | <span data-count="99393">[</span>] -&gt; Ok (List.re<span data-count="99393">v</span> acc)
-    | <span data-count="96020">x</span> :: xs -&gt; (
-      match f x with <span data-count="95965">O</span>k v -&gt; aux (v :: acc) xs | <span data-count="55">E</span>rror _ as e -&gt; e )
+  <span data-count="99696">l</span>et rec aux acc = function
+    | <span data-count="99641">[</span>] -&gt; Ok (List.re<span data-count="99641">v</span> acc)
+    | <span data-count="96161">x</span> :: xs -&gt; (
+      match f x with <span data-count="96106">O</span>k v -&gt; aux (v :: acc) xs | <span data-count="55">E</span>rror _ as e -&gt; e )
   in
   aux [] l
 
@@ -452,10 +452,10 @@ let[@inline] list_concat_map f l =
   aux [] l
 
 let[@inline] list_fold_left f acc l =
-  <span data-count="66420">l</span>et rec aux acc = function
-    | <span data-count="63688">[</span>] -&gt; Ok acc
-    | <span data-count="439415">v</span> :: tl -&gt; (
-      match f acc v with <span data-count="436683">O</span>k acc -&gt; aux acc tl | <span data-count="2732">E</span>rror _ as e -&gt; e )
+  <span data-count="66623">l</span>et rec aux acc = function
+    | <span data-count="63893">[</span>] -&gt; Ok acc
+    | <span data-count="439898">v</span> :: tl -&gt; (
+      match f acc v with <span data-count="437168">O</span>k acc -&gt; aux acc tl | <span data-count="2730">E</span>rror _ as e -&gt; e )
   in
   aux acc l
 
@@ -470,27 +470,27 @@ let[@inline] list_fold_left_map f acc l =
   <span data-count="0">(</span>acc, List.re<span data-count="0">v</span> l)
 
 let[@inline] array_iter f a =
-  <span data-count="91737">l</span>et err = ref None in
+  <span data-count="92351">l</span>et err = ref None in
   try
-    for i = 0 to Array.lengt<span data-count="91737">h</span> a - 1 do
-      <span data-count="111018">m</span>atch f (Array.unsafe_ge<span data-count="111018">t</span> a i) with
+    for i = 0 to Array.lengt<span data-count="92351">h</span> a - 1 do
+      <span data-count="111201">m</span>atch f (Array.unsafe_ge<span data-count="111201">t</span> a i) with
       | <span data-count="2508">E</span>rror _e as e -&gt;
         err := Some e;
         raise Exit
-      | <span data-count="108510">O</span>k () -&gt; ()
+      | <span data-count="108693">O</span>k () -&gt; ()
     done;
     Ok ()
   with <span data-count="2508">E</span>xit -&gt; ( match !err with None -&gt; assert false | <span data-count="2508">S</span>ome e -&gt; e )
 
 let[@inline] array_iteri f a =
-  <span data-count="53635">l</span>et err = ref None in
+  <span data-count="53971">l</span>et err = ref None in
   try
-    for i = 0 to Array.lengt<span data-count="53635">h</span> a - 1 do
-      <span data-count="34568">m</span>atch f i (Array.unsafe_ge<span data-count="34568">t</span> a i) with
+    for i = 0 to Array.lengt<span data-count="53971">h</span> a - 1 do
+      <span data-count="34728">m</span>atch f i (Array.unsafe_ge<span data-count="34728">t</span> a i) with
       | <span data-count="49">E</span>rror _e as e -&gt;
         err := Some e;
         raise Exit
-      | <span data-count="34519">O</span>k () -&gt; ()
+      | <span data-count="34679">O</span>k () -&gt; ()
     done;
     Ok ()
   with <span data-count="49">E</span>xit -&gt; ( match !err with None -&gt; assert false | <span data-count="49">S</span>ome e -&gt; e )
@@ -522,16 +522,16 @@ let[@inline] dynarray_iteri f a =
   with <span data-count="0">E</span>xit -&gt; ( match !err with None -&gt; assert false | <span data-count="0">S</span>ome e -&gt; e )
 
 let[@inline] array_map f a =
-  <span data-count="73861">l</span>et err = ref None in
+  <span data-count="74323">l</span>et err = ref None in
   try
-    o<span data-count="73811">k</span>
-    @@ Array.ini<span data-count="73811">t</span> (Array.lengt<span data-count="73861">h</span> a) (fun i -&gt;
-      <span data-count="75436">l</span>et v = Array.get a i in
-      <span data-count="75436">m</span>atch f v with
+    o<span data-count="74273">k</span>
+    @@ Array.ini<span data-count="74273">t</span> (Array.lengt<span data-count="74323">h</span> a) (fun i -&gt;
+      <span data-count="75594">l</span>et v = Array.get a i in
+      <span data-count="75594">m</span>atch f v with
       | <span data-count="50">E</span>rror _e as e -&gt;
         err := Some e;
         raise Exit
-      | <span data-count="75386">O</span>k v -&gt; v )
+      | <span data-count="75544">O</span>k v -&gt; v )
   with <span data-count="50">E</span>xit -&gt; ( match !err with None -&gt; assert false | <span data-count="50">S</span>ome e -&gt; e )
 
 let[@inline] array_mapi f a =
@@ -568,12 +568,12 @@ let[@inline] array_fold_left f acc l =
     (Ok acc) l
 
 let[@inline] array_fold_lefti f acc l =
-  <span data-count="18410">s</span>nd
-  @@ Array.fold_lef<span data-count="18410">t</span>
+  <span data-count="18599">s</span>nd
+  @@ Array.fold_lef<span data-count="18599">t</span>
        (fun (i, acc) v -&gt;
-         <span data-count="23963">(</span> suc<span data-count="23963">c</span> i
+         <span data-count="24048">(</span> suc<span data-count="24048">c</span> i
          , let* acc in
-           <span data-count="23954">f</span> i acc v ) )
+           <span data-count="24039">f</span> i acc v ) )
        (0, Ok acc) l
 
 let[@inline] dynarray_fold_left f acc l =

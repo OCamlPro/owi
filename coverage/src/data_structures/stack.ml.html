@@ -1280,19 +1280,19 @@ module Make (Value : Value_intf.T) :
 
   let empty = []
 
-  let push s v = <span data-count="70760053">v</span> :: s
+  let push s v = <span data-count="70758909">v</span> :: s
 
-  let push_bool s b = <span data-count="12197807">p</span>ush s (I32 (Value.I32.of_boolea<span data-count="12197809">n</span> b))
+  let push_bool s b = <span data-count="12197770">p</span>ush s (I32 (Value.I32.of_boolea<span data-count="12197772">n</span> b))
 
-  let push_concrete_i32 s i = <span data-count="3502425">p</span>ush s (I32 (Value.I32.of_int3<span data-count="3502425">2</span> i))
+  let push_concrete_i32 s i = <span data-count="3502095">p</span>ush s (I32 (Value.I32.of_int3<span data-count="3502094">2</span> i))
 
-  let push_i32 s i = <span data-count="2803513">p</span>ush s (I32 i)
+  let push_i32 s i = <span data-count="2803158">p</span>ush s (I32 i)
 
   let push_i32_of_int s i = <span data-count="38">p</span>ush_concrete_i32 s (Int32.of_in<span data-count="38">t</span> i)
 
-  let push_concrete_i64 s i = <span data-count="10384768">p</span>ush s (I64 (Value.I64.of_int6<span data-count="10384768">4</span> i))
+  let push_concrete_i64 s i = <span data-count="10384792">p</span>ush s (I64 (Value.I64.of_int6<span data-count="10384792">4</span> i))
 
-  let push_i64 s i = <span data-count="10139182">p</span>ush s (I64 i)
+  let push_i64 s i = <span data-count="10139210">p</span>ush s (I64 i)
 
   let push_concrete_f32 s f = <span data-count="57590">p</span>ush s (F32 (Value.F32.of_float3<span data-count="57590">2</span> f))
 
@@ -1307,34 +1307,34 @@ module Make (Value : Value_intf.T) :
 
   let push_v128 s f = <span data-count="24664">p</span>ush s (V128 f)
 
-  let push_ref s r = <span data-count="829">p</span>ush s (Ref r)
+  let push_ref s r = <span data-count="830">p</span>ush s (Ref r)
 
   let push_array _ _ = <span data-count="0">a</span>ssert false
 
   let pp fmt (s : t) =
-    <span data-count="156">F</span>mt.list ~sep:(fun fmt () -&gt; <span data-count="35">F</span>mt.string fmt " ; ") Value.pp fmt s
+    <span data-count="154">F</span>mt.list ~sep:(fun fmt () -&gt; <span data-count="35">F</span>mt.string fmt " ; ") Value.pp fmt s
 
-  let pop = function <span data-count="0">[</span>] -&gt; raise Empty | <span data-count="59380267">h</span>d :: tl -&gt; (hd, tl)
+  let pop = function <span data-count="0">[</span>] -&gt; raise Empty | <span data-count="59379215">h</span>d :: tl -&gt; (hd, tl)
 
-  let drop = function <span data-count="0">[</span>] -&gt; raise Empty | <span data-count="14980">_</span>hd :: tl -&gt; tl
+  let drop = function <span data-count="0">[</span>] -&gt; raise Empty | <span data-count="14719">_</span>hd :: tl -&gt; tl
 
   let pop_i32 s =
-    <span data-count="3372081">l</span>et hd, tl = pop s in
-    <span data-count="3372075">m</span>atch hd with <span data-count="3372079">I</span>32 n -&gt; (n, tl) | _ -&gt; assert false
+    <span data-count="3372375">l</span>et hd, tl = pop s in
+    <span data-count="3372376">m</span>atch hd with <span data-count="3372377">I</span>32 n -&gt; (n, tl) | _ -&gt; assert false
 
   let pop2_i32 s =
-    <span data-count="3393833">l</span>et n2, s = pop s in
-    <span data-count="3393830">l</span>et n1, tl = pop s in
-    <span data-count="3393833">m</span>atch (n1, n2) with <span data-count="3393832">I</span>32 n1, I32 n2 -&gt; ((n1, n2), tl) | _ -&gt; assert false
+    <span data-count="3393350">l</span>et n2, s = pop s in
+    <span data-count="3393345">l</span>et n1, tl = pop s in
+    <span data-count="3393346">m</span>atch (n1, n2) with <span data-count="3393347">I</span>32 n1, I32 n2 -&gt; ((n1, n2), tl) | _ -&gt; assert false
 
   let pop_i64 s =
-    <span data-count="10210924">l</span>et hd, tl = pop s in
-    <span data-count="10210924">m</span>atch hd with <span data-count="10210924">I</span>64 n -&gt; (n, tl) | _ -&gt; assert false
+    <span data-count="10210948">l</span>et hd, tl = pop s in
+    <span data-count="10210948">m</span>atch hd with <span data-count="10210948">I</span>64 n -&gt; (n, tl) | _ -&gt; assert false
 
   let pop2_i64 s =
-    <span data-count="10192291">l</span>et n2, s = pop s in
-    <span data-count="10192291">l</span>et n1, tl = pop s in
-    <span data-count="10192291">m</span>atch (n1, n2) with <span data-count="10192291">I</span>64 n1, I64 n2 -&gt; ((n1, n2), tl) | _ -&gt; assert false
+    <span data-count="10192307">l</span>et n2, s = pop s in
+    <span data-count="10192308">l</span>et n1, tl = pop s in
+    <span data-count="10192308">m</span>atch (n1, n2) with <span data-count="10192308">I</span>64 n1, I64 n2 -&gt; ((n1, n2), tl) | _ -&gt; assert false
 
   let pop_f32 s =
     <span data-count="842">l</span>et hd, tl = pop s in
@@ -1380,24 +1380,24 @@ module Make (Value : Value_intf.T) :
     <span data-count="5025341">m</span>atch hd with <span data-count="5025341">R</span>ef hd -&gt; (hd, tl) | _ -&gt; assert false
 
   let pop_bool s =
-    <span data-count="12201664">l</span>et hd, tl = pop s in
-    <span data-count="12201667">m</span>atch hd with <span data-count="12201668">I</span>32 n -&gt; (Value.I32.to_boolea<span data-count="12201668">n</span> n, tl) | _ -&gt; assert false
+    <span data-count="12201643">l</span>et hd, tl = pop s in
+    <span data-count="12201645">m</span>atch hd with <span data-count="12201645">I</span>32 n -&gt; (Value.I32.to_boolea<span data-count="12201646">n</span> n, tl) | _ -&gt; assert false
 
-  let pop_n s n = <span data-count="11145714">(</span>List.tak<span data-count="11145714">e</span> n s, List.dro<span data-count="11145714">p</span> n s)
+  let pop_n s n = <span data-count="11143759">(</span>List.tak<span data-count="11143760">e</span> n s, List.dro<span data-count="11143759">p</span> n s)
 
-  let keep s n = <span data-count="1785742">L</span>ist.take n s
+  let keep s n = <span data-count="1784412">L</span>ist.take n s
 
   let rec drop_n s n =
-    <span data-count="13779377">i</span>f n = 0 then <span data-count="12962494">s</span>
-    else <span data-count="816883">m</span>atch s with [] -&gt; assert false | <span data-count="816882">_</span> :: tl -&gt; drop_n tl (n - 1)
+    <span data-count="13776909">i</span>f n = 0 then <span data-count="12961898">s</span>
+    else <span data-count="815013">m</span>atch s with [] -&gt; assert false | <span data-count="815013">_</span> :: tl -&gt; drop_n tl (n - 1)
 
   let apply_i32_boolean s f =
-    <span data-count="826729">l</span>et hd, s = pop_i32 s in
-    <span data-count="826729">p</span>ush_bool s (<span data-count="826729">f</span> hd)
+    <span data-count="826748">l</span>et hd, s = pop_i32 s in
+    <span data-count="826748">p</span>ush_bool s (<span data-count="826748">f</span> hd)
 
   let apply_i32_i32 s f =
-    <span data-count="10442">l</span>et hd, s = pop_i32 s in
-    <span data-count="10442">p</span>ush_i32 s (<span data-count="10442">f</span> hd)
+    <span data-count="10447">l</span>et hd, s = pop_i32 s in
+    <span data-count="10447">p</span>ush_i32 s (<span data-count="10447">f</span> hd)
 
   let apply_i32_f32 s f =
     <span data-count="96">l</span>et hd, s = pop_i32 s in
@@ -1408,16 +1408,16 @@ module Make (Value : Value_intf.T) :
     <span data-count="30">p</span>ush_f64 s (<span data-count="30">f</span> hd)
 
   let apply_i32_i64 s f =
-    <span data-count="21904">l</span>et hd, s = pop_i32 s in
-    <span data-count="21904">p</span>ush_i64 s (<span data-count="21904">f</span> hd)
+    <span data-count="21920">l</span>et hd, s = pop_i32 s in
+    <span data-count="21920">p</span>ush_i64 s (<span data-count="21919">f</span> hd)
 
   let apply_i32_i32_i32 s f =
-    <span data-count="2057625">l</span>et (hd1, hd2), s = pop2_i32 s in
-    <span data-count="2057625">p</span>ush_i32 s (<span data-count="2057625">f</span> hd1 hd2)
+    <span data-count="2057203">l</span>et (hd1, hd2), s = pop2_i32 s in
+    <span data-count="2057192">p</span>ush_i32 s (<span data-count="2057201">f</span> hd1 hd2)
 
   let apply_i32_i32_boolean s f =
-    <span data-count="1239503">l</span>et (hd1, hd2), s = pop2_i32 s in
-    <span data-count="1239503">p</span>ush_bool s (<span data-count="1239503">f</span> hd1 hd2)
+    <span data-count="1239444">l</span>et (hd1, hd2), s = pop2_i32 s in
+    <span data-count="1239444">p</span>ush_bool s (<span data-count="1239443">f</span> hd1 hd2)
 
   let apply_i64_boolean s f =
     <span data-count="10004252">l</span>et hd, s = pop_i64 s in
@@ -1428,8 +1428,8 @@ module Make (Value : Value_intf.T) :
     <span data-count="50">p</span>ush_i64 s (<span data-count="50">f</span> hd)
 
   let apply_i64_i32 s f =
-    <span data-count="2054">l</span>et hd, s = pop_i64 s in
-    <span data-count="2054">p</span>ush_i32 s (<span data-count="2054">f</span> hd)
+    <span data-count="2062">l</span>et hd, s = pop_i64 s in
+    <span data-count="2062">p</span>ush_i32 s (<span data-count="2062">f</span> hd)
 
   let apply_i64_f32 s f =
     <span data-count="35">l</span>et hd, s = pop_i64 s in
@@ -1440,12 +1440,12 @@ module Make (Value : Value_intf.T) :
     <span data-count="93">p</span>ush_f64 s (<span data-count="93">f</span> hd)
 
   let apply_i64_i64_i64 s f =
-    <span data-count="10115916">l</span>et (hd1, hd2), s = pop2_i64 s in
-    <span data-count="10115915">p</span>ush_i64 s (<span data-count="10115916">f</span> hd1 hd2)
+    <span data-count="10115927">l</span>et (hd1, hd2), s = pop2_i64 s in
+    <span data-count="10115927">p</span>ush_i64 s (<span data-count="10115928">f</span> hd1 hd2)
 
   let apply_i64_i64_boolean s f =
-    <span data-count="76249">l</span>et (hd1, hd2), s = pop2_i64 s in
-    <span data-count="76248">p</span>ush_bool s (<span data-count="76249">f</span> hd1 hd2)
+    <span data-count="76253">l</span>et (hd1, hd2), s = pop2_i64 s in
+    <span data-count="76253">p</span>ush_bool s (<span data-count="76253">f</span> hd1 hd2)
 
   let apply_f32_f32 s f =
     <span data-count="326">l</span>et hd, s = pop_f32 s in

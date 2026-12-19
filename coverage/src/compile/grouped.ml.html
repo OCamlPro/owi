@@ -532,7 +532,7 @@ type opt_export =
   }
 
 let curr_id (curr : int) (i : indice option) =
-  <span data-count="12743">m</span>atch i with <span data-count="6882">N</span>one -&gt; Raw (pre<span data-count="6882">d</span> curr) | <span data-count="5861">S</span>ome id -&gt; id
+  <span data-count="12794">m</span>atch i with <span data-count="6900">N</span>one -&gt; Raw (pre<span data-count="6900">d</span> curr) | <span data-count="5894">S</span>ome id -&gt; id
 
 type t =
   { id : string option
@@ -624,148 +624,148 @@ let pp fmt
     data pp_start start
 
 let add_func_type decl_types type_checks = function
-  | <span data-count="711">B</span>t_ind _ -&gt; ()
-  | <span data-count="17050">B</span>t_raw (id, typ) -&gt;
+  | <span data-count="718">B</span>t_ind _ -&gt; ()
+  | <span data-count="17067">B</span>t_raw (id, typ) -&gt;
     Dynarray.add_last decl_types typ;
-    <span data-count="17050">O</span>ption.iter (fun id -&gt; <span data-count="53">D</span>ynarray.add_last type_checks (id, typ)) id
+    <span data-count="17067">O</span>ption.iter (fun id -&gt; <span data-count="53">D</span>ynarray.add_last type_checks (id, typ)) id
 
 let rec extract_block_types expr =
-  <span data-count="15740">l</span>et aux = <span data-count="52023">f</span>unction
+  <span data-count="15758">l</span>et aux = <span data-count="52046">f</span>unction
     | <span data-count="2272">B</span>lock (_str_opt, bt, expr1)
     | <span data-count="448">L</span>oop (_str_opt, bt, expr1)
     | <span data-count="78">T</span>ry_table (_str_opt, bt, _, expr1) -&gt;
       Option.to_lis<span data-count="2798">t</span> bt @ extract_block_type<span data-count="2798">s</span> expr1
     | <span data-count="797">I</span>f_else (_str_opt, bt, expr1, expr2) -&gt;
       Option.to_lis<span data-count="797">t</span> bt @ extract_block_type<span data-count="797">s</span> expr1 @ extract_block_type<span data-count="797">s</span> expr2
-    | <span data-count="60">R</span>eturn_call_indirect (_, bt) | <span data-count="48">R</span>eturn_call_ref bt | <span data-count="387">C</span>all_indirect (_, bt)
+    | <span data-count="60">R</span>eturn_call_indirect (_, bt) | <span data-count="48">R</span>eturn_call_ref bt | <span data-count="388">C</span>all_indirect (_, bt)
       -&gt;
       [ bt ]
-    | <span data-count="47933">_</span> -&gt; []
+    | <span data-count="47955">_</span> -&gt; []
   in
   List.concat_map aux expr
 
 let add_func value decl_types type_checks func =
-  <span data-count="14946">b</span>egin match value with
-  | <span data-count="3598">O</span>rigin.Imported f -&gt; add_func_typ<span data-count="3598">e</span> decl_types type_checks f.typ
-  | <span data-count="11348">L</span>ocal (f : Func.t) -&gt;
-    List.ite<span data-count="11348">r</span>
-      (add_func_typ<span data-count="11348">e</span> decl_types type_checks)
-      (f.type_f :: extract_block_type<span data-count="11348">s</span> f.body)
+  <span data-count="14967">b</span>egin match value with
+  | <span data-count="3601">O</span>rigin.Imported f -&gt; add_func_typ<span data-count="3601">e</span> decl_types type_checks f.typ
+  | <span data-count="11366">L</span>ocal (f : Func.t) -&gt;
+    List.ite<span data-count="11366">r</span>
+      (add_func_typ<span data-count="11366">e</span> decl_types type_checks)
+      (f.type_f :: extract_block_type<span data-count="11366">s</span> f.body)
   end;
   Dynarray.add_last func value
 
 let add_tag value tag_type type_checks
   (tag : (Tag.t, block_type) Origin.t Dynarray.t) =
-  <span data-count="66">b</span>egin match value with
-  | <span data-count="21">O</span>rigin.Imported (t : block_type Origin.imported) -&gt;
-    add_func_typ<span data-count="21">e</span> tag_type type_checks t.typ
-  | <span data-count="45">L</span>ocal (t : Tag.t) -&gt; add_func_typ<span data-count="45">e</span> tag_type type_checks t.typ
+  <span data-count="68">b</span>egin match value with
+  | <span data-count="22">O</span>rigin.Imported (t : block_type Origin.imported) -&gt;
+    add_func_typ<span data-count="22">e</span> tag_type type_checks t.typ
+  | <span data-count="46">L</span>ocal (t : Tag.t) -&gt; add_func_typ<span data-count="46">e</span> tag_type type_checks t.typ
   end;
   Dynarray.add_last tag value
 
 let add_field typ decl_types type_checks global table mem func elem data tag
   global_exports mem_exports table_exports func_exports tag_exports start :
   Text.Module.Field.t -&gt; unit = function
-  | <span data-count="870">T</span>ypedef t -&gt; Dynarray.add_last typ t
-  | <span data-count="1430">G</span>lobal g -&gt; Dynarray.add_last global (Origin.Local g)
-  | <span data-count="140">I</span>mport { typ = Global (assigned_name, typ); modul_name; name } -&gt;
+  | <span data-count="880">T</span>ypedef t -&gt; Dynarray.add_last typ t
+  | <span data-count="1435">G</span>lobal g -&gt; Dynarray.add_last global (Origin.Local g)
+  | <span data-count="142">I</span>mport { typ = Global (assigned_name, typ); modul_name; name } -&gt;
     let imported = Origin.imported ~modul_name ~name ~assigned_name ~typ in
     Dynarray.add_last global imported
-  | <span data-count="1157">E</span>xport { name; typ = Global id } -&gt;
-    let id = curr_id (Dynarray.lengt<span data-count="1157">h</span> global) id in
-    <span data-count="1157">D</span>ynarray.add_last global_exports { name; id }
-  | <span data-count="884">T</span>able tbl -&gt; Dynarray.add_last table (Origin.Local tbl)
-  | <span data-count="68">I</span>mport { typ = Table (assigned_name, typ); modul_name; name } -&gt;
+  | <span data-count="1161">E</span>xport { name; typ = Global id } -&gt;
+    let id = curr_id (Dynarray.lengt<span data-count="1161">h</span> global) id in
+    <span data-count="1161">D</span>ynarray.add_last global_exports { name; id }
+  | <span data-count="890">T</span>able tbl -&gt; Dynarray.add_last table (Origin.Local tbl)
+  | <span data-count="86">I</span>mport { typ = Table (assigned_name, typ); modul_name; name } -&gt;
     let imported = Origin.imported ~modul_name ~name ~assigned_name ~typ in
     Dynarray.add_last table imported
-  | <span data-count="318">E</span>xport { name; typ = Table id } -&gt;
-    let id = curr_id (Dynarray.lengt<span data-count="318">h</span> table) id in
-    <span data-count="318">D</span>ynarray.add_last table_exports { name; id }
-  | <span data-count="1268">M</span>em m -&gt; Dynarray.add_last mem (Origin.Local m)
-  | <span data-count="144">I</span>mport { typ = Mem (assigned_name, typ); modul_name; name } -&gt;
+  | <span data-count="324">E</span>xport { name; typ = Table id } -&gt;
+    let id = curr_id (Dynarray.lengt<span data-count="324">h</span> table) id in
+    <span data-count="324">D</span>ynarray.add_last table_exports { name; id }
+  | <span data-count="1274">M</span>em m -&gt; Dynarray.add_last mem (Origin.Local m)
+  | <span data-count="156">I</span>mport { typ = Mem (assigned_name, typ); modul_name; name } -&gt;
     let imported = Origin.imported ~modul_name ~name ~assigned_name ~typ in
     Dynarray.add_last mem imported
-  | <span data-count="376">E</span>xport { name; typ = Mem id } -&gt;
-    let id = curr_id (Dynarray.lengt<span data-count="376">h</span> mem) id in
-    <span data-count="376">D</span>ynarray.add_last mem_exports { name; id }
-  | <span data-count="11348">F</span>unc f -&gt; add_func (Origin.Local f) decl_types type_checks func
-  | <span data-count="3598">I</span>mport { typ = Func (assigned_name, typ); modul_name; name } -&gt;
+  | <span data-count="379">E</span>xport { name; typ = Mem id } -&gt;
+    let id = curr_id (Dynarray.lengt<span data-count="379">h</span> mem) id in
+    <span data-count="379">D</span>ynarray.add_last mem_exports { name; id }
+  | <span data-count="11366">F</span>unc f -&gt; add_func (Origin.Local f) decl_types type_checks func
+  | <span data-count="3601">I</span>mport { typ = Func (assigned_name, typ); modul_name; name } -&gt;
     let imported = Origin.imported ~modul_name ~name ~assigned_name ~typ in
     add_func imported decl_types type_checks func
-  | <span data-count="21">I</span>mport { typ = Tag (assigned_name, typ); modul_name; name } -&gt;
+  | <span data-count="22">I</span>mport { typ = Tag (assigned_name, typ); modul_name; name } -&gt;
     let imported = Origin.imported ~modul_name ~name ~assigned_name ~typ in
     add_tag imported decl_types type_checks tag
-  | <span data-count="10140">E</span>xport { name; typ = Func id } -&gt;
-    let id = curr_id (Dynarray.lengt<span data-count="10140">h</span> func) id in
-    <span data-count="10140">D</span>ynarray.add_last func_exports { name; id }
-  | <span data-count="11">E</span>xport { name; typ = Tag id } -&gt;
-    let id = curr_id (Dynarray.lengt<span data-count="11">h</span> tag) id in
-    <span data-count="11">D</span>ynarray.add_last tag_exports { name; id }
-  | <span data-count="912">E</span>lem e -&gt;
+  | <span data-count="10150">E</span>xport { name; typ = Func id } -&gt;
+    let id = curr_id (Dynarray.lengt<span data-count="10150">h</span> func) id in
+    <span data-count="10150">D</span>ynarray.add_last func_exports { name; id }
+  | <span data-count="13">E</span>xport { name; typ = Tag id } -&gt;
+    let id = curr_id (Dynarray.lengt<span data-count="13">h</span> tag) id in
+    <span data-count="13">D</span>ynarray.add_last tag_exports { name; id }
+  | <span data-count="922">E</span>lem e -&gt;
     let mode =
       match e.mode with
       | (<span data-count="391">T</span>ext.Elem.Mode.Passive | <span data-count="67">D</span>eclarative) as mode -&gt; mode
-      | <span data-count="454">A</span>ctive (id, expr) -&gt;
-        let id = curr_id (Dynarray.lengt<span data-count="454">h</span> table) id in
-        <span data-count="454">A</span>ctive (Some id, expr)
+      | <span data-count="464">A</span>ctive (id, expr) -&gt;
+        let id = curr_id (Dynarray.lengt<span data-count="464">h</span> table) id in
+        <span data-count="464">A</span>ctive (Some id, expr)
     in
     Dynarray.add_last elem { e with mode }
-  | <span data-count="585">D</span>ata d -&gt;
+  | <span data-count="601">D</span>ata d -&gt;
     let mode =
       match d.mode with
       | <span data-count="298">P</span>assive -&gt; Text.Data.Mode.Passive
-      | <span data-count="287">A</span>ctive (id, expr) -&gt;
-        let id = curr_id (Dynarray.lengt<span data-count="287">h</span> mem) id in
-        <span data-count="287">A</span>ctive (Some id, expr)
+      | <span data-count="303">A</span>ctive (id, expr) -&gt;
+        let id = curr_id (Dynarray.lengt<span data-count="303">h</span> mem) id in
+        <span data-count="303">A</span>ctive (Some id, expr)
     in
     Dynarray.add_last data { d with mode }
-  | <span data-count="45">T</span>ag t -&gt; add_tag (Origin.Local t) decl_types type_checks tag
-  | <span data-count="268">S</span>tart id -&gt; start := Some id
+  | <span data-count="46">T</span>ag t -&gt; add_tag (Origin.Local t) decl_types type_checks tag
+  | <span data-count="269">S</span>tart id -&gt; start := Some id
 
 let of_text { Text.Module.fields; id } =
-  <span data-count="5299">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "grouping     ...");
-  <span data-count="5299">l</span>et typ = Dynarray.create () in
-  <span data-count="5299">l</span>et decl_types = Dynarray.create () in
-  <span data-count="5299">l</span>et type_checks = Dynarray.create () in
-  <span data-count="5299">l</span>et global = Dynarray.create () in
-  <span data-count="5299">l</span>et table = Dynarray.create () in
-  <span data-count="5299">l</span>et mem = Dynarray.create () in
-  <span data-count="5299">l</span>et func = Dynarray.create () in
-  <span data-count="5299">l</span>et elem = Dynarray.create () in
-  <span data-count="5299">l</span>et data = Dynarray.create () in
-  <span data-count="5299">l</span>et tag = Dynarray.create () in
-  <span data-count="5299">l</span>et global_exports = Dynarray.create () in
-  <span data-count="5299">l</span>et mem_exports = Dynarray.create () in
-  <span data-count="5299">l</span>et table_exports = Dynarray.create () in
-  <span data-count="5299">l</span>et func_exports = Dynarray.create () in
-  <span data-count="5299">l</span>et tag_exports = Dynarray.create () in
-  <span data-count="5299">l</span>et start = ref None in
+  <span data-count="5332">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "grouping     ...");
+  <span data-count="5332">l</span>et typ = Dynarray.create () in
+  <span data-count="5332">l</span>et decl_types = Dynarray.create () in
+  <span data-count="5332">l</span>et type_checks = Dynarray.create () in
+  <span data-count="5332">l</span>et global = Dynarray.create () in
+  <span data-count="5332">l</span>et table = Dynarray.create () in
+  <span data-count="5332">l</span>et mem = Dynarray.create () in
+  <span data-count="5332">l</span>et func = Dynarray.create () in
+  <span data-count="5332">l</span>et elem = Dynarray.create () in
+  <span data-count="5332">l</span>et data = Dynarray.create () in
+  <span data-count="5332">l</span>et tag = Dynarray.create () in
+  <span data-count="5332">l</span>et global_exports = Dynarray.create () in
+  <span data-count="5332">l</span>et mem_exports = Dynarray.create () in
+  <span data-count="5332">l</span>et table_exports = Dynarray.create () in
+  <span data-count="5332">l</span>et func_exports = Dynarray.create () in
+  <span data-count="5332">l</span>et tag_exports = Dynarray.create () in
+  <span data-count="5332">l</span>et start = ref None in
   List.iter
-    (add_fiel<span data-count="5299">d</span> typ decl_types type_checks global table mem func elem data tag
+    (add_fiel<span data-count="5332">d</span> typ decl_types type_checks global table mem func elem data tag
        global_exports mem_exports table_exports func_exports tag_exports start )
     fields;
-  <span data-count="5299">l</span>et modul =
+  <span data-count="5332">l</span>et modul =
     { id
-    ; typ = Dynarray.to_arra<span data-count="5299">y</span> typ
-    ; decl_types = Dynarray.to_arra<span data-count="5299">y</span> decl_types
-    ; type_checks = Dynarray.to_arra<span data-count="5299">y</span> type_checks
-    ; global = Dynarray.to_arra<span data-count="5299">y</span> global
-    ; table = Dynarray.to_arra<span data-count="5299">y</span> table
-    ; mem = Dynarray.to_arra<span data-count="5299">y</span> mem
-    ; func = Dynarray.to_arra<span data-count="5299">y</span> func
-    ; elem = Dynarray.to_arra<span data-count="5299">y</span> elem
-    ; data = Dynarray.to_arra<span data-count="5299">y</span> data
-    ; tag = Dynarray.to_arra<span data-count="5299">y</span> tag
-    ; global_exports = Dynarray.to_arra<span data-count="5299">y</span> global_exports
-    ; mem_exports = Dynarray.to_arra<span data-count="5299">y</span> mem_exports
-    ; table_exports = Dynarray.to_arra<span data-count="5299">y</span> table_exports
-    ; func_exports = Dynarray.to_arra<span data-count="5299">y</span> func_exports
-    ; tag_exports = Dynarray.to_arra<span data-count="5299">y</span> tag_exports
+    ; typ = Dynarray.to_arra<span data-count="5332">y</span> typ
+    ; decl_types = Dynarray.to_arra<span data-count="5332">y</span> decl_types
+    ; type_checks = Dynarray.to_arra<span data-count="5332">y</span> type_checks
+    ; global = Dynarray.to_arra<span data-count="5332">y</span> global
+    ; table = Dynarray.to_arra<span data-count="5332">y</span> table
+    ; mem = Dynarray.to_arra<span data-count="5332">y</span> mem
+    ; func = Dynarray.to_arra<span data-count="5332">y</span> func
+    ; elem = Dynarray.to_arra<span data-count="5332">y</span> elem
+    ; data = Dynarray.to_arra<span data-count="5332">y</span> data
+    ; tag = Dynarray.to_arra<span data-count="5332">y</span> tag
+    ; global_exports = Dynarray.to_arra<span data-count="5332">y</span> global_exports
+    ; mem_exports = Dynarray.to_arra<span data-count="5332">y</span> mem_exports
+    ; table_exports = Dynarray.to_arra<span data-count="5332">y</span> table_exports
+    ; func_exports = Dynarray.to_arra<span data-count="5332">y</span> func_exports
+    ; tag_exports = Dynarray.to_arra<span data-count="5332">y</span> tag_exports
     ; start = !start
     }
   in
   Log.debug (fun m -&gt; <span data-count="1">m</span> "%a" pp modul);
-  <span data-count="5299">m</span>odul
+  <span data-count="5332">m</span>odul
 </code></pre>
       </div>
     </div>

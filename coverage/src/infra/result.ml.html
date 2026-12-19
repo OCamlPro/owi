@@ -65,7 +65,6 @@
       <span class="unvisited" style="bottom:28.34%"></span>
       <span class="unvisited" style="bottom:28.01%"></span>
       <span class="unvisited" style="bottom:27.69%"></span>
-      <span class="unvisited" style="bottom:27.36%"></span>
       <span class="unvisited" style="bottom:27.04%"></span>
       <span class="unvisited" style="bottom:26.71%"></span>
       <span class="unvisited" style="bottom:26.38%"></span>
@@ -128,6 +127,7 @@
       <span class="unvisited" style="bottom:4.56%"></span>
       <span class="unvisited" style="bottom:4.23%"></span>
       <span class="unvisited" style="bottom:3.91%"></span>
+      <span class="unvisited" style="bottom:3.58%"></span>
       <span class="unvisited" style="bottom:3.26%"></span>
       <span class="unvisited" style="bottom:2.61%"></span>
       <span class="unvisited" style="bottom:2.28%"></span>
@@ -364,7 +364,7 @@
 <a id="L220"></a><span class="unvisited"> </span>
 <a id="L221"></a><span class="unvisited"> </span>
 <a id="L222"></a><span class="unvisited"> </span>
-<a id="L223"></a><span class="unvisited"> </span>
+<a id="L223"></a><span class="visited"> </span>
 <a id="L224"></a><span class="unvisited"> </span>
 <a id="L225"></a><span class="unvisited"> </span>
 <a id="L226"></a><span class="unvisited"> </span>
@@ -437,7 +437,7 @@
 <a id="L293"></a><span class="unvisited"> </span>
 <a id="L294"></a><span class="unvisited"> </span>
 <a id="L295"></a><span class="unvisited"> </span>
-<a id="L296"></a><span class="visited"> </span>
+<a id="L296"></a><span class="unvisited"> </span>
 <a id="L297"></a><span class="unvisited"> </span>
 <a id="L298"></a><span class="visited"> </span>
 <a id="L299"></a><span class="unvisited"> </span>
@@ -765,7 +765,7 @@
 (* Copyright © 2021-2026 OCamlPro *)
 (* Written by the Owi programmers *)
 
-include Prelude.Result
+include Stdlib.Result
 
 type err =
   [ `Alignment_too_large
@@ -860,12 +860,12 @@ type err =
   | `Uncaught_exception
   ]
 
-type 'a t = ('a, err) Prelude.Result.t
+type 'a t = ('a, err) Stdlib.Result.t
 
 let rec err_to_string = function
   | <span data-count="118">`</span>Alignment_too_large -&gt; "alignment must not be larger than natural"
   | <span data-count="0">`</span>Assert_failure -&gt; "script assert failure"
-  | <span data-count="4">`</span>Bad_result -&gt; "bad result"
+  | <span data-count="2">`</span>Bad_result -&gt; "bad result"
   | <span data-count="0">`</span>Call_stack_exhausted -&gt; "call stack exhausted"
   | <span data-count="48">`</span>Constant_expression_required -&gt; "constant expression required"
   | <span data-count="18">`</span>Constant_out_of_range -&gt; "constant out of range"
@@ -887,7 +887,7 @@ let rec err_to_string = function
   | <span data-count="8">`</span>Import_after_global -&gt; "import after global"
   | <span data-count="8">`</span>Import_after_memory -&gt; "import after memory"
   | <span data-count="8">`</span>Import_after_table -&gt; "import after table"
-  | <span data-count="432">`</span>Incompatible_import_type name -&gt;
+  | <span data-count="451">`</span>Incompatible_import_type name -&gt;
     Fmt.str "incompatible import type for %s" name
   | <span data-count="48">`</span>Inline_function_type -&gt; "inline function type"
   | <span data-count="0">`</span>Invalid_character_in_memory -&gt; "Invalide character in_memory"
@@ -916,7 +916,7 @@ let rec err_to_string = function
   | <span data-count="4">`</span>Unknown_elem id -&gt; Fmt.str "unknown elem segment %a" Text.pp_indice id
   | <span data-count="38">`</span>Unknown_func id -&gt; Fmt.str "unknown function %a" Text.pp_indice id
   | <span data-count="59">`</span>Unknown_global id -&gt; Fmt.str "unknown global %a" Text.pp_indice id
-  | <span data-count="42">`</span>Unknown_import (modul, value) -&gt; Fmt.str "unknown import %S %S" modul value
+  | <span data-count="48">`</span>Unknown_import (modul, value) -&gt; Fmt.str "unknown import %S %S" modul value
   | <span data-count="73">`</span>Unknown_label id -&gt; Fmt.str "unknown label %a" Text.pp_indice id
   | <span data-count="95">`</span>Unknown_local id -&gt; Fmt.str "unknown local %a" Text.pp_indice id
   | <span data-count="50">`</span>Unknown_memory id -&gt; Fmt.str "unknown memory %a" Text.pp_indice id
@@ -938,16 +938,16 @@ let rec err_to_string = function
   | <span data-count="0">`</span>Unbounded_quantification -&gt; Fmt.str "unbounded quantification"
   | <span data-count="0">`</span>Invalid_model msg -&gt; Fmt.str "invalid model: %s" msg
   | <span data-count="0">`</span>Unimplemented msg -&gt; Fmt.str "unimplemented: %s" msg
-  | <span data-count="176">`</span>Out_of_bounds_table_access -&gt; "out of bounds table access"
-  | <span data-count="1224">`</span>Out_of_bounds_memory_access -&gt; "out of bounds memory access"
-  | <span data-count="59">`</span>Undefined_element -&gt; "undefined element"
-  | <span data-count="5310">`</span>Uninitialized_element fun_i -&gt; Fmt.str "uninitialized element %i" fun_i
+  | <span data-count="182">`</span>Out_of_bounds_table_access -&gt; "out of bounds table access"
+  | <span data-count="1236">`</span>Out_of_bounds_memory_access -&gt; "out of bounds memory access"
+  | <span data-count="61">`</span>Undefined_element -&gt; "undefined element"
+  | <span data-count="5327">`</span>Uninitialized_element fun_i -&gt; Fmt.str "uninitialized element %i" fun_i
   | <span data-count="3">`</span>Uninitialized_local i -&gt; Fmt.str "uninitialized local %i" i
   | <span data-count="86">`</span>Integer_overflow -&gt; "integer overflow"
   | <span data-count="107">`</span>Integer_divide_by_zero -&gt; "integer divide by zero"
   | <span data-count="80">`</span>Conversion_to_integer -&gt; "invalid conversion to integer"
   | <span data-count="0">`</span>Element_type_error -&gt; "element_type_error"
-  | <span data-count="347">`</span>Unreachable -&gt; "unreachable"
+  | <span data-count="349">`</span>Unreachable -&gt; "unreachable"
   | <span data-count="48">`</span>Indirect_call_type_mismatch -&gt; "indirect call type mismatch"
   | <span data-count="0">`</span>Extern_call_arg_type_mismatch -&gt; "extern call arg type mismatch"
   | <span data-count="0">`</span>Extern_call_null_arg -&gt; "extern call null arg"
@@ -966,7 +966,7 @@ let err_to_exit_code = function
   | <span data-count="0">`</span>No_error -&gt; Cmdliner.Cmd.Exit.ok
   | <span data-count="0">`</span>Alignment_too_large -&gt; 1
   | <span data-count="0">`</span>Assert_failure -&gt; 2
-  | <span data-count="4">`</span>Bad_result -&gt; 3
+  | <span data-count="2">`</span>Bad_result -&gt; 3
   | <span data-count="0">`</span>Call_stack_exhausted -&gt; 4
   | <span data-count="0">`</span>Constant_expression_required -&gt; 5
   | <span data-count="0">`</span>Constant_out_of_range -&gt; 6
@@ -983,7 +983,7 @@ let err_to_exit_code = function
   | <span data-count="0">`</span>Import_after_global -&gt; 17
   | <span data-count="0">`</span>Import_after_memory -&gt; 18
   | <span data-count="0">`</span>Import_after_table -&gt; 19
-  | <span data-count="0">`</span>Incompatible_import_type _name -&gt; 20
+  | <span data-count="1">`</span>Incompatible_import_type _name -&gt; 20
   | <span data-count="0">`</span>Inline_function_type -&gt; 21
   | <span data-count="0">`</span>Invalid_result_arity -&gt; 22
   | <span data-count="0">`</span>Lexer_illegal_character _c -&gt; 23
@@ -1056,7 +1056,7 @@ let err_to_exit_code = function
   | <span data-count="0">`</span>Out_of_bounds_memory_access -&gt; 91
   | <span data-count="0">`</span>Out_of_bounds_table_access -&gt; 92
   | <span data-count="0">`</span>Undefined_element -&gt; 93
-  | <span data-count="1">`</span>Uninitialized_element _ -&gt; 94
+  | <span data-count="0">`</span>Uninitialized_element _ -&gt; 94
   | <span data-count="0">`</span>Uninitialized_local _ -&gt; 95
   | <span data-count="4">`</span>Unreachable -&gt; 96
   | <span data-count="0">`</span>Invalid_character_in_memory -&gt; 97

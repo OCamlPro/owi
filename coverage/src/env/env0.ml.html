@@ -1064,7 +1064,7 @@ let pp ~pp_global ~pp_table ppf
     registered_modules pp_types types pp_type_groups type_groups
 
 let empty ~context =
-  <span data-count="787">l</span>et functions = Allocator.empty in
+  <span data-count="790">l</span>et functions = Allocator.empty in
   let globals = Allocator.empty in
   let memories = Allocator.empty in
   let tables = Allocator.empty in
@@ -1106,93 +1106,93 @@ let empty ~context =
 type modul = int
 
 let get_last_module ~env =
-  <span data-count="54259">m</span>atch env.last_module with
+  <span data-count="54285">m</span>atch env.last_module with
   | <span data-count="0">N</span>one -&gt; Error (`Unknown_module "there was no last module")
-  | <span data-count="54259">S</span>ome modul -&gt; Ok modul
+  | <span data-count="54285">S</span>ome modul -&gt; Ok modul
 
 open Syntax
 
 let register_module ~env ~name ~modid =
-  <span data-count="334">l</span>et+ modul =
+  <span data-count="339">l</span>et+ modul =
     match modid with
     | <span data-count="39">N</span>one -&gt; get_last_module ~env
-    | <span data-count="295">S</span>ome id -&gt;
+    | <span data-count="300">S</span>ome id -&gt;
       begin match StringMap.find_opt id env.raw_names with
       | <span data-count="0">N</span>one -&gt; Error (`Unknown_module id)
-      | <span data-count="295">S</span>ome id -&gt; Ok id
+      | <span data-count="300">S</span>ome id -&gt; Ok id
       end
   in
-  <span data-count="334">l</span>et registered_modules = StringMap.add name modul env.registered_modules in
-  <span data-count="334">{</span> env with registered_modules }
+  <span data-count="339">l</span>et registered_modules = StringMap.add name modul env.registered_modules in
+  <span data-count="339">{</span> env with registered_modules }
 
 let get_registered_module ~env ~name =
-  <span data-count="6419">m</span>atch StringMap.find_opt name env.registered_modules with
+  <span data-count="6452">m</span>atch StringMap.find_opt name env.registered_modules with
   | <span data-count="0">N</span>one -&gt; Error (`Unknown_module name)
-  | <span data-count="6419">S</span>ome modul -&gt; Ok modul
+  | <span data-count="6452">S</span>ome modul -&gt; Ok modul
 
 let get_next_module ~env =
-  <span data-count="4412">m</span>atch env.last_module with <span data-count="787">N</span>one -&gt; 0 | <span data-count="3625">S</span>ome modul -&gt; succ modul
+  <span data-count="4450">m</span>atch env.last_module with <span data-count="790">N</span>one -&gt; 0 | <span data-count="3660">S</span>ome modul -&gt; succ modul
 
 let get_initialization_code ~env ~modul : Binary.expr =
-  <span data-count="2980">m</span>atch IntMap.find_opt modul env.initialization_codes with
-  | <span data-count="2980">S</span>ome expr -&gt; expr
+  <span data-count="3006">m</span>atch IntMap.find_opt modul env.initialization_codes with
+  | <span data-count="3006">S</span>ome expr -&gt; expr
   | <span data-count="0">N</span>one -&gt; []
 
 let load_exported_key exported ~env ~modul_name ~name =
   (* find the source module *)
-  <span data-count="6419">l</span>et* modul = get_registered_module ~env ~name:modul_name in
-  <span data-count="6419">l</span>et not_found () =
+  <span data-count="6452">l</span>et* modul = get_registered_module ~env ~name:modul_name in
+  <span data-count="6452">l</span>et not_found () =
     (* if there is something else exported with this name, then, we must fail with a incompatible import type instead... *)
-    <span data-count="50">l</span>et exists_somewhere_else =
-      [ IntMap.find_op<span data-count="50">t</span> modul env.exported_tables
-      ; IntMap.find_op<span data-count="50">t</span> modul env.exported_memories
-      ; IntMap.find_op<span data-count="50">t</span> modul env.exported_globals
-      ; IntMap.find_op<span data-count="50">t</span> modul env.exported_functions
-      ; IntMap.find_op<span data-count="50">t</span> modul env.exported_tags
+    <span data-count="52">l</span>et exists_somewhere_else =
+      [ IntMap.find_op<span data-count="52">t</span> modul env.exported_tables
+      ; IntMap.find_op<span data-count="52">t</span> modul env.exported_memories
+      ; IntMap.find_op<span data-count="52">t</span> modul env.exported_globals
+      ; IntMap.find_op<span data-count="52">t</span> modul env.exported_functions
+      ; IntMap.find_op<span data-count="52">t</span> modul env.exported_tags
       ]
       |&gt; List.map (function
-        | <span data-count="92">N</span>one -&gt; None
-        | <span data-count="158">S</span>ome names -&gt; StringMap.find_opt name names )
-      |&gt; <span data-count="50">L</span>ist.exists Option.is_some
+        | <span data-count="98">N</span>one -&gt; None
+        | <span data-count="162">S</span>ome names -&gt; StringMap.find_opt name names )
+      |&gt; <span data-count="52">L</span>ist.exists Option.is_some
     in
-    <span data-count="50">i</span>f exists_somewhere_else then <span data-count="36">E</span>rror (`Incompatible_import_type name)
-    else <span data-count="14">E</span>rror (`Unknown_import (modul_name, name))
+    <span data-count="52">i</span>f exists_somewhere_else then <span data-count="36">E</span>rror (`Incompatible_import_type name)
+    else <span data-count="16">E</span>rror (`Unknown_import (modul_name, name))
   in
   (* finc the exports for this module *)
   match IntMap.find_opt modul exported with
-  | <span data-count="15">N</span>one -&gt;
+  | <span data-count="17">N</span>one -&gt;
     (* it should be there! *)
     not_found ()
-  | <span data-count="6404">S</span>ome names -&gt;
+  | <span data-count="6435">S</span>ome names -&gt;
     (* find the address for the export with the desired name *)
     begin match StringMap.find_opt name names with
     | <span data-count="35">N</span>one -&gt; not_found ()
-    | <span data-count="6369">S</span>ome address -&gt; Ok address
+    | <span data-count="6400">S</span>ome address -&gt; Ok address
     end
 
 let load_import ~env ~import:({ modul_name; name; _ } : _ Origin.imported)
   exported allocator =
   (* find the address of the map *)
-  <span data-count="6419">l</span>et* address = load_exported_ke<span data-count="6419">y</span> exported ~env ~modul_name ~name in
+  <span data-count="6452">l</span>et* address = load_exported_ke<span data-count="6452">y</span> exported ~env ~modul_name ~name in
   (* find its env value *)
-  <span data-count="6369">m</span>atch Allocator.find_opt address allocator with
+  <span data-count="6400">m</span>atch Allocator.find_opt address allocator with
   | None -&gt;
     (* it should be there! *)
     assert false
-  | <span data-count="6369">S</span>ome func -&gt; Ok (func, address)
+  | <span data-count="6400">S</span>ome func -&gt; Ok (func, address)
 
 let memory_limit_is_included ~import ?imported_data_size ~imported () =
-  <span data-count="122">m</span>atch (import, imported) with
-  | <span data-count="122">B</span>inary.Mem.Type.I32 import, Binary.Mem.Type.I32 imported -&gt;
+  <span data-count="133">m</span>atch (import, imported) with
+  | <span data-count="133">B</span>inary.Mem.Type.I32 import, Binary.Mem.Type.I32 imported -&gt;
     Int32.(
-      le_<span data-count="122">u</span> import.min
-        (Option.fol<span data-count="122">d</span> ~none:imported.min
+      le_<span data-count="133">u</span> import.min
+        (Option.fol<span data-count="133">d</span> ~none:imported.min
            ~some:(fun v -&gt; <span data-count="0">o</span>f_int v)
            imported_data_size ) )
-    &amp;&amp; <span data-count="108">b</span>egin match (imported.max, import.max) with
-    | <span data-count="66">_</span>, None -&gt; true
+    &amp;&amp; <span data-count="119">b</span>egin match (imported.max, import.max) with
+    | <span data-count="76">_</span>, None -&gt; true
     | <span data-count="5">N</span>one, Some _ -&gt; false
-    | <span data-count="37">S</span>ome i, Some j -&gt; Int32.le_u i j
+    | <span data-count="38">S</span>ome i, Some j -&gt; Int32.le_u i j
     end
   | <span data-count="0">I</span>64 import, I64 imported -&gt;
     import.min
@@ -1205,15 +1205,15 @@ let memory_limit_is_included ~import ?imported_data_size ~imported () =
   | <span data-count="0">_</span> -&gt; false
 
 let table_limit_is_included ~import ?imported_data_size ~imported () =
-  <span data-count="53">m</span>atch (import, imported) with
-  | <span data-count="53">B</span>inary.Table.Type.I32 import, Binary.Table.Type.I32 imported -&gt;
+  <span data-count="68">m</span>atch (import, imported) with
+  | <span data-count="68">B</span>inary.Table.Type.I32 import, Binary.Table.Type.I32 imported -&gt;
     Int32.(
-      le_<span data-count="53">u</span> import.min
-        (Option.fol<span data-count="53">d</span> ~none:imported.min
-           ~some:(fun v -&gt; <span data-count="53">o</span>f_int v)
+      le_<span data-count="68">u</span> import.min
+        (Option.fol<span data-count="68">d</span> ~none:imported.min
+           ~some:(fun v -&gt; <span data-count="68">o</span>f_int v)
            imported_data_size ) )
-    &amp;&amp; <span data-count="50">b</span>egin match (imported.max, import.max) with
-    | <span data-count="32">_</span>, None -&gt; true
+    &amp;&amp; <span data-count="65">b</span>egin match (imported.max, import.max) with
+    | <span data-count="47">_</span>, None -&gt; true
     | <span data-count="1">N</span>one, Some _ -&gt; false
     | <span data-count="17">S</span>ome i, Some j -&gt; Int32.le_u i j
     end
@@ -1232,92 +1232,92 @@ let table_limit_is_included ~import ?imported_data_size ~imported () =
 
 let table_types_are_compatible ~imported_data_size
   (import, (t1 : Binary.ref_type)) (imported, t2) =
-  <span data-count="53">t</span>able_limit_is_include<span data-count="53">d</span> ~imported_data_size ~import ~imported ()
-  &amp;&amp; <span data-count="47">B</span>inary.ref_type_eq t1 t2
+  <span data-count="68">t</span>able_limit_is_include<span data-count="68">d</span> ~imported_data_size ~import ~imported ()
+  &amp;&amp; <span data-count="62">B</span>inary.ref_type_eq t1 t2
 
 let get_global ~env id =
   <span data-count="5024978">m</span>atch Allocator.find_opt id env.globals with
-  | <span data-count="5024979">S</span>ome { value = v; _ } -&gt; v
+  | <span data-count="5024978">S</span>ome { value = v; _ } -&gt; v
   | None -&gt; assert false
 
 let set_global ~env id value =
-  <span data-count="2789">m</span>atch Allocator.find_opt id env.globals with
-  | <span data-count="2790">S</span>ome { typ; _ } -&gt;
+  <span data-count="2536">m</span>atch Allocator.find_opt id env.globals with
+  | <span data-count="2536">S</span>ome { typ; _ } -&gt;
     let global = { value; typ } in
     let globals = Allocator.add_manual id global env.globals in
-    <span data-count="2790">{</span> env with globals }
+    <span data-count="2536">{</span> env with globals }
   | None -&gt; assert false
 
 let get_memory ~env id =
-  <span data-count="1245679">m</span>atch Allocator.find_opt id env.memories with
-  | <span data-count="1245682">S</span>ome m -&gt; m
+  <span data-count="1245837">m</span>atch Allocator.find_opt id env.memories with
+  | <span data-count="1245836">S</span>ome m -&gt; m
   | None -&gt; assert false
 
 let set_memory ~env id memory =
-  <span data-count="618107">l</span>et memories = Allocator.add_manual id memory env.memories in
-  <span data-count="618107">{</span> env with memories }
+  <span data-count="618211">l</span>et memories = Allocator.add_manual id memory env.memories in
+  <span data-count="618211">{</span> env with memories }
 
 let get_table ~env id =
-  <span data-count="808607">m</span>atch Allocator.find_opt id env.tables with
-  | <span data-count="808608">S</span>ome m -&gt; m
+  <span data-count="808640">m</span>atch Allocator.find_opt id env.tables with
+  | <span data-count="808640">S</span>ome m -&gt; m
   | None -&gt; assert false
 
 let set_table ~env id table =
-  <span data-count="829">l</span>et tables = Allocator.add_manual id table env.tables in
-  <span data-count="829">{</span> env with tables }
+  <span data-count="835">l</span>et tables = Allocator.add_manual id table env.tables in
+  <span data-count="835">{</span> env with tables }
 
 let get_elem ~env id =
-  <span data-count="1248">m</span>atch Allocator.find_opt id env.elems with
-  | <span data-count="1248">S</span>ome m -&gt; m
+  <span data-count="1263">m</span>atch Allocator.find_opt id env.elems with
+  | <span data-count="1263">S</span>ome m -&gt; m
   | None -&gt; assert false
 
 (* le bonhomme vert! *)
 let set_elem ~env id elem =
-  <span data-count="574">l</span>et elems = Allocator.add_manual id elem env.elems in
-  <span data-count="574">{</span> env with elems }
+  <span data-count="580">l</span>et elems = Allocator.add_manual id elem env.elems in
+  <span data-count="580">{</span> env with elems }
 
 let get_data ~env id =
-  <span data-count="1561">m</span>atch Allocator.find_opt id env.datas with
-  | <span data-count="1561">S</span>ome m -&gt; m
+  <span data-count="1581">m</span>atch Allocator.find_opt id env.datas with
+  | <span data-count="1581">S</span>ome m -&gt; m
   | None -&gt; assert false
 
 let set_data ~env id data =
-  <span data-count="710">l</span>et datas = Allocator.add_manual id data env.datas in
-  <span data-count="710">{</span> env with datas }
+  <span data-count="717">l</span>et datas = Allocator.add_manual id data env.datas in
+  <span data-count="717">{</span> env with datas }
 
 let get_func ~env id =
-  <span data-count="11159264">m</span>atch Allocator.find_opt id env.functions with
-  | <span data-count="11159264">S</span>ome v -&gt; v
+  <span data-count="11157275">m</span>atch Allocator.find_opt id env.functions with
+  | <span data-count="11157274">S</span>ome v -&gt; v
   | None -&gt; assert false
 
 let get_tag ~env id =
   <span data-count="93">m</span>atch Allocator.find_opt id env.tags with <span data-count="93">S</span>ome v -&gt; v | None -&gt; assert false
 
-let get_types ~env = <span data-count="12748345">e</span>nv.types
+let get_types ~env = <span data-count="12746418">e</span>nv.types
 
-let get_type_groups ~env = <span data-count="1602336">e</span>nv.type_groups
+let get_type_groups ~env = <span data-count="1602364">e</span>nv.type_groups
 
 let get_exported_global ~env ~module_name ~global_name =
-  <span data-count="11">l</span>et* modul =
+  <span data-count="12">l</span>et* modul =
     match module_name with
     | <span data-count="1">N</span>one -&gt; get_last_module ~env
-    | <span data-count="10">S</span>ome module_name -&gt; (
+    | <span data-count="11">S</span>ome module_name -&gt; (
       match StringMap.find_opt module_name env.raw_names with
       | <span data-count="0">N</span>one -&gt; Error (`Unbound_module module_name)
-      | <span data-count="10">S</span>ome modul -&gt; Ok modul )
+      | <span data-count="11">S</span>ome modul -&gt; Ok modul )
   in
-  <span data-count="11">l</span>et globals =
+  <span data-count="12">l</span>et globals =
     match IntMap.find_opt modul env.exported_globals with
     | None -&gt; assert false
-    | <span data-count="11">S</span>ome globals -&gt; globals
+    | <span data-count="12">S</span>ome globals -&gt; globals
   in
   let* address =
     match StringMap.find_opt global_name globals with
     | <span data-count="0">N</span>one -&gt; Error (`Unbound_name global_name)
-    | <span data-count="11">S</span>ome v -&gt; Ok v
+    | <span data-count="12">S</span>ome v -&gt; Ok v
   in
-  <span data-count="11">m</span>atch Allocator.find_opt address env.globals with
-  | <span data-count="11">S</span>ome global -&gt; Ok global.value
+  <span data-count="12">m</span>atch Allocator.find_opt address env.globals with
+  | <span data-count="12">S</span>ome global -&gt; Ok global.value
   | None -&gt; assert false
 
 let get_context ~env = <span data-count="2781">e</span>nv.context
@@ -1328,51 +1328,51 @@ let get_modul_from_modid ~env ~modid =
   | <span data-count="0">S</span>ome v -&gt; Ok v
 
 let get_exported_func ~env ~module_name ~func_name =
-  <span data-count="51335">l</span>et* modul =
+  <span data-count="51375">l</span>et* modul =
     match module_name with
     | <span data-count="51232">N</span>one -&gt; get_last_module ~env
-    | <span data-count="103">S</span>ome module_name -&gt; (
+    | <span data-count="143">S</span>ome module_name -&gt; (
       match StringMap.find_opt module_name env.raw_names with
       | <span data-count="0">N</span>one -&gt; Error (`Unbound_module module_name)
-      | <span data-count="103">S</span>ome modul -&gt; Ok modul )
+      | <span data-count="143">S</span>ome modul -&gt; Ok modul )
   in
-  <span data-count="51335">l</span>et functions =
+  <span data-count="51375">l</span>et functions =
     match IntMap.find_opt modul env.exported_functions with
     | None -&gt; assert false
-    | <span data-count="51335">S</span>ome functions -&gt; functions
+    | <span data-count="51375">S</span>ome functions -&gt; functions
   in
   let* address =
     match StringMap.find_opt func_name functions with
     | <span data-count="0">N</span>one -&gt; Error (`Unbound_name func_name)
-    | <span data-count="51335">S</span>ome v -&gt; Ok v
+    | <span data-count="51375">S</span>ome v -&gt; Ok v
   in
-  <span data-count="51335">m</span>atch Allocator.find_opt address env.functions with
-  | <span data-count="51335">S</span>ome func -&gt; Ok func
+  <span data-count="51375">m</span>atch Allocator.find_opt address env.functions with
+  | <span data-count="51375">S</span>ome func -&gt; Ok func
   | None -&gt; assert false
 
 let link_extern_module ~env ~name m =
-  <span data-count="1247">L</span>og.debug (fun m -&gt; <span data-count="2">m</span> "linking extern module: %s" name);
-  <span data-count="1247">l</span>et new_module = get_next_module ~env in
+  <span data-count="1250">L</span>og.debug (fun m -&gt; <span data-count="2">m</span> "linking extern module: %s" name);
+  <span data-count="1250">l</span>et new_module = get_next_module ~env in
   let+ env, exports =
-    list_fold_lef<span data-count="1247">t</span>
+    list_fold_lef<span data-count="1250">t</span>
       (fun ((env : _ t), exports) (name, func) -&gt;
-        <span data-count="22273">l</span>et func : _ Kind.func = Kind.Extern func in
+        <span data-count="22327">l</span>et func : _ Kind.func = Kind.Extern func in
         let functions, addr = Allocator.add func env.functions in
-        <span data-count="22273">i</span>f StringMap.mem name exports then <span data-count="0">E</span>rror `Duplicate_export_name
+        <span data-count="22327">i</span>f StringMap.mem name exports then <span data-count="0">E</span>rror `Duplicate_export_name
         else
-          <span data-count="22273">l</span>et exports = StringMap.add name addr exports in
-          <span data-count="22273">O</span>k ({ env with functions }, exports) )
+          <span data-count="22327">l</span>et exports = StringMap.add name addr exports in
+          <span data-count="22327">O</span>k ({ env with functions }, exports) )
       (env, StringMap.empty) m
   in
-  <span data-count="1247">l</span>et exported_functions =
+  <span data-count="1250">l</span>et exported_functions =
     IntMap.add new_module exports env.exported_functions
   in
-  <span data-count="1247">l</span>et last_module = Some new_module in
+  <span data-count="1250">l</span>et last_module = Some new_module in
   let env = { env with exported_functions; last_module } in
   let registered_modules =
     StringMap.add name new_module env.registered_modules
   in
-  <span data-count="1247">{</span> env with registered_modules }
+  <span data-count="1250">{</span> env with registered_modules }
 </code></pre>
       </div>
     </div>

@@ -144,31 +144,31 @@
 
 type 'a t = Concrete_state.t -&gt; Concrete_state.t * 'a Result.t
 
-let[@inline] return v = fun state -&gt; <span data-count="363961475">(</span>state, Ok v)
+let[@inline] return v = fun state -&gt; <span data-count="363956460">(</span>state, Ok v)
 
 let[@inline] ( let* ) v f =
  fun state -&gt;
-  <span data-count="363916690">l</span>et state, result = v state in
-  <span data-count="363916680">m</span>atch result with <span data-count="363912068">O</span>k v -&gt; f v state | <span data-count="4612">E</span>rror e -&gt; (state, Error e)
+  <span data-count="363911654">l</span>et state, result = v state in
+  <span data-count="363911644">m</span>atch result with <span data-count="363907003">O</span>k v -&gt; f v state | <span data-count="4641">E</span>rror e -&gt; (state, Error e)
 
 let[@inline] ( let+ ) v f =
  fun state -&gt;
-  <span data-count="8777">l</span>et state, result = v state in
-  <span data-count="8767">m</span>atch result with <span data-count="8707">O</span>k v -&gt; (state, Ok (<span data-count="8707">f</span> v)) | <span data-count="60">E</span>rror e -&gt; (state, Error e)
+  <span data-count="8816">l</span>et state, result = v state in
+  <span data-count="8806">m</span>atch result with <span data-count="8736">O</span>k v -&gt; (state, Ok (<span data-count="8736">f</span> v)) | <span data-count="70">E</span>rror e -&gt; (state, Error e)
 
-let[@inline] select b ~instr_counter_true:_ ~instr_counter_false:_ = <span data-count="13242368">r</span>eturn b
+let[@inline] select b ~instr_counter_true:_ ~instr_counter_false:_ = <span data-count="13242432">r</span>eturn b
 
-let[@inline] select_i32 i = <span data-count="806082">r</span>eturn i
+let[@inline] select_i32 i = <span data-count="806119">r</span>eturn i
 
-let[@inline] trap t = fun state -&gt; <span data-count="2893">(</span>state, Error t)
+let[@inline] trap t = fun state -&gt; <span data-count="2909">(</span>state, Error t)
 
 let[@inline] run m state =
   <span data-count="114">l</span>et state, outcome = m state in
   <span data-count="114">m</span>atch outcome with <span data-count="111">O</span>k v -&gt; Ok (state, v) | <span data-count="3">E</span>rror e -&gt; Error (state, e)
 
 let[@inline] run_and_drop_state m state =
-  <span data-count="52303">l</span>et _state, outcome = m state in
-  <span data-count="52298">o</span>utcome
+  <span data-count="52369">l</span>et _state, outcome = m state in
+  <span data-count="52364">o</span>utcome
 
 let[@inline] get_pc () = <span data-count="0">r</span>eturn Smtml.Expr.Set.empty
 
