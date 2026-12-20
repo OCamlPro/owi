@@ -76,16 +76,14 @@ let run_one ~no_exhaustion ~(env : Env.Symbolic.t) cmd : Env.Symbolic.t Result.t
       Compile.Wasm.Text.until_symbolic_link env ~unsafe ~name:None m
     in
     let to_run = I.modul ~env ~modul in
-    let+ _got = run_monad ~to_run in
-    env
+    run_monad ~to_run
   | Wast.Quoted_module (false, m) ->
     let* m = Parse.Text.Inline_module.from_string m in
     let* modul, env =
       Compile.Wasm.Text.until_symbolic_link env ~unsafe ~name:None m
     in
     let to_run = I.modul ~env ~modul in
-    let+ _got = run_monad ~to_run in
-    env
+    run_monad ~to_run
   | Wast.Binary_module (false, id, m) ->
     let* m = Parse.Binary.Module.from_string m in
     let m = { m with id } in
@@ -93,8 +91,7 @@ let run_one ~no_exhaustion ~(env : Env.Symbolic.t) cmd : Env.Symbolic.t Result.t
       Compile.Wasm.Binary.until_symbolic_link env ~unsafe ~name:None m
     in
     let to_run = I.modul ~env ~modul in
-    let+ _got = run_monad ~to_run in
-    env
+    run_monad ~to_run
   | Assert (Assert_trap_module (m, expected)) ->
     let* modul, env =
       Compile.Wasm.Text.until_symbolic_link env ~unsafe ~name:None m
