@@ -86,4 +86,4 @@ let init ~null_heap_type (typ : Binary.Table.Type.t) : t =
   in
   { data; limits; typ }
 
-let get_type _ = assert false
+let get_type { limits; typ; _ } = (limits, typ)
