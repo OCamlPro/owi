@@ -666,15 +666,18 @@ let read_FD input =
 
 let block_type_of_type_idx types idx =
   (* TODO: this is a ugly hack, it is necessary for now and should be removed at some point... *)
-  match types.(idx) with
-  | { final = true; ids = []; ct = Def_func_t (pt, rt) } -> (Some idx, (pt, rt))
-  | _ -> Fmt.failwith "block_type_of_type_idx: not a function type"
+  if idx < 0 || idx >= Array.length types then parse_fail "unknown type %d" idx
+  else
+    match types.(idx) with
+    | { final = true; ids = []; ct = Def_func_t (pt, rt) } ->
+      Ok (Some idx, (pt, rt))
+    | _ -> parse_fail "type %d is not a function type" idx
 
 let read_block_type types input =
   match read_S33 input with
   | Ok (i, input) when Int64.le 0L i ->
-    let block_type = block_type_of_type_idx types (Int64.to_int i) in
-    Ok (block_type, input)
+    let+ block_type = block_type_of_type_idx types (Int64.to_int i) in
+    (block_type, input)
   | Error _ | Ok _ ->
     begin match read_byte ~msg:"read_block_type" input with
     | Ok ('\x40', input) -> Ok ((None, ([], [])), input)
@@ -758,22 +761,24 @@ let rec read_instr types input =
     (Call funcidx, input)
   | '\x11' ->
     let* typeidx, input = read_indice input in
-    let+ tableidx, input = read_indice input in
-    (Call_indirect (tableidx, block_type_of_type_idx types typeidx), input)
+    let* tableidx, input = read_indice input in
+    let+ bt = block_type_of_type_idx types typeidx in
+    (Call_indirect (tableidx, bt), input)
   | '\x12' ->
     let+ funcidx, input = read_indice input in
     (Return_call funcidx, input)
   | '\x13' ->
     let* typeidx, input = read_indice input in
-    let+ tableidx, input = read_indice input in
-    ( Return_call_indirect (tableidx, block_type_of_type_idx types typeidx)
-    , input )
+    let* tableidx, input = read_indice input in
+    let+ bt = block_type_of_type_idx types typeidx in
+    (Return_call_indirect (tableidx, bt), input)
   | '\x14' ->
     let+ funcidx, input = read_indice input in
     (Call_ref funcidx, input)
   | '\x15' ->
-    let+ typeidx, input = read_indice input in
-    (Return_call_ref (block_type_of_type_idx types typeidx), input)
+    let* typeidx, input = read_indice input in
+    let+ bt = block_type_of_type_idx types typeidx in
+    (Return_call_ref bt, input)
   | '\x1A' -> Ok (Simple Drop, input)
   | '\x1B' -> Ok (Simple (Select None), input)
   | '\x1C' ->
@@ -1282,6 +1287,11 @@ let read_export input =
   let* name, input = read_bytes ~msg:"read_export 1" input in
   let name = string_of_char_list name in
   let* export_typeidx, input = read_byte ~msg:"read_export 2" input in
+  let* () =
+    match export_typeidx with
+    | '\x00' .. '\x04' -> Ok ()
+    | _ -> parse_fail "malformed export kind"
+  in
   let+ id, input = read_U32 input in
   ((export_typeidx, { Export.id; name }), input)
 
@@ -1615,7 +1625,7 @@ let sections_iterate (input : Input.t) =
   let* custom_sections', input = parse_many_custom_section input in
   let custom_sections = custom_sections @ custom_sections' in
 
-  let+ () =
+  let* () =
     if not @@ Input.is_empty input then parse_fail "malformed section id"
     else Ok ()
   in
@@ -1652,26 +1662,21 @@ let sections_iterate (input : Input.t) =
   in
 
   (* Functions *)
-  let func =
-    let local =
-      List.map2
-        (fun typeidx (locals, body) ->
-          Origin.Local
-            { Func.type_f = block_type_of_type_idx types typeidx
-            ; locals
-            ; body
-            ; id = None
-            } )
-        function_section code_section
+  let* func =
+    let* local =
+      list_map
+        (fun (typeidx, (locals, body)) ->
+          let+ type_f = block_type_of_type_idx types typeidx in
+          Origin.Local { Func.type_f; locals; body; id = None } )
+        (List.combine function_section code_section)
     in
-    let imported =
-      List.filter_map
+    let+ imported =
+      list_concat_map
         (function
           | modul_name, name, Func idx ->
-            let typ = block_type_of_type_idx types idx in
-            Option.some
-            @@ Origin.imported ~modul_name ~name ~assigned_name:None ~typ
-          | _not_a_function_import -> None )
+            let+ typ = block_type_of_type_idx types idx in
+            [ Origin.imported ~modul_name ~name ~assigned_name:None ~typ ]
+          | _not_a_function_import -> Ok [] )
         import_section
     in
     Array.of_list (imported @ local)
@@ -1702,22 +1707,21 @@ let sections_iterate (input : Input.t) =
   let elem = Array.of_list element_section in
 
   (* Tags *)
-  let tag =
-    let local =
-      List.map
+  let* tag =
+    let* local =
+      list_map
         (fun typeidx ->
-          Origin.Local
-            { Tag.typ = block_type_of_type_idx types typeidx; id = None } )
+          let+ typ = block_type_of_type_idx types typeidx in
+          Origin.Local { Tag.typ; id = None } )
         tag_section
     in
-    let imported =
-      List.filter_map
+    let+ imported =
+      list_concat_map
         (function
           | modul_name, name, Tag idx ->
-            let typ = block_type_of_type_idx types idx in
-            Option.some
-            @@ Origin.imported ~modul_name ~name ~assigned_name:None ~typ
-          | _ -> None )
+            let+ typ = block_type_of_type_idx types idx in
+            [ Origin.imported ~modul_name ~name ~assigned_name:None ~typ ]
+          | _ -> Ok [] )
         import_section
     in
     Array.of_list (imported @ local)
@@ -1739,7 +1743,7 @@ let sections_iterate (input : Input.t) =
       | '\x02' -> Stack.push export mem_exports
       | '\x03' -> Stack.push export global_exports
       | '\x04' -> Stack.push export tag_exports
-      | _ -> Fmt.failwith "read_exportdesc error" )
+      | _ -> (* checked by [read_export] *) assert false )
     export_section;
   let stack_to_array s =
     Array.init (Stack.length s) (fun _i ->
@@ -1761,20 +1765,21 @@ let sections_iterate (input : Input.t) =
       custom_sections
   in
 
-  { Module.id = None
-  ; type_defs
-  ; types
-  ; global
-  ; mem
-  ; elem
-  ; func
-  ; table
-  ; start = start_section
-  ; data
-  ; tag
-  ; exports
-  ; custom
-  }
+  Ok
+    { Module.id = None
+    ; type_defs
+    ; types
+    ; global
+    ; mem
+    ; elem
+    ; func
+    ; table
+    ; start = start_section
+    ; data
+    ; tag
+    ; exports
+    ; custom
+    }
 
 let from_string content =
   let* () = magic_check content in
