@@ -54,7 +54,7 @@ let fill t pos len x =
   let len = Int32.to_int len in
   let rec loop i data =
     if i < pos + len then
-      let data = IntMap.add i x t.data in
+      let data = IntMap.add i x data in
       loop (i + 1) data
     else { t with data }
   in
