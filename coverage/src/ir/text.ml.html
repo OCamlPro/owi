@@ -4392,8 +4392,8 @@ let pp_num_type ppf = function
   | <span data-count="1093">V</span>128 -&gt; pf ppf "v128"
 
 let num_type_eq t1 t2 =
-  <span data-count="1661158">m</span>atch (t1, t2) with
-  | <span data-count="1501246">I</span>32, I32 | <span data-count="48142">I</span>64, I64 | <span data-count="47635">F</span>32, F32 | <span data-count="48405">F</span>64, F64 | <span data-count="6276">V</span>128, V128 -&gt; true
+  <span data-count="1661221">m</span>atch (t1, t2) with
+  | <span data-count="1501310">I</span>32, I32 | <span data-count="48142">I</span>64, I64 | <span data-count="47635">F</span>32, F32 | <span data-count="48405">F</span>64, F64 | <span data-count="6276">V</span>128, V128 -&gt; true
   | <span data-count="9453">(</span><span data-count="3252">I</span>32 | <span data-count="1793">I</span>64 | <span data-count="1349">F</span>32 | <span data-count="2948">F</span>64 | <span data-count="111">V</span>128), _ -&gt; false
 
 let compare_num_type t1 t2 =
@@ -4609,8 +4609,8 @@ let pp_val_type fmt = function
   | <span data-count="0">R</span>ef_type t -&gt; pp_ref_type fmt t
 
 let val_type_eq t1 t2 =
-  <span data-count="46221">m</span>atch (t1, t2) with
-  | <span data-count="44654">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
+  <span data-count="46233">m</span>atch (t1, t2) with
+  | <span data-count="44666">N</span>um_type t1, Num_type t2 -&gt; num_type_eq t1 t2
   | <span data-count="968">R</span>ef_type t1, Ref_type t2 -&gt; ref_type_eq t1 t2
   | <span data-count="599">_</span>, _ -&gt; false
 
@@ -4644,7 +4644,7 @@ type nonrec param = string option * val_type
 
 let pp_param ppf (id, vt) = <span data-count="256">p</span>f ppf "(param%a %a)" pp_id_opt id pp_val_type vt
 
-let param_eq (_, t1) (_, t2) = <span data-count="25068">v</span>al_type_eq t1 t2
+let param_eq (_, t1) (_, t2) = <span data-count="25076">v</span>al_type_eq t1 t2
 
 let compare_param (_, t1) (_, t2) = <span data-count="0">c</span>ompare_val_type t1 t2
 
@@ -4652,7 +4652,7 @@ type nonrec param_type = param list
 
 let pp_param_type ppf params = <span data-count="128">l</span>ist ~sep:sp pp_param ppf params
 
-let param_type_eq t1 t2 = <span data-count="56825">L</span>ist.equal param_eq t1 t2
+let param_type_eq t1 t2 = <span data-count="56837">L</span>ist.equal param_eq t1 t2
 
 let compare_param_type t1 t2 = <span data-count="0">L</span>ist.compare compare_param t1 t2
 
@@ -4662,7 +4662,7 @@ let pp_result_ ppf vt = <span data-count="135">p</span>f ppf "(result %a)" pp_va
 
 let pp_result_type ppf results = <span data-count="135">l</span>ist ~sep:sp pp_result_ ppf results
 
-let result_type_eq t1 t2 = <span data-count="32099">L</span>ist.equal val_type_eq t1 t2
+let result_type_eq t1 t2 = <span data-count="32107">L</span>ist.equal val_type_eq t1 t2
 
 let compare_result_type t1 t2 = <span data-count="0">L</span>ist.compare compare_val_type t1 t2
 
@@ -4681,7 +4681,7 @@ let pp_func_type ppf (params, results) =
     results
 
 let func_type_eq (pt1, rt1) (pt2, rt2) =
-  <span data-count="56825">p</span>aram_type_e<span data-count="56825">q</span> pt1 pt2 &amp;&amp; <span data-count="32099">r</span>esult_type_eq rt1 rt2
+  <span data-count="56837">p</span>aram_type_e<span data-count="56837">q</span> pt1 pt2 &amp;&amp; <span data-count="32107">r</span>esult_type_eq rt1 rt2
 
 type field_type = mut * storage_type
 

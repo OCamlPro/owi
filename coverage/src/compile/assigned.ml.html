@@ -758,27 +758,27 @@ let add_sub_type ~name ~sub_type ~declared_types ~named_types ~field_names =
 let check_val_type_index max_type_id = function
   | <span data-count="10">T</span>ext.Ref_type (_, TypeUse (Text.Raw i)) when i &gt;= max_type_id -&gt;
     <span data-count="5">E</span>rror (`Unknown_type (Text.Raw i))
-  | <span data-count="9755">_</span> -&gt; Ok ()
+  | <span data-count="9767">_</span> -&gt; Ok ()
 
 let check_func_type_index max_type_id ((params, results) : Text.func_type) =
-  <span data-count="8652">l</span>et* () =
-    list_ite<span data-count="8652">r</span> (fun (_, vt) -&gt; <span data-count="5146">c</span>heck_val_type_index max_type_id vt) params
+  <span data-count="8658">l</span>et* () =
+    list_ite<span data-count="8658">r</span> (fun (_, vt) -&gt; <span data-count="5154">c</span>heck_val_type_index max_type_id vt) params
   in
-  <span data-count="8651">l</span>ist_iter (check_val_type_inde<span data-count="8651">x</span> max_type_id) results
+  <span data-count="8657">l</span>ist_iter (check_val_type_inde<span data-count="8657">x</span> max_type_id) results
 
 let assign_types (typ : Text.Typedef.t array) decl_types :
   ( Text.sub_type Array.t
   * (string, int) Hashtbl.t
   * (int, (string, int) Hashtbl.t) Hashtbl.t )
   Result.t =
-  <span data-count="5332">l</span>et all_func_types = Typetbl.create 64 in
-  <span data-count="5332">l</span>et named_types = Hashtbl.create 64 in
-  <span data-count="5332">l</span>et field_names : (int, (string, int) Hashtbl.t) Hashtbl.t =
+  <span data-count="5334">l</span>et all_func_types = Typetbl.create 64 in
+  <span data-count="5334">l</span>et named_types = Hashtbl.create 64 in
+  <span data-count="5334">l</span>et field_names : (int, (string, int) Hashtbl.t) Hashtbl.t =
     Hashtbl.create 16
   in
-  <span data-count="5332">l</span>et declared_types : Text.sub_type Dynarray.t = Dynarray.create () in
-  <span data-count="5332">l</span>et* () =
-    array_ite<span data-count="5332">r</span>
+  <span data-count="5334">l</span>et declared_types : Text.sub_type Dynarray.t = Dynarray.create () in
+  <span data-count="5334">l</span>et* () =
+    array_ite<span data-count="5334">r</span>
       (fun typedef -&gt;
         <span data-count="880">m</span>atch typedef with
         | <span data-count="467">T</span>ext.Typedef.SimpleType
@@ -798,49 +798,49 @@ let assign_types (typ : Text.Typedef.t array) decl_types :
             members )
       typ
   in
-  <span data-count="5331">l</span>et n = Dynarray.length declared_types in
-  <span data-count="5331">l</span>et+ () =
-    array_ite<span data-count="5331">r</span>
+  <span data-count="5333">l</span>et n = Dynarray.length declared_types in
+  <span data-count="5333">l</span>et+ () =
+    array_ite<span data-count="5333">r</span>
       (fun func_type -&gt;
-        <span data-count="17067">m</span>atch Typetbl.find_opt all_func_types func_type with
+        <span data-count="17073">m</span>atch Typetbl.find_opt all_func_types func_type with
         | <span data-count="8415">S</span>ome _id -&gt; Ok ()
-        | <span data-count="8652">N</span>one -&gt;
-          let* () = check_func_type_inde<span data-count="8652">x</span> n func_type in
-          <span data-count="8647">l</span>et id = Dynarray.length declared_types in
-          <span data-count="8647">l</span>et sub_type =
+        | <span data-count="8658">N</span>one -&gt;
+          let* () = check_func_type_inde<span data-count="8658">x</span> n func_type in
+          <span data-count="8653">l</span>et id = Dynarray.length declared_types in
+          <span data-count="8653">l</span>et sub_type =
             { Text.final = true; ids = []; ct = Text.Def_func_t func_type }
           in
           Dynarray.add_last declared_types sub_type;
-          <span data-count="8647">T</span>ypetbl.add all_func_types func_type id;
-          <span data-count="8647">O</span>k () )
+          <span data-count="8653">T</span>ypetbl.add all_func_types func_type id;
+          <span data-count="8653">O</span>k () )
       decl_types
   in
   (* decl_types contains implicitly declared function types *)
-  <span data-count="5326">(</span>Dynarray.to_arra<span data-count="5326">y</span> declared_types, named_types, field_names)
+  <span data-count="5328">(</span>Dynarray.to_arra<span data-count="5328">y</span> declared_types, named_types, field_names)
 
 let get_origin_name (get_name : 'a -&gt; string option) (elt : ('a, 'b) Origin.t) :
   string option =
-  <span data-count="19013">m</span>atch elt with
-  | <span data-count="15006">L</span>ocal v -&gt; get_name v
-  | <span data-count="4007">I</span>mported { assigned_name; _ } -&gt; assigned_name
+  <span data-count="19021">m</span>atch elt with
+  | <span data-count="15010">L</span>ocal v -&gt; get_name v
+  | <span data-count="4011">I</span>mported { assigned_name; _ } -&gt; assigned_name
 
 let name kind ~get_name values =
-  <span data-count="37270">l</span>et named = Hashtbl.create 64 in
-  <span data-count="37270">l</span>et+ () =
-    array_iter<span data-count="37270">i</span>
+  <span data-count="37284">l</span>et named = Hashtbl.create 64 in
+  <span data-count="37284">l</span>et+ () =
+    array_iter<span data-count="37284">i</span>
       (fun i elt_v -&gt;
-        <span data-count="20536">m</span>atch get_name elt_v with
-        | <span data-count="11977">N</span>one -&gt; Ok ()
-        | <span data-count="8559">S</span>ome name -&gt;
+        <span data-count="20544">m</span>atch get_name elt_v with
+        | <span data-count="11979">N</span>one -&gt; Ok ()
+        | <span data-count="8565">S</span>ome name -&gt;
           if Hashtbl.mem named name then
             <span data-count="5">F</span>mt.error_msg "duplicate %s %s" kind name
-          else <span data-count="8554">b</span>egin
+          else <span data-count="8560">b</span>egin
             Hashtbl.add named name i;
-            <span data-count="8554">O</span>k ()
+            <span data-count="8560">O</span>k ()
           end )
       values
   in
-  <span data-count="37265">n</span>amed
+  <span data-count="37279">n</span>amed
 
 let check_type_id (types : Text.sub_type Array.t)
   (typ_names : (string, int) Hashtbl.t) (id, func_type) =
@@ -875,42 +875,42 @@ let of_grouped
    ; _
    } :
     Grouped.t ) : t Result.t =
-  <span data-count="5332">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "assigning    ...");
-  <span data-count="5332">l</span>et* typ, typ_names, field_names = assign_type<span data-count="5332">s</span> typ decl_types in
-  <span data-count="5326">l</span>et* global_names =
-    nam<span data-count="5326">e</span> "global"
-      ~get_name:(get_origin_nam<span data-count="5326">e</span> (fun ({ id; _ } : Text.Global.t) -&gt; <span data-count="1435">i</span>d))
+  <span data-count="5334">L</span>og.debug (fun m -&gt; <span data-count="1">m</span> "assigning    ...");
+  <span data-count="5334">l</span>et* typ, typ_names, field_names = assign_type<span data-count="5334">s</span> typ decl_types in
+  <span data-count="5328">l</span>et* global_names =
+    nam<span data-count="5328">e</span> "global"
+      ~get_name:(get_origin_nam<span data-count="5328">e</span> (fun ({ id; _ } : Text.Global.t) -&gt; <span data-count="1435">i</span>d))
       global
   in
-  <span data-count="5326">l</span>et* table_names =
-    nam<span data-count="5326">e</span> "table"
-      ~get_name:(get_origin_nam<span data-count="5326">e</span> (fun ({ id; _ } : Text.Table.t) -&gt; <span data-count="890">i</span>d))
+  <span data-count="5328">l</span>et* table_names =
+    nam<span data-count="5328">e</span> "table"
+      ~get_name:(get_origin_nam<span data-count="5328">e</span> (fun ({ id; _ } : Text.Table.t) -&gt; <span data-count="890">i</span>d))
       table
   in
-  <span data-count="5326">l</span>et* mem_names =
-    nam<span data-count="5326">e</span> "mem"
-      ~get_name:(get_origin_nam<span data-count="5326">e</span> (fun ((id, _) : Text.Mem.t) -&gt; <span data-count="1274">i</span>d))
+  <span data-count="5328">l</span>et* mem_names =
+    nam<span data-count="5328">e</span> "mem"
+      ~get_name:(get_origin_nam<span data-count="5328">e</span> (fun ((id, _) : Text.Mem.t) -&gt; <span data-count="1276">i</span>d))
       mem
   in
-  <span data-count="5326">l</span>et* func_names =
-    nam<span data-count="5326">e</span> "func"
-      ~get_name:(get_origin_nam<span data-count="5326">e</span> (fun ({ id; _ } : Text.Func.t) -&gt; <span data-count="11361">i</span>d))
+  <span data-count="5328">l</span>et* func_names =
+    nam<span data-count="5328">e</span> "func"
+      ~get_name:(get_origin_nam<span data-count="5328">e</span> (fun ({ id; _ } : Text.Func.t) -&gt; <span data-count="11363">i</span>d))
       func
   in
-  <span data-count="5323">l</span>et* elem_names =
-    nam<span data-count="5323">e</span> "elem segment" ~get_name:(fun (elem : Text.Elem.t) -&gt; <span data-count="922">e</span>lem.id) elem
+  <span data-count="5325">l</span>et* elem_names =
+    nam<span data-count="5325">e</span> "elem segment" ~get_name:(fun (elem : Text.Elem.t) -&gt; <span data-count="922">e</span>lem.id) elem
   in
-  <span data-count="5322">l</span>et* data_names =
-    nam<span data-count="5322">e</span> "data segment" ~get_name:(fun (data : Text.Data.t) -&gt; <span data-count="601">d</span>ata.id) data
+  <span data-count="5324">l</span>et* data_names =
+    nam<span data-count="5324">e</span> "data segment" ~get_name:(fun (data : Text.Data.t) -&gt; <span data-count="601">d</span>ata.id) data
   in
-  <span data-count="5321">l</span>et* tag_names =
-    nam<span data-count="5321">e</span> "tag"
-      ~get_name:(get_origin_nam<span data-count="5321">e</span> (fun ({ id; _ } : Text.Tag.t) -&gt; <span data-count="46">i</span>d))
+  <span data-count="5323">l</span>et* tag_names =
+    nam<span data-count="5323">e</span> "tag"
+      ~get_name:(get_origin_nam<span data-count="5323">e</span> (fun ({ id; _ } : Text.Tag.t) -&gt; <span data-count="46">i</span>d))
       tag
   in
-  <span data-count="5321">l</span>et+ () = array_ite<span data-count="5321">r</span> (check_type_i<span data-count="5321">d</span> typ typ_names) type_checks in
+  <span data-count="5323">l</span>et+ () = array_ite<span data-count="5323">r</span> (check_type_i<span data-count="5323">d</span> typ typ_names) type_checks in
 
-  <span data-count="5296">l</span>et modul =
+  <span data-count="5298">l</span>et modul =
     { typ
     ; typ_names
     ; field_names
@@ -924,15 +924,15 @@ let of_grouped
     }
   in
   Log.debug (fun m -&gt; <span data-count="1">m</span> "%a" pp modul);
-  <span data-count="5296">m</span>odul
+  <span data-count="5298">m</span>odul
 
 let find (names : (string, int) Hashtbl.t) err : _ -&gt; Binary.indice Result.t =
   function
   | <span data-count="15339">T</span>ext.Raw i -&gt; Ok i
-  | <span data-count="12351">T</span>ext name -&gt; (
-    match Hashtbl.find_opt names name with <span data-count="1">N</span>one -&gt; Error err | <span data-count="12350">S</span>ome i -&gt; Ok i )
+  | <span data-count="12357">T</span>ext name -&gt; (
+    match Hashtbl.find_opt names name with <span data-count="1">N</span>one -&gt; Error err | <span data-count="12356">S</span>ome i -&gt; Ok i )
 
-let find_func modul id = <span data-count="14873">f</span>ind modul.func_names (`Unknown_func id) id
+let find_func modul id = <span data-count="14879">f</span>ind modul.func_names (`Unknown_func id) id
 
 let find_global modul id = <span data-count="1765">f</span>ind modul.global_names (`Unknown_global id) id
 
@@ -955,17 +955,17 @@ let get_func_type modul idx =
     | <span data-count="707">T</span>ext.{ ct = Def_func_t ft; _ } -&gt; Some ft
     | <span data-count="0">_</span> -&gt; None
 
-let get_types modul = <span data-count="5248">m</span>odul.typ
+let get_types modul = <span data-count="5250">m</span>odul.typ
 
 let find_raw_func_type modul func_type =
-  <span data-count="17005">l</span>et ty_opt =
+  <span data-count="17011">l</span>et ty_opt =
     Array.find_index
       (function
-        | <span data-count="47586">T</span>ext.{ ct = Def_func_t ft; _ } -&gt; Text.func_type_eq func_type ft
+        | <span data-count="47598">T</span>ext.{ ct = Def_func_t ft; _ } -&gt; Text.func_type_eq func_type ft
         | <span data-count="1004">_</span> -&gt; false )
       modul.typ
   in
-  <span data-count="17005">m</span>atch ty_opt with None -&gt; assert false | <span data-count="17005">S</span>ome idx -&gt; idx
+  <span data-count="17011">m</span>atch ty_opt with None -&gt; assert false | <span data-count="17011">S</span>ome idx -&gt; idx
 
 let find_field modul type_idx field_id =
   <span data-count="40">m</span>atch field_id with

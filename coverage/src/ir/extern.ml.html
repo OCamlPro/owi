@@ -456,8 +456,8 @@ module Func = struct
     type t = Extern_func : 'a func_type * 'a -&gt; t
 
     let elt_type (type t) (e : t telt) : Binary.val_type =
-      <span data-count="5985">m</span>atch e with
-      | <span data-count="3048">I</span>32 -&gt; Num_type I32
+      <span data-count="5997">m</span>atch e with
+      | <span data-count="3060">I</span>32 -&gt; Num_type I32
       | <span data-count="605">I</span>64 -&gt; Num_type I64
       | <span data-count="889">F</span>32 -&gt; Num_type F32
       | <span data-count="1162">F</span>64 -&gt; Num_type F64
@@ -465,9 +465,9 @@ module Func = struct
       | <span data-count="3">E</span>xternref _ -&gt; Ref_type (Null, Extern_ht)
 
     let res_type (type t) (r : t rtype) : Binary.result_type =
-      <span data-count="5883">m</span>atch r with
+      <span data-count="5887">m</span>atch r with
       | <span data-count="3368">R</span>0 -&gt; []
-      | <span data-count="2515">R</span>1 a -&gt; [ elt_typ<span data-count="2515">e</span> a ]
+      | <span data-count="2519">R</span>1 a -&gt; [ elt_typ<span data-count="2519">e</span> a ]
       | <span data-count="0">R</span>2 (a, b) -&gt; [ elt_typ<span data-count="0">e</span> a; elt_typ<span data-count="0">e</span> b ]
       | <span data-count="0">R</span>3 (a, b, c) -&gt; [ elt_typ<span data-count="0">e</span> a; elt_typ<span data-count="0">e</span> b; elt_typ<span data-count="0">e</span> c ]
       | <span data-count="0">R</span>4 (a, b, c, d) -&gt; [ elt_typ<span data-count="0">e</span> a; elt_typ<span data-count="0">e</span> b; elt_typ<span data-count="0">e</span> c; elt_typ<span data-count="0">e</span> d ]
@@ -475,18 +475,18 @@ module Func = struct
     let arg_type =
       let rec aux : type t r. (t, r) atype -&gt; Binary.param_type = function
         | <span data-count="215">M</span>em (_, tl) -&gt; aux tl
-        | <span data-count="2986">U</span>Arg tl -&gt; aux tl
-        | <span data-count="3470">A</span>rg (hd, tl) -&gt; (None, elt_typ<span data-count="3470">e</span> hd) :: au<span data-count="3470">x</span> tl
-        | <span data-count="5883">R</span>es -&gt; []
+        | <span data-count="2988">U</span>Arg tl -&gt; aux tl
+        | <span data-count="3478">A</span>rg (hd, tl) -&gt; (None, elt_typ<span data-count="3478">e</span> hd) :: au<span data-count="3478">x</span> tl
+        | <span data-count="5887">R</span>es -&gt; []
       in
       aux
 
     (* TODO: we could move this out, as it does not really depend on the functor's parameters *)
     let to_func_type (Extern_func (Func (arg, res), _)) : Binary.func_type =
-      <span data-count="5883">(</span>arg_typ<span data-count="5883">e</span> arg, res_typ<span data-count="5883">e</span> res)
+      <span data-count="5887">(</span>arg_typ<span data-count="5887">e</span> arg, res_typ<span data-count="5887">e</span> res)
 
     let fresh =
-      let r = ref ~<span data-count="3063">-</span>1 in
+      let r = ref ~<span data-count="3069">-</span>1 in
       fun () -&gt;
         <span data-count="0">i</span>ncr r;
         <span data-count="0">!</span>r
@@ -503,11 +503,11 @@ module Func = struct
         | Memory : int -&gt; (l, memory, memory) t
         | Elt : 'a telt -&gt; (lr, elt, 'a) t
 
-      let return r = <span data-count="92207">F</span>unc (Res, r)
+      let return r = <span data-count="92387">F</span>unc (Res, r)
 
-      let r0 = R0 |&gt; retur<span data-count="3063">n</span>
+      let r0 = R0 |&gt; retur<span data-count="3069">n</span>
 
-      let r1 (Elt a) = <span data-count="89144">R</span>1 a |&gt; return
+      let r1 (Elt a) = <span data-count="89318">R</span>1 a |&gt; return
 
       let r2 (Elt a) (Elt b) = <span data-count="0">R</span>2 (a, b) |&gt; return
 
@@ -529,23 +529,23 @@ module Func = struct
 
       let unit = Unit
 
-      let memory id = <span data-count="10313">M</span>emory id
+      let memory id = <span data-count="10333">M</span>emory id
 
       let ( ^-&gt; ) =
         let aux : type lr k a b.
           (lr, k, a) t -&gt; b func_type -&gt; (a -&gt; b) func_type =
          fun a (Func (b, r)) -&gt;
-          <span data-count="274487">m</span>atch a with
-          | <span data-count="222004">E</span>lt a -&gt; Func (Arg (a, b), r)
-          | <span data-count="42170">U</span>nit -&gt; Func (UArg b, r)
-          | <span data-count="10313">M</span>emory id -&gt; Func (Mem (id, b), r)
+          <span data-count="275023">m</span>atch a with
+          | <span data-count="222438">E</span>lt a -&gt; Func (Arg (a, b), r)
+          | <span data-count="42252">U</span>nit -&gt; Func (UArg b, r)
+          | <span data-count="10333">M</span>emory id -&gt; Func (Mem (id, b), r)
         in
         aux
 
       let ( ^-&gt;. ) =
         let aux : type ll k kk a b.
           (ll, k, a) t -&gt; (lr, kk, b) t -&gt; (a -&gt; b m) func_type =
-         fun a b -&gt; <span data-count="147669">m</span>atch b with <span data-count="89144">E</span>lt _ -&gt; a ^-&gt; r<span data-count="89144">1</span> b | <span data-count="58525">U</span>nit -&gt; a ^-&gt; r0
+         fun a b -&gt; <span data-count="147957">m</span>atch b with <span data-count="89318">E</span>lt _ -&gt; a ^-&gt; r<span data-count="89318">1</span> b | <span data-count="58639">U</span>nit -&gt; a ^-&gt; r0
         in
         aux
 
