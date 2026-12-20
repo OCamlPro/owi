@@ -85,7 +85,7 @@ function must return the largest key + 1, not [cardinal]. *)
 let next_key map =
   <span data-count="40879">m</span>atch max_binding_opt map with <span data-count="4168">N</span>one -&gt; 0 | <span data-count="36711">S</span>ome (key, _) -&gt; key + 1
 
-let add_manual k v map = <span data-count="641425">a</span>dd k v map
+let add_manual k v map = <span data-count="641542">a</span>dd k v map
 
 let add v map =
   <span data-count="22327">l</span>et key = next_key map in

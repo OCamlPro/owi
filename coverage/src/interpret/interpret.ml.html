@@ -6556,9 +6556,9 @@ struct
   let page_size = I64.of_int6<span data-count="2541">4</span> 65_536L
 
   let pop_choice stack ~instr_counter_true ~instr_counter_false =
-    <span data-count="12189904">l</span>et b, stack = Stack.pop_bool stack in
-    <span data-count="12189908">l</span>et* b = selec<span data-count="12189911">t</span> b ~instr_counter_false ~instr_counter_true in
-    <span data-count="12191078">r</span>eturn (b, stack)
+    <span data-count="12189949">l</span>et b, stack = Stack.pop_bool stack in
+    <span data-count="12189949">l</span>et* b = selec<span data-count="12189949">t</span> b ~instr_counter_false ~instr_counter_true in
+    <span data-count="12191115">r</span>eturn (b, stack)
 
   (*
      `let&gt; cond = e1 in e2` is:
@@ -6567,10 +6567,10 @@ struct
    *)
   let ( let&gt; ) v f =
     (* TODO: can we use something better here? *)
-    <span data-count="811">l</span>et instr_counter_true = None in
+    <span data-count="836">l</span>et instr_counter_true = None in
     let instr_counter_false = None in
-    let* v = selec<span data-count="811">t</span> v ~instr_counter_false ~instr_counter_true in
-    <span data-count="843">f</span> v
+    let* v = selec<span data-count="836">t</span> v ~instr_counter_false ~instr_counter_true in
+    <span data-count="870">f</span> v
 
   (* If skip is true, it means we proved it can not happen (for instance via Abstract Interpretation. Thus we know it is impossible and the other branch is SAT, and we assume it without checking if it is SAT.
      In case of throw_away_trap, this is only going in the non-trapping branch, to avoid a useless solver call.
@@ -6578,23 +6578,23 @@ struct
      I.e. this can be read as `if v then trap else f` (or assume (not v) and f) in the non-trapping mode).
   *)
   let ( let&gt;! ) (v, trap, instr_counter, skip) f =
-    <span data-count="2149908">i</span>f skip then <span data-count="10000">b</span>egin
+    <span data-count="2149931">i</span>f skip then <span data-count="10000">b</span>egin
       let cond = Boolean.not v in
       <span data-count="10000">L</span>og.debug (fun m -&gt;
         <span data-count="0">m</span> "skipped check on %a and assuming directly" Boolean.pp v );
       <span data-count="10000">l</span>et* () = Choice.assume_no_chec<span data-count="10000">k</span> cond in
       <span data-count="10000">f</span> ()
     end
-    else <span data-count="2139905">i</span>f Parameters.throw_away_trap then
-      <span data-count="531">l</span>et cond = Boolean.not v in
-      <span data-count="531">l</span>et* () = Choice.assum<span data-count="531">e</span> cond in
-      <span data-count="531">f</span> ()
+    else <span data-count="2139930">i</span>f Parameters.throw_away_trap then
+      <span data-count="530">l</span>et cond = Boolean.not v in
+      <span data-count="530">l</span>et* () = Choice.assum<span data-count="530">e</span> cond in
+      <span data-count="530">f</span> ()
     else
       (* TODO: can we do something better here? *)
-      <span data-count="2139373">l</span>et instr_counter_true = instr_counter in
+      <span data-count="2139400">l</span>et instr_counter_true = instr_counter in
       let instr_counter_false = instr_counter in
-      let* v = selec<span data-count="2139369">t</span> v ~instr_counter_false ~instr_counter_true in
-      <span data-count="2139388">i</span>f v then <span data-count="796">C</span>hoice.trap trap else <span data-count="2138593">f</span> ()
+      let* v = selec<span data-count="2139409">t</span> v ~instr_counter_false ~instr_counter_true in
+      <span data-count="2139425">i</span>f v then <span data-count="796">C</span>hoice.trap trap else <span data-count="2138629">f</span> ()
 
   let default_gc_val = Env.default_gc_val
 
@@ -6612,12 +6612,12 @@ struct
 
       let of_list = Array.of_list
 
-      let get t i = <span data-count="26088507">A</span>rray.unsafe_get t i
+      let get t i = <span data-count="26088839">A</span>rray.unsafe_get t i
 
       let set t i v =
-        <span data-count="1003222">l</span>et locals = Array.copy t in
-        <span data-count="1003225">A</span>rray.unsafe_set locals i v;
-        <span data-count="1003225">l</span>ocals
+        <span data-count="1003347">l</span>et locals = Array.copy t in
+        <span data-count="1003348">A</span>rray.unsafe_set locals i v;
+        <span data-count="1003349">l</span>ocals
     end
 
     type block =
@@ -6658,32 +6658,32 @@ struct
       | Continue of t
 
     let return (state : t) =
-      <span data-count="412798">l</span>et args = Stack.keep state.stack (List.lengt<span data-count="412798">h</span> state.func_rt) in
-      <span data-count="412798">m</span>atch state.return_state with
-      | <span data-count="51458">N</span>one -&gt; Return (state, args)
-      | <span data-count="361340">S</span>ome state' -&gt;
+      <span data-count="413250">l</span>et args = Stack.keep state.stack (List.lengt<span data-count="413250">h</span> state.func_rt) in
+      <span data-count="413250">m</span>atch state.return_state with
+      | <span data-count="51569">N</span>one -&gt; Return (state, args)
+      | <span data-count="361681">S</span>ome state' -&gt;
         let stack = args @ state'.stack in
         Continue { state' with stack; env = state.env }
 
     let branch (state : t) n =
-      <span data-count="678025">l</span>et block_stack = Stack.drop_n state.block_stack n in
-      <span data-count="678024">m</span>atch block_stack with
+      <span data-count="678207">l</span>et block_stack = Stack.drop_n state.block_stack n in
+      <span data-count="678207">m</span>atch block_stack with
       | <span data-count="47">[</span>] -&gt; Choice.return (retur<span data-count="47">n</span> state)
-      | <span data-count="677977">b</span>lock :: block_stack_tl -&gt;
+      | <span data-count="678160">b</span>lock :: block_stack_tl -&gt;
         let block_stack =
-          if block.is_loop then <span data-count="632296">b</span>lock_stack else <span data-count="45682">b</span>lock_stack_tl
+          if block.is_loop then <span data-count="632300">b</span>lock_stack else <span data-count="45861">b</span>lock_stack_tl
         in
-        let args = Stack.keep state.stack (List.lengt<span data-count="677978">h</span> block.branch_rt) in
-        <span data-count="677976">l</span>et stack = args @ block.stack in
+        let args = Stack.keep state.stack (List.lengt<span data-count="678160">h</span> block.branch_rt) in
+        <span data-count="678161">l</span>et stack = args @ block.stack in
         Choice.return
           (Continue { state with block_stack; pc = block.branch; stack })
 
     let end_block (state : t) =
-      <span data-count="1104613">m</span>atch state.block_stack with
-      | <span data-count="410940">[</span>] -&gt; Choice.return (retur<span data-count="410940">n</span> state)
-      | <span data-count="693673">b</span>lock :: block_stack -&gt;
-        let args = Stack.keep state.stack (List.lengt<span data-count="693673">h</span> block.continue_rt) in
-        <span data-count="693673">l</span>et stack = args @ block.stack in
+      <span data-count="1105076">m</span>atch state.block_stack with
+      | <span data-count="411392">[</span>] -&gt; Choice.return (retur<span data-count="411391">n</span> state)
+      | <span data-count="693685">b</span>lock :: block_stack -&gt;
+        let args = Stack.keep state.stack (List.lengt<span data-count="693685">h</span> block.continue_rt) in
+        <span data-count="693685">l</span>et stack = args @ block.stack in
         Choice.return
           (Continue { state with block_stack; pc = block.continue; stack })
 
@@ -6718,23 +6718,23 @@ struct
   end
 
   let mk_addr access_size ~(state : State.t) memid ~pos ~offset instr_counter =
-    <span data-count="1234305">i</span>f Int64.(lt_<span data-count="1234305">u</span> (su<span data-count="1234304">b</span> 0xFFFF_FFFF_FFFF_FFFFL access_size) offset) then
+    <span data-count="1234335">i</span>f Int64.(lt_<span data-count="1234333">u</span> (su<span data-count="1234336">b</span> 0xFFFF_FFFF_FFFF_FFFFL access_size) offset) then
       <span data-count="0">C</span>hoice.trap `Out_of_bounds_memory_access
     else
-      <span data-count="1234306">l</span>et mem = Env.get_memory ~env:state.env memid in
-      <span data-count="1234302">l</span>et pos = I64.extend_i32_u pos in
-      <span data-count="1234302">l</span>et&gt;! () =
-        let limit = I64.of_int64 (Int64.ad<span data-count="1234304">d</span> access_size offset) in
-        <span data-count="1234305">l</span>et mem_size = Memory.size mem |&gt; <span data-count="1234305">I</span>64.extend_i32_u in
-        <span data-count="1234306">(</span> Boolean.or<span data-count="1234307">_</span>
-            I64.(lt_<span data-count="1234310">u</span> mem_size limit)
-            I64.(lt_<span data-count="1234308">u</span> (su<span data-count="1234309">b</span> mem_size limit) pos)
+      <span data-count="1234332">l</span>et mem = Env.get_memory ~env:state.env memid in
+      <span data-count="1234335">l</span>et pos = I64.extend_i32_u pos in
+      <span data-count="1234339">l</span>et&gt;! () =
+        let limit = I64.of_int64 (Int64.ad<span data-count="1234338">d</span> access_size offset) in
+        <span data-count="1234335">l</span>et mem_size = Memory.size mem |&gt; <span data-count="1234338">I</span>64.extend_i32_u in
+        <span data-count="1234340">(</span> Boolean.or<span data-count="1234333">_</span>
+            I64.(lt_<span data-count="1234338">u</span> mem_size limit)
+            I64.(lt_<span data-count="1234337">u</span> (su<span data-count="1234338">b</span> mem_size limit) pos)
         , `Out_of_bounds_memory_access
         , Some instr_counter
         , false )
       in
-      <span data-count="1233789">l</span>et addr = I32.wrap_i64 I64.(ad<span data-count="1233787">d</span> pos (I64.of_int6<span data-count="1233791">4</span> offset)) in
-      <span data-count="1233791">C</span>hoice.return (addr, mem)
+      <span data-count="1233822">l</span>et addr = I32.wrap_i64 I64.(ad<span data-count="1233821">d</span> pos (I64.of_int6<span data-count="1233816">4</span> offset)) in
+      <span data-count="1233820">C</span>hoice.return (addr, mem)
 
   let mk_addr8 = mk_add<span data-count="2541">r</span> 1L
 
@@ -6749,11 +6749,11 @@ struct
   let exec_i32_instr ~(state : State.t) instr_counter stack ~uuid :
     Binary.i32_instr -&gt; State.t Choice.t =
    fun x -&gt;
-    <span data-count="8761071">L</span>og.debug (fun m -&gt; <span data-count="2">m</span> "UUID IS: %d" uuid);
-    <span data-count="8761080">x</span> |&gt; function
-    | <span data-count="3502056">C</span>onst n -&gt;
+    <span data-count="8761662">L</span>og.debug (fun m -&gt; <span data-count="2">m</span> "UUID IS: %d" uuid);
+    <span data-count="8761660">x</span> |&gt; function
+    | <span data-count="3502337">C</span>onst n -&gt;
       let stack = Stack.push_concrete_i32 stack n in
-      <span data-count="3502064">C</span>hoice.return { state with stack }
+      <span data-count="3502340">C</span>hoice.return { state with stack }
     | <span data-count="9957">C</span>lz -&gt;
       let stack = Stack.apply_i32_i32 stack I32.clz in
       <span data-count="9957">C</span>hoice.return { state with stack }
@@ -6763,15 +6763,15 @@ struct
     | <span data-count="29">P</span>opcnt -&gt;
       let stack = Stack.apply_i32_i32 stack I32.popcnt in
       <span data-count="29">C</span>hoice.return { state with stack }
-    | <span data-count="1243223">A</span>dd -&gt;
+    | <span data-count="1243438">A</span>dd -&gt;
       let stack = Stack.apply_i32_i32_i32 stack I32.add in
-      <span data-count="1243220">C</span>hoice.return { state with stack }
-    | <span data-count="753876">S</span>ub -&gt;
+      <span data-count="1243439">C</span>hoice.return { state with stack }
+    | <span data-count="753877">S</span>ub -&gt;
       let stack = Stack.apply_i32_i32_i32 stack I32.sub in
-      <span data-count="753876">C</span>hoice.return { state with stack }
-    | <span data-count="1284">M</span>ul -&gt;
+      <span data-count="753877">C</span>hoice.return { state with stack }
+    | <span data-count="1305">M</span>ul -&gt;
       let stack = Stack.apply_i32_i32_i32 stack I32.mul in
-      <span data-count="1284">C</span>hoice.return { state with stack }
+      <span data-count="1305">C</span>hoice.return { state with stack }
     | <span data-count="10083">D</span>iv_s -&gt;
       let (n1, n2), stack = Stack.pop2_i32 stack in
       <span data-count="10083">l</span>et&gt;! () =
@@ -6838,9 +6838,9 @@ struct
       in
       <span data-count="86542">l</span>et stack = Stack.push_i32 stack (I32.unsigned_re<span data-count="86542">m</span> n1 n2) in
       <span data-count="86542">C</span>hoice.return { state with stack }
-    | <span data-count="20295">A</span>nd -&gt;
+    | <span data-count="20296">A</span>nd -&gt;
       let stack = Stack.apply_i32_i32_i32 stack I32.logand in
-      <span data-count="20295">C</span>hoice.return { state with stack }
+      <span data-count="20296">C</span>hoice.return { state with stack }
     | <span data-count="232">O</span>r -&gt;
       let stack = Stack.apply_i32_i32_i32 stack I32.logor in
       <span data-count="232">C</span>hoice.return { state with stack }
@@ -6865,12 +6865,12 @@ struct
     | <span data-count="826748">E</span>qz -&gt;
       let stack = Stack.apply_i32_boolean stack I32.eqz in
       <span data-count="826748">C</span>hoice.return { state with stack }
-    | <span data-count="1058667">E</span>q -&gt;
+    | <span data-count="1058687">E</span>q -&gt;
       let stack = Stack.apply_i32_i32_boolean stack I32.eq in
-      <span data-count="1058667">C</span>hoice.return { state with stack }
-    | <span data-count="84564">N</span>e -&gt;
+      <span data-count="1058687">C</span>hoice.return { state with stack }
+    | <span data-count="84577">N</span>e -&gt;
       let stack = Stack.apply_i32_i32_boolean stack I32.ne in
-      <span data-count="84564">C</span>hoice.return { state with stack }
+      <span data-count="84577">C</span>hoice.return { state with stack }
     | <span data-count="17089">L</span>t_s -&gt;
       let stack = Stack.apply_i32_i32_boolean stack I32.lt in
       <span data-count="17089">C</span>hoice.return { state with stack }
@@ -6886,9 +6886,9 @@ struct
     | <span data-count="489">L</span>e_s -&gt;
       let stack = Stack.apply_i32_i32_boolean stack I32.le in
       <span data-count="489">C</span>hoice.return { state with stack }
-    | <span data-count="22208">L</span>e_u -&gt;
+    | <span data-count="22211">L</span>e_u -&gt;
       let stack = Stack.apply_i32_i32_boolean stack I32.le_u in
-      <span data-count="22208">C</span>hoice.return { state with stack }
+      <span data-count="22211">C</span>hoice.return { state with stack }
     | <span data-count="497">G</span>e_s -&gt;
       let stack = Stack.apply_i32_i32_boolean stack (Fun.fli<span data-count="497">p</span> I32.le) in
       <span data-count="497">C</span>hoice.return { state with stack }
@@ -6961,18 +6961,18 @@ struct
           (Fun.compos<span data-count="0">e</span> I32.reinterpret_f32 F32.demote_f64)
       in
       <span data-count="0">C</span>hoice.return { state with stack }
-    | <span data-count="620">L</span>oad8_s (memid, { offset; _ }) -&gt;
+    | <span data-count="621">L</span>oad8_s (memid, { offset; _ }) -&gt;
       let pos, stack = Stack.pop_i32 stack in
-      <span data-count="620">l</span>et* addr, mem = mk_addr<span data-count="620">8</span> ~state memid ~pos ~offset instr_counter in
-      <span data-count="608">l</span>et* res = Memory.load_8_<span data-count="608">s</span> mem addr in
-      <span data-count="608">l</span>et stack = Stack.push_i32 stack res in
-      <span data-count="608">C</span>hoice.return { state with stack }
-    | <span data-count="532780">L</span>oad8_u (memid, { offset; _ }) -&gt;
+      <span data-count="621">l</span>et* addr, mem = mk_addr<span data-count="621">8</span> ~state memid ~pos ~offset instr_counter in
+      <span data-count="609">l</span>et* res = Memory.load_8_<span data-count="609">s</span> mem addr in
+      <span data-count="609">l</span>et stack = Stack.push_i32 stack res in
+      <span data-count="609">C</span>hoice.return { state with stack }
+    | <span data-count="532806">L</span>oad8_u (memid, { offset; _ }) -&gt;
       let pos, stack = Stack.pop_i32 stack in
-      <span data-count="532780">l</span>et* addr, mem = mk_addr<span data-count="532780">8</span> ~state memid ~pos ~offset instr_counter in
-      <span data-count="532768">l</span>et* res = Memory.load_8_<span data-count="532768">u</span> mem addr in
-      <span data-count="532771">l</span>et stack = Stack.push_i32 stack res in
-      <span data-count="532771">C</span>hoice.return { state with stack }
+      <span data-count="532806">l</span>et* addr, mem = mk_addr<span data-count="532806">8</span> ~state memid ~pos ~offset instr_counter in
+      <span data-count="532794">l</span>et* res = Memory.load_8_<span data-count="532794">u</span> mem addr in
+      <span data-count="532797">l</span>et stack = Stack.push_i32 stack res in
+      <span data-count="532797">C</span>hoice.return { state with stack }
     | <span data-count="58">L</span>oad16_s (memid, { offset; _ }) -&gt;
       let pos, stack = Stack.pop_i32 stack in
       <span data-count="58">l</span>et* addr, mem = mk_addr1<span data-count="58">6</span> ~state memid ~pos ~offset instr_counter in
@@ -6985,19 +6985,19 @@ struct
       <span data-count="42">l</span>et* res = Memory.load_16_<span data-count="42">u</span> mem addr in
       <span data-count="42">l</span>et stack = Stack.push_i32 stack res in
       <span data-count="42">C</span>hoice.return { state with stack }
-    | <span data-count="90252">L</span>oad (memid, { offset; _ }) -&gt;
+    | <span data-count="90253">L</span>oad (memid, { offset; _ }) -&gt;
       let pos, stack = Stack.pop_i32 stack in
-      <span data-count="90252">l</span>et* addr, mem = mk_addr3<span data-count="90252">2</span> ~state memid ~pos ~offset instr_counter in
-      <span data-count="90209">l</span>et* res = Memory.load_3<span data-count="90209">2</span> mem addr in
-      <span data-count="90233">l</span>et stack = Stack.push_i32 stack res in
-      <span data-count="90235">C</span>hoice.return { state with stack }
-    | <span data-count="4615">S</span>tore8 (memid, { offset; _ }) -&gt;
+      <span data-count="90252">l</span>et* addr, mem = mk_addr3<span data-count="90253">2</span> ~state memid ~pos ~offset instr_counter in
+      <span data-count="90209">l</span>et* res = Memory.load_3<span data-count="90210">2</span> mem addr in
+      <span data-count="90235">l</span>et stack = Stack.push_i32 stack res in
+      <span data-count="90236">C</span>hoice.return { state with stack }
+    | <span data-count="4619">S</span>tore8 (memid, { offset; _ }) -&gt;
       let n, stack = Stack.pop_i32 stack in
-      <span data-count="4615">l</span>et pos, stack = Stack.pop_i32 stack in
-      <span data-count="4615">l</span>et* addr, mem = mk_addr<span data-count="4615">8</span> ~state memid ~pos ~offset instr_counter in
-      <span data-count="4611">l</span>et+ mem = Memory.store_<span data-count="4611">8</span> mem ~addr n in
-      <span data-count="4611">l</span>et env = Env.set_memory ~env:state.env memid mem in
-      <span data-count="4611">{</span> state with env; stack }
+      <span data-count="4619">l</span>et pos, stack = Stack.pop_i32 stack in
+      <span data-count="4619">l</span>et* addr, mem = mk_addr<span data-count="4619">8</span> ~state memid ~pos ~offset instr_counter in
+      <span data-count="4615">l</span>et+ mem = Memory.store_<span data-count="4615">8</span> mem ~addr n in
+      <span data-count="4615">l</span>et env = Env.set_memory ~env:state.env memid mem in
+      <span data-count="4615">{</span> state with env; stack }
     | <span data-count="36">S</span>tore16 (memid, { offset; _ }) -&gt;
       let n, stack = Stack.pop_i32 stack in
       <span data-count="36">l</span>et pos, stack = Stack.pop_i32 stack in
@@ -7005,12 +7005,12 @@ struct
       <span data-count="28">l</span>et+ mem = Memory.store_1<span data-count="28">6</span> mem ~addr n in
       <span data-count="28">l</span>et env = Env.set_memory ~env:state.env memid mem in
       <span data-count="28">{</span> state with env; stack }
-    | <span data-count="397694">S</span>tore (memid, { offset; _ }) -&gt;
+    | <span data-count="397695">S</span>tore (memid, { offset; _ }) -&gt;
       let n, stack = Stack.pop_i32 stack in
-      <span data-count="397693">l</span>et pos, stack = Stack.pop_i32 stack in
-      <span data-count="397692">l</span>et* addr, mem = mk_addr3<span data-count="397694">2</span> ~state memid ~pos ~offset instr_counter in
-      <span data-count="397666">l</span>et+ mem = Memory.store_3<span data-count="397667">2</span> mem ~addr n in
-      <span data-count="397682">l</span>et env = Env.set_memory ~env:state.env memid mem in
+      <span data-count="397692">l</span>et pos, stack = Stack.pop_i32 stack in
+      <span data-count="397694">l</span>et* addr, mem = mk_addr3<span data-count="397695">2</span> ~state memid ~pos ~offset instr_counter in
+      <span data-count="397667">l</span>et+ mem = Memory.store_3<span data-count="397667">2</span> mem ~addr n in
+      <span data-count="397681">l</span>et env = Env.set_memory ~env:state.env memid mem in
       <span data-count="397682">{</span> state with env; stack }
 
   let exec_i64_instr ~(state : State.t) instr_counter stack ~uuid :
@@ -7114,7 +7114,7 @@ struct
       <span data-count="15">C</span>hoice.return { state with stack }
     | <span data-count="9971">S</span>hl -&gt;
       let stack = Stack.apply_i64_i64_i64 stack I64.shl in
-      <span data-count="9970">C</span>hoice.return { state with stack }
+      <span data-count="9971">C</span>hoice.return { state with stack }
     | <span data-count="25">S</span>hr_s -&gt;
       let stack = Stack.apply_i64_i64_i64 stack I64.ashr in
       <span data-count="25">C</span>hoice.return { state with stack }
@@ -7222,7 +7222,7 @@ struct
       <span data-count="44">C</span>hoice.return { state with stack }
     | <span data-count="21876">E</span>xtend_i32_u -&gt;
       let stack = Stack.apply_i32_i64 stack I64.extend_i32_u in
-      <span data-count="21875">C</span>hoice.return { state with stack }
+      <span data-count="21876">C</span>hoice.return { state with stack }
     | <span data-count="1">R</span>einterpret_f S32 -&gt;
       let stack =
         Stack.apply_f32_i64 stack
@@ -8128,8 +8128,8 @@ struct
       |&gt; <span data-count="36">C</span>hoice.return
 
   let get_func_type (f : Extern_func.t Kind.func) =
-    <span data-count="805063">m</span>atch f with
-    | <span data-count="805059">W</span>asm func -&gt; func.type_f
+    <span data-count="805064">m</span>atch f with
+    | <span data-count="805060">W</span>asm func -&gt; func.type_f
     | <span data-count="4">E</span>xtern func -&gt; (None, Extern_func.to_func_typ<span data-count="4">e</span> func)
 
   let ref_matches_ref_type ~env (r : Value.t Ref.t) ((nullable, ht) : ref_type)
@@ -8235,18 +8235,18 @@ struct
 
   let exec_local_instr (state : State.t) locals stack :
     Binary.local_instr -&gt; State.t = function
-    | <span data-count="26088506">G</span>et i -&gt;
-      let stack = Stack.push stack (State.Locals.ge<span data-count="26088506">t</span> locals i) in
-      <span data-count="26088488">{</span> state with stack }
-    | <span data-count="622136">S</span>et i -&gt;
+    | <span data-count="26088890">G</span>et i -&gt;
+      let stack = Stack.push stack (State.Locals.ge<span data-count="26088890">t</span> locals i) in
+      <span data-count="26088879">{</span> state with stack }
+    | <span data-count="622213">S</span>et i -&gt;
       let v, stack = Stack.pop stack in
-      <span data-count="622134">l</span>et locals = State.Locals.set locals i v in
-      <span data-count="622136">{</span> state with locals; stack }
-    | <span data-count="381089">T</span>ee i -&gt;
+      <span data-count="622213">l</span>et locals = State.Locals.set locals i v in
+      <span data-count="622214">{</span> state with locals; stack }
+    | <span data-count="381135">T</span>ee i -&gt;
       let v, stack = Stack.pop stack in
-      <span data-count="381089">l</span>et locals = State.Locals.set locals i v in
-      <span data-count="381088">l</span>et stack = Stack.push stack v in
-      <span data-count="381088">{</span> state with locals; stack }
+      <span data-count="381135">l</span>et locals = State.Locals.set locals i v in
+      <span data-count="381135">l</span>et stack = Stack.push stack v in
+      <span data-count="381135">{</span> state with locals; stack }
 
   let exec_global_instr ({ stack; env; _ } as state : State.t) :
     Binary.global_instr -&gt; State.t = function
@@ -8254,10 +8254,10 @@ struct
       let g = Env.get_global ~env i in
       <span data-count="5024976">l</span>et stack = Stack.push stack g in
       <span data-count="5024976">{</span> state with stack }
-    | <span data-count="2533">S</span>et i -&gt;
+    | <span data-count="2644">S</span>et i -&gt;
       let v, stack = Stack.pop stack in
-      <span data-count="2533">l</span>et env = Env.set_global ~env i v in
-      <span data-count="2533">{</span> state with env; stack }
+      <span data-count="2644">l</span>et env = Env.set_global ~env i v in
+      <span data-count="2644">{</span> state with env; stack }
 
   let exec_table_instr ({ stack; env; _ } as state : State.t) instr_counter :
     Binary.table_instr -&gt; State.t Choice.t = function
@@ -8591,8 +8591,8 @@ struct
     let args, stack = split_args state.stack atype in
     <span data-count="63223">l</span>et* r = appl<span data-count="63223">y</span> state.env (List.re<span data-count="63223">v</span> args) atype func in
     <span data-count="63218">l</span>et+ r in
-    <span data-count="62984">m</span>atch (rtype, r) with
-    | <span data-count="61350">R</span>0, () -&gt; stack
+    <span data-count="62985">m</span>atch (rtype, r) with
+    | <span data-count="61351">R</span>0, () -&gt; stack
     | <span data-count="1634">R</span>1 t1, v1 -&gt; push_val t1 v1 stack
     | <span data-count="0">R</span>2 (t1, t2), (v1, v2) -&gt; push_val t1 v1 stack |&gt; <span data-count="0">p</span>ush_val t2 v2
     | <span data-count="0">R</span>3 (t1, t2, t3), (v1, v2, v3) -&gt;
@@ -8611,25 +8611,25 @@ struct
     val branch : State.t -&gt; int -&gt; instr Annotated.t Option.t
   end = struct
     let rec loop (state : State.t) : instr Annotated.t Option.t =
-      <span data-count="26176658">m</span>atch state.State.pc.Annotated.raw with
-      | <span data-count="24379050">i</span> :: _ -&gt; Some i
-      | <span data-count="1797609">[</span>] -&gt; (
+      <span data-count="26176751">m</span>atch state.State.pc.Annotated.raw with
+      | <span data-count="24379130">i</span> :: _ -&gt; Some i
+      | <span data-count="1797619">[</span>] -&gt; (
         match state.State.block_stack with
         | <span data-count="1075">[</span>] -&gt; None
-        | <span data-count="1796534">b</span>lock :: block_stack -&gt;
+        | <span data-count="1796544">b</span>lock :: block_stack -&gt;
           loop { state with block_stack; pc = block.State.continue } )
 
     let branch (state : State.t) n : instr Annotated.t Option.t =
-      <span data-count="291285">l</span>et block_stack = Stack.drop_n state.State.block_stack n in
-      <span data-count="291286">m</span>atch block_stack with
+      <span data-count="291326">l</span>et block_stack = Stack.drop_n state.State.block_stack n in
+      <span data-count="291326">m</span>atch block_stack with
       | <span data-count="40">[</span>] -&gt; None
-      | <span data-count="291246">b</span>lock :: block_stack_tl -&gt;
+      | <span data-count="291286">b</span>lock :: block_stack_tl -&gt;
         let block_stack =
-          if block.State.is_loop then <span data-count="111600">b</span>lock_stack else <span data-count="179646">b</span>lock_stack_tl
+          if block.State.is_loop then <span data-count="111606">b</span>lock_stack else <span data-count="179680">b</span>lock_stack_tl
         in
         loop { state with block_stack; pc = block.State.branch; stack = [] }
 
-    let continue (state : State.t) = <span data-count="291284">l</span>oop state
+    let continue (state : State.t) = <span data-count="291326">l</span>oop state
 
     let exec_block state ~is_loop expr : instr Annotated.t Option.t =
       <span data-count="23797596">l</span>et branch = if is_loop then <span data-count="0">e</span>xpr else <span data-count="23797596">s</span>tate.State.pc in
@@ -8647,23 +8647,23 @@ struct
 
     let with_instr_counter = function
       | <span data-count="1115">N</span>one -&gt; None
-      | <span data-count="24379049">S</span>ome i -&gt; Some (Atomic.ge<span data-count="24379047">t</span> i.Annotated.instr_counter)
+      | <span data-count="24379129">S</span>ome i -&gt; Some (Atomic.ge<span data-count="24379132">t</span> i.Annotated.instr_counter)
   end
 
-  let exec_block ?(handlers = <span data-count="11992476">[</span>]) (state : State.t) ~is_loop
+  let exec_block ?(handlers = <span data-count="11992588">[</span>]) (state : State.t) ~is_loop
     (bt : block_type option) expr =
-    <span data-count="11992600">l</span>et pt, rt =
+    <span data-count="11992712">l</span>et pt, rt =
       match bt with
       | <span data-count="1051585">N</span>one -&gt; ([], [])
-      | <span data-count="10941015">S</span>ome ((<span data-count="91013">N</span>one | <span data-count="10850002">S</span>ome _), (pt, rt)) -&gt; (List.ma<span data-count="10941015">p</span> snd pt, rt)
+      | <span data-count="10941127">S</span>ome ((<span data-count="91126">N</span>one | <span data-count="10850002">S</span>ome _), (pt, rt)) -&gt; (List.ma<span data-count="10941127">p</span> snd pt, rt)
     in
     let block : State.block =
-      let branch_rt, branch = if is_loop then <span data-count="9153">(</span>pt, expr) else <span data-count="11983447">(</span>rt, state.pc) in
+      let branch_rt, branch = if is_loop then <span data-count="9154">(</span>pt, expr) else <span data-count="11983559">(</span>rt, state.pc) in
       { branch
       ; branch_rt
       ; continue = state.pc
       ; continue_rt = rt
-      ; stack = Stack.drop_<span data-count="11992600">n</span> state.stack (List.lengt<span data-count="11992600">h</span> pt)
+      ; stack = Stack.drop_<span data-count="11992712">n</span> state.stack (List.lengt<span data-count="11992712">h</span> pt)
       ; is_loop
       ; handlers
       }
@@ -8673,18 +8673,18 @@ struct
          { state with pc = expr; block_stack = block :: state.block_stack } )
 
   let exec_func ~return (state : State.t) (func : Func.t) =
-    <span data-count="11143652">L</span>og.info (fun m -&gt;
+    <span data-count="11164138">L</span>og.info (fun m -&gt;
       <span data-count="24">m</span> "calling func  : func %s" (Option.valu<span data-count="24">e</span> func.id ~default:"anonymous") );
-    <span data-count="11143652">l</span>et (None | Some _), (param_type, result_type) = func.type_f in
-    let args, stack = Stack.pop_n state.stack (List.lengt<span data-count="11143652">h</span> param_type) in
-    <span data-count="11143652">l</span>et return_state =
-      if return then <span data-count="10764672">s</span>tate.return_state else <span data-count="378980">S</span>ome { state with stack }
+    <span data-count="11164137">l</span>et (None | Some _), (param_type, result_type) = func.type_f in
+    let args, stack = Stack.pop_n state.stack (List.lengt<span data-count="11164137">h</span> param_type) in
+    <span data-count="11164138">l</span>et return_state =
+      if return then <span data-count="10764672">s</span>tate.return_state else <span data-count="399466">S</span>ome { state with stack }
     in
     let locals =
       let types = Env.get_types ~env:state.env in
       let get_type id = <span data-count="30">t</span>ypes.(id) in
-      State.Locals.of_lis<span data-count="11143654">t</span> @@ List.re<span data-count="11143652">v</span> args
-      @ List.ma<span data-count="11143652">p</span> (init_local ~get_type) func.locals
+      State.Locals.of_lis<span data-count="11164138">t</span> @@ List.re<span data-count="11164138">v</span> args
+      @ List.ma<span data-count="11164136">p</span> (init_local ~get_type) func.locals
     in
     State.
       { stack = []
@@ -8698,12 +8698,12 @@ struct
 
   (* TODO: remove env and use state.env ... do the same in the whole file *)
   let exec_vfunc ~return (state : State.t) (func : Extern_func.t Kind.func) =
-    <span data-count="11156856">m</span>atch func with
-    | <span data-count="11093633">W</span>asm func -&gt; Choice.return (State.Continue (exec_fun<span data-count="11093634">c</span> ~return state func))
+    <span data-count="11177341">m</span>atch func with
+    | <span data-count="11114119">W</span>asm func -&gt; Choice.return (State.Continue (exec_fun<span data-count="11114119">c</span> ~return state func))
     | <span data-count="63223">E</span>xtern func -&gt;
       let+ stack = exec_extern_fun<span data-count="63223">c</span> ~state func in
-      <span data-count="62984">l</span>et state = { state with stack } in
-      if return then <span data-count="4">S</span>tate.return state else <span data-count="62980">S</span>tate.Continue state
+      <span data-count="62985">l</span>et state = { state with stack } in
+      if return then <span data-count="4">S</span>tate.return state else <span data-count="62981">S</span>tate.Continue state
 
   let call_ref ~return (state : State.t) _typ_i =
     <span data-count="5023938">l</span>et fun_ref, stack = Stack.pop_as_ref state.stack in
@@ -8717,29 +8717,29 @@ struct
 
   let call_indirect ~env ~return (state : State.t)
     (tbl_i, ((call_type_idx, typ_i) : block_type)) =
-    <span data-count="806832">l</span>et fun_i, stack = Stack.pop_i32 state.stack in
-    <span data-count="806833">l</span>et state = { state with stack } in
+    <span data-count="806834">l</span>et fun_i, stack = Stack.pop_i32 state.stack in
+    <span data-count="806834">l</span>et state = { state with stack } in
     let t = Env.get_table ~env tbl_i in
-    <span data-count="806833">l</span>et _null, ref_kind = Table.typ t in
-    <span data-count="806833">m</span>atch ref_kind with
-    | <span data-count="806826">F</span>unc_ht | <span data-count="7">T</span>ypeUse _ -&gt;
+    <span data-count="806834">l</span>et _null, ref_kind = Table.typ t in
+    <span data-count="806834">m</span>atch ref_kind with
+    | <span data-count="806827">F</span>unc_ht | <span data-count="7">T</span>ypeUse _ -&gt;
       let size = Table.size t in
-      <span data-count="806833">l</span>et&gt;! () =
-        ( I32.(le_<span data-count="806833">u</span> (I32.of_in<span data-count="806834">t</span> size) fun_i)
+      <span data-count="806834">l</span>et&gt;! () =
+        ( I32.(le_<span data-count="806834">u</span> (I32.of_in<span data-count="806834">t</span> size) fun_i)
         , `Undefined_element
         , (* TODO: get instr counter *) None
         , false )
       in
       <span data-count="806804">l</span>et* fun_i = Choice.select_i3<span data-count="806803">2</span> fun_i in
       <span data-count="806808">l</span>et fun_i = Int32.to_int fun_i in
-      <span data-count="806808">l</span>et f_ref = Table.get t fun_i in
-      <span data-count="806807">b</span>egin match Ref.get_func f_ref with
+      <span data-count="806809">l</span>et f_ref = Table.get t fun_i in
+      <span data-count="806809">b</span>egin match Ref.get_func f_ref with
       | <span data-count="1776">N</span>ull -&gt; Choice.trap (`Uninitialized_element fun_i)
       | <span data-count="0">T</span>ype_mismatch -&gt; Choice.trap `Element_type_error
-      | <span data-count="805032">R</span>ef_value func -&gt;
+      | <span data-count="805033">R</span>ef_value func -&gt;
         let func = Env.get_func ~env func in
-        <span data-count="805032">l</span>et func_type = get_func_type func in
-        <span data-count="805032">l</span>et type_matches =
+        <span data-count="805033">l</span>et func_type = get_func_type func in
+        <span data-count="805033">l</span>et type_matches =
           match (call_type_idx, func_type) with
           | <span data-count="801080">S</span>ome expected, (Some got, _) -&gt;
             let func_types = Env.get_types ~env:state.env in
@@ -8749,10 +8749,10 @@ struct
             Binary.is_subtyp<span data-count="801080">e</span> func_types func_type_groups call_types
               call_type_groups ~got ~expected
           | <span data-count="4">S</span>ome _expected, (None, ft) -&gt; Binary.func_type_e<span data-count="4">q</span> ft typ_i
-          | <span data-count="3948">_</span>, _ -&gt; Binary.func_type_e<span data-count="3948">q</span> (sn<span data-count="3948">d</span> func_type) typ_i
+          | <span data-count="3949">_</span>, _ -&gt; Binary.func_type_e<span data-count="3949">q</span> (sn<span data-count="3949">d</span> func_type) typ_i
         in
         if not type_matches then <span data-count="24">C</span>hoice.trap `Indirect_call_type_mismatch
-        else <span data-count="805008">e</span>xec_vfunc ~return state func
+        else <span data-count="805009">e</span>xec_vfunc ~return state func
       end
     | <span data-count="0">_</span> -&gt; Choice.trap `Indirect_call_type_mismatch
 
@@ -8816,10 +8816,10 @@ struct
 
   let exec_simple_instruction ({ stack; locals; env; _ } as state : State.t)
     instr_counter ~uuid : Binary.simple_instruction -&gt; State.t Choice.t =
-    <span data-count="72003717">l</span>et ret stack = <span data-count="51550">C</span>hoice.return { state with stack } in
+    <span data-count="72005046">l</span>et ret stack = <span data-count="51661">C</span>hoice.return { state with stack } in
     function
-    | <span data-count="8761054">I</span>32 i -&gt; exec_i32_instr ~state instr_counter stack i ~uuid
-    | <span data-count="30808759">I</span>64 i -&gt; exec_i64_instr ~state instr_counter stack i ~uuid
+    | <span data-count="8761654">I</span>32 i -&gt; exec_i32_instr ~state instr_counter stack i ~uuid
+    | <span data-count="30808760">I</span>64 i -&gt; exec_i64_instr ~state instr_counter stack i ~uuid
     | <span data-count="125482">F</span>32 i -&gt; exec_f32_instr ~state instr_counter stack i
     | <span data-count="120806">F</span>64 i -&gt; exec_f64_instr ~state instr_counter stack i
     | <span data-count="1977">V</span>128 i -&gt; exec_v128_instr ~state instr_counter stack i
@@ -8844,12 +8844,12 @@ struct
     | <span data-count="772">R</span>ef i -&gt;
       let* stack = exec_ref_inst<span data-count="772">r</span> state i in
       <span data-count="733">r</span>et stack
-    | <span data-count="27091718">L</span>ocal i -&gt;
+    | <span data-count="27092226">L</span>ocal i -&gt;
       let state = exec_local_instr state locals stack i in
-      <span data-count="27091677">C</span>hoice.return state
-    | <span data-count="5027509">G</span>lobal i -&gt;
+      <span data-count="27092211">C</span>hoice.return state
+    | <span data-count="5027620">G</span>lobal i -&gt;
       let state = exec_global_instr state i in
-      <span data-count="5027509">C</span>hoice.return state
+      <span data-count="5027620">C</span>hoice.return state
     | <span data-count="1737">T</span>able i -&gt;
       let* state = exec_table_inst<span data-count="1737">r</span> state instr_counter i in
       <span data-count="1646">C</span>hoice.return state
@@ -8861,14 +8861,14 @@ struct
       let env = exec_data_instr env i in
       <span data-count="717">C</span>hoice.return { state with env }
     | <span data-count="207">N</span>op -&gt; Choice.return state
-    | <span data-count="259">U</span>nreachable -&gt; Choice.trap `Unreachable
-    | <span data-count="14719">D</span>rop -&gt; ret @@ Stack.dro<span data-count="14719">p</span> stack
+    | <span data-count="258">U</span>nreachable -&gt; Choice.trap `Unreachable
+    | <span data-count="14830">D</span>rop -&gt; ret @@ Stack.dro<span data-count="14830">p</span> stack
     | <span data-count="11741">S</span>elect _t -&gt;
       if Parameters.use_ite_for_select then <span data-count="11741">b</span>egin
         let b, stack = Stack.pop_bool stack in
-        <span data-count="11740">l</span>et o2, stack = Stack.pop stack in
-        <span data-count="11740">l</span>et o1, stack = Stack.pop stack in
-        <span data-count="11740">l</span>et* res = Choice.it<span data-count="11741">e</span> b ~if_true:o1 ~if_false:o2 in
+        <span data-count="11741">l</span>et o2, stack = Stack.pop stack in
+        <span data-count="11741">l</span>et o1, stack = Stack.pop stack in
+        <span data-count="11741">l</span>et* res = Choice.it<span data-count="11741">e</span> b ~if_true:o1 ~if_false:o2 in
         <span data-count="11741">r</span>et @@ Stack.pus<span data-count="11741">h</span> stack res
       end
       else <span data-count="0">b</span>egin
@@ -9351,12 +9351,12 @@ struct
 
   let exec_instr ({ raw; uuid; instr_counter; _ } : _ Annotated.t)
     ({ stack; env; _ } as state : State.t) : State.instr_result Choice.t =
-    <span data-count="95976155">l</span>et instr_counter = Atomic.fetch_and_add instr_counter 1 in
-    <span data-count="95976156">L</span>og.info (fun m -&gt; <span data-count="154">m</span> "stack         : [ %a ]" Stack.pp stack);
-    <span data-count="95976047">L</span>og.info (fun m -&gt;
+    <span data-count="95998162">l</span>et instr_counter = Atomic.fetch_and_add instr_counter 1 in
+    <span data-count="95998151">L</span>og.info (fun m -&gt; <span data-count="154">m</span> "stack         : [ %a ]" Stack.pp stack);
+    <span data-count="95998088">L</span>og.info (fun m -&gt;
       <span data-count="154">m</span> "running instr : %a (executed %d times)" (pp_instr ~short:true) raw
         instr_counter );
-    <span data-count="95976025">l</span>et* () =
+    <span data-count="95998085">l</span>et* () =
       match Logs.Src.level Log.main_src with
       | <span data-count="8">S</span>ome Logs.Debug -&gt;
         let+ pc = Choice.get_p<span data-count="8">c</span> () in
@@ -9364,13 +9364,13 @@ struct
           <span data-count="1">L</span>og.debug (fun m -&gt;
             <span data-count="1">m</span> "path condition smt query:@\n @[&lt;v&gt;%a@]" Smtml.Expr.pp_smtml
               (Smtml.Expr.Set.to_lis<span data-count="1">t</span> pc) )
-      | <span data-count="9">N</span>one | <span data-count="95976002">S</span>ome _ -&gt; retur<span data-count="95976054">n</span> ()
+      | <span data-count="9">N</span>one | <span data-count="95998086">S</span>ome _ -&gt; retur<span data-count="95998125">n</span> ()
     in
-    <span data-count="95976108">m</span>atch raw with
-    | <span data-count="72003729">S</span>imple i -&gt;
-      let* state = exec_simple_instructio<span data-count="72003601">n</span> state instr_counter ~uuid i in
-      <span data-count="72002493">C</span>hoice.return (State.Continue state)
-    | <span data-count="1807">R</span>eturn -&gt; Choice.return (State.retur<span data-count="1807">n</span> state)
+    <span data-count="95998172">m</span>atch raw with
+    | <span data-count="72005051">S</span>imple i -&gt;
+      let* state = exec_simple_instructio<span data-count="72005003">n</span> state instr_counter ~uuid i in
+      <span data-count="72003862">C</span>hoice.return (State.Continue state)
+    | <span data-count="1808">R</span>eturn -&gt; Choice.return (State.retur<span data-count="1808">n</span> state)
     | <span data-count="11898798">I</span>f_else (_id, bt, e1, e2) -&gt;
       let* b, stack =
         let instr_counter_true =
@@ -9385,27 +9385,27 @@ struct
       in
       <span data-count="11898956">l</span>et state = { state with stack } in
       exec_block state ~is_loop:false bt (if b then <span data-count="591464">e</span>1 else <span data-count="11307492">e</span>2)
-    | <span data-count="326406">C</span>all i -&gt; begin
+    | <span data-count="346889">C</span>all i -&gt; begin
       let func = Env.get_func ~env i in
-      <span data-count="326405">e</span>xec_vfunc ~return:false state func
+      <span data-count="346890">e</span>xec_vfunc ~return:false state func
       end
     | <span data-count="5001507">R</span>eturn_call i -&gt; begin
       let func = Env.get_func ~env i in
       <span data-count="5001507">e</span>xec_vfunc ~return:true state func
       end
-    | <span data-count="527508">B</span>r i -&gt; State.branch state i
-    | <span data-count="291111">B</span>r_if i -&gt;
+    | <span data-count="527543">B</span>r i -&gt; State.branch state i
+    | <span data-count="291151">B</span>r_if i -&gt;
       let* b, stack =
         let instr_counter_true =
-          Next_instruction.branch state i |&gt; <span data-count="291111">N</span>ext_instruction.with_instr_counter
+          Next_instruction.branch state i |&gt; <span data-count="291151">N</span>ext_instruction.with_instr_counter
         in
-        <span data-count="291111">l</span>et instr_counter_false =
-          Next_instruction.continue state |&gt; <span data-count="291109">N</span>ext_instruction.with_instr_counter
+        <span data-count="291151">l</span>et instr_counter_false =
+          Next_instruction.continue state |&gt; <span data-count="291151">N</span>ext_instruction.with_instr_counter
         in
-        <span data-count="291109">p</span>op_choic<span data-count="291113">e</span> stack ~instr_counter_true ~instr_counter_false
+        <span data-count="291151">p</span>op_choic<span data-count="291151">e</span> stack ~instr_counter_true ~instr_counter_false
       in
-      <span data-count="292122">l</span>et state = { state with stack } in
-      if b then <span data-count="149147">S</span>tate.branch state i else <span data-count="142975">C</span>hoice.return (State.Continue state)
+      <span data-count="292159">l</span>et state = { state with stack } in
+      if b then <span data-count="149160">S</span>tate.branch state i else <span data-count="142999">C</span>hoice.return (State.Continue state)
     | <span data-count="10">B</span>r_on_null i -&gt;
       let instr_counter_true =
         Next_instruction.branch state i |&gt; <span data-count="10">N</span>ext_instruction.with_instr_counter
@@ -9486,8 +9486,8 @@ struct
       <span data-count="83">l</span>et state = { state with stack } in
       if not matches then <span data-count="37">S</span>tate.branch state i
       else <span data-count="46">C</span>hoice.return (State.Continue state)
-    | <span data-count="9153">L</span>oop (_id, bt, e) -&gt; exec_block state ~is_loop:true bt e
-    | <span data-count="84367">B</span>lock (_id, bt, e) -&gt; exec_block state ~is_loop:false bt e
+    | <span data-count="9154">L</span>oop (_id, bt, e) -&gt; exec_block state ~is_loop:true bt e
+    | <span data-count="84479">B</span>lock (_id, bt, e) -&gt; exec_block state ~is_loop:false bt e
     | <span data-count="124">T</span>ry_table (_id, bt, handlers, e) -&gt;
       exec_block ~handlers state ~is_loop:false bt e
     | <span data-count="93">T</span>hrow tag -&gt; (
@@ -9504,19 +9504,19 @@ struct
         | <span data-count="8">S</span>ome next -&gt; next
         | <span data-count="7">N</span>one -&gt; Choice.trap `Uncaught_exception )
       | <span data-count="0">_</span> -&gt; Choice.trap `Null_exception_reference )
-    | <span data-count="574">B</span>r_table (inds, i) -&gt;
+    | <span data-count="599">B</span>r_table (inds, i) -&gt;
       let target, stack = Stack.pop_i32 stack in
-      <span data-count="574">l</span>et&gt; out = I32.(le_<span data-count="574">u</span> (I32.of_in<span data-count="574">t</span> (Array.lengt<span data-count="574">h</span> inds)) target) in
-      <span data-count="606">l</span>et* target =
-        if out then <span data-count="300">r</span>etur<span data-count="300">n</span> i
+      <span data-count="599">l</span>et&gt; out = I32.(le_<span data-count="599">u</span> (I32.of_in<span data-count="599">t</span> (Array.lengt<span data-count="599">h</span> inds)) target) in
+      <span data-count="633">l</span>et* target =
+        if out then <span data-count="320">r</span>etur<span data-count="320">n</span> i
         else
-          <span data-count="306">l</span>et+ target = Choice.select_i3<span data-count="306">2</span> target in
-          <span data-count="905">l</span>et target = Int32.to_int target in
-          <span data-count="905">i</span>nds.(target)
+          <span data-count="313">l</span>et+ target = Choice.select_i3<span data-count="313">2</span> target in
+          <span data-count="1019">l</span>et target = Int32.to_int target in
+          <span data-count="1019">i</span>nds.(target)
       in
-      <span data-count="1205">l</span>et state = { state with stack } in
+      <span data-count="1339">l</span>et state = { state with stack } in
       State.branch state target
-    | <span data-count="95174">C</span>all_indirect (tbl_i, typ_i) -&gt;
+    | <span data-count="95176">C</span>all_indirect (tbl_i, typ_i) -&gt;
       call_indirect ~env ~return:false state (tbl_i, typ_i)
     | <span data-count="711658">R</span>eturn_call_indirect (tbl_i, typ_i) -&gt;
       call_indirect ~env ~return:true state (tbl_i, typ_i)
@@ -9524,22 +9524,22 @@ struct
     | <span data-count="5001500">R</span>eturn_call_ref typ_i -&gt; call_ref ~return:true state typ_i
 
   let rec loop ~heartbeat (state : State.t) : (Env.t * Value.t list) Choice.t =
-    <span data-count="97080703">l</span>et* () =
-      match heartbeat with <span data-count="97049065">N</span>one -&gt; Choice.retur<span data-count="97049107">n</span> () | <span data-count="31639">S</span>ome f -&gt; <span data-count="31639">f</span> ()
+    <span data-count="97103197">l</span>et* () =
+      match heartbeat with <span data-count="97051007">N</span>one -&gt; Choice.retur<span data-count="97050993">n</span> () | <span data-count="52119">S</span>ome f -&gt; <span data-count="52119">f</span> ()
     in
-    <span data-count="97080654">m</span>atch state.pc.raw with
-    | <span data-count="95976132">i</span>nstr :: pc -&gt; begin
+    <span data-count="97103206">m</span>atch state.pc.raw with
+    | <span data-count="95998154">i</span>nstr :: pc -&gt; begin
       let pc = Annotated.dummy pc in
-      <span data-count="95975945">l</span>et* state = exec_inst<span data-count="95976071">r</span> instr { state with pc } in
-      <span data-count="95974616">m</span>atch state with
-      | <span data-count="95973946">S</span>tate.Continue state -&gt; loop ~heartbeat state
+      <span data-count="95998119">l</span>et* state = exec_inst<span data-count="95998135">r</span> instr { state with pc } in
+      <span data-count="95996788">m</span>atch state with
+      | <span data-count="95996112">S</span>tate.Continue state -&gt; loop ~heartbeat state
       | <span data-count="670">S</span>tate.Return (state, res) -&gt; Choice.return (state.env, res)
       end
-    | <span data-count="1104612">[</span>] -&gt; (
-      let* next_state = State.end_bloc<span data-count="1104612">k</span> state in
-      <span data-count="1104613">m</span>atch next_state with
-      | <span data-count="1053825">S</span>tate.Continue state -&gt; loop ~heartbeat state
-      | <span data-count="50788">S</span>tate.Return (state, res) -&gt; Choice.return (state.env, res) )
+    | <span data-count="1105075">[</span>] -&gt; (
+      let* next_state = State.end_bloc<span data-count="1105077">k</span> state in
+      <span data-count="1105075">m</span>atch next_state with
+      | <span data-count="1054176">S</span>tate.Continue state -&gt; loop ~heartbeat state
+      | <span data-count="50899">S</span>tate.Return (state, res) -&gt; Choice.return (state.env, res) )
 
   let exec_expr ~heartbeat env locals stack expr bt :
     (Env.t * Value.t list) Choice.t =
@@ -9567,31 +9567,31 @@ struct
       <span data-count="7">l</span>et after_time =
         let start_time = Unix.gettimeofday () in
         <span data-count="7">f</span>un timeout_s -&gt;
-          <span data-count="20">F</span>loat.compar<span data-count="20">e</span> (Unix.gettimeofda<span data-count="20">y</span> () -. start_time) timeout_s &gt; 0
+          <span data-count="40">F</span>loat.compar<span data-count="40">e</span> (Unix.gettimeofda<span data-count="40">y</span> () -. start_time) timeout_s &gt; 0
       in
       Some
         (fun () -&gt;
-          <span data-count="31639">l</span>et fuel_left = Atomic.fetch_and_add fuel (-1) in
+          <span data-count="52119">l</span>et fuel_left = Atomic.fetch_and_add fuel (-1) in
           (* If we only use [timeout_instr], we want to stop all as
               soon as [fuel_left &lt;= 0]. But if we only use [timeout],
               we don't want to run into the slow path below on each
               instruction after [fuel_left] becomes negative. We avoid
               this repeated slow path by bumping [fuel] to [max_int]
               again in this case. *)
-          <span data-count="31639">i</span>f fuel_left mod 1024 = <span data-count="33">0</span> || fuel_left &lt; <span data-count="0">0</span> then <span data-count="33">b</span>egin
+          <span data-count="52119">i</span>f fuel_left mod 1024 = <span data-count="53">0</span> || fuel_left &lt; <span data-count="0">0</span> then <span data-count="53">b</span>egin
             let stop =
               match (Parameters.timeout, Parameters.timeout_instr) with
               | None, None -&gt; assert false
               | <span data-count="13">N</span>one, Some _instr -&gt; fuel_left &lt;= 0
               | <span data-count="0">S</span>ome s, Some _instr -&gt; after_tim<span data-count="0">e</span> <span data-count="0">s</span> || fuel_left &lt;= <span data-count="0">0</span>
-              | <span data-count="20">S</span>ome s, None -&gt;
+              | <span data-count="40">S</span>ome s, None -&gt;
                 let stop = after_time s in
-                <span data-count="20">i</span>f (not stop) &amp;&amp; <span data-count="19">f</span>uel_left &lt; 0 then <span data-count="0">A</span>tomic.se<span data-count="0">t</span> fuel max_int;
-                <span data-count="20">s</span>top
+                <span data-count="40">i</span>f (not stop) &amp;&amp; <span data-count="39">f</span>uel_left &lt; 0 then <span data-count="0">A</span>tomic.se<span data-count="0">t</span> fuel max_int;
+                <span data-count="40">s</span>top
             in
-            if stop then <span data-count="6">C</span>hoice.trap `Timeout else <span data-count="27">C</span>hoice.return ()
+            if stop then <span data-count="6">C</span>hoice.trap `Timeout else <span data-count="47">C</span>hoice.return ()
           end
-          else <span data-count="31606">C</span>hoice.return () )
+          else <span data-count="52066">C</span>hoice.return () )
 
   let modul ~(env : Env.t) ~(modul : Env.modul) : Env.t Choice.t =
     <span data-count="2913">l</span>et init_code = Env.get_initialization_code ~modul ~env in
@@ -9604,7 +9604,7 @@ struct
             (Annotated.dumm<span data-count="2913">y</span> init_code)
             None
         in
-        <span data-count="4282">e</span>nv
+        <span data-count="4393">e</span>nv
       end
     with <span data-count="0">S</span>tack_overflow -&gt; Choice.trap `Call_stack_exhausted
 

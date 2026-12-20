@@ -551,10 +551,10 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
   let domains =
     (* Decides what to push in the bug stack and close the scheduler if needed. *)
     let at_bug (bug : [ `Trap of Bug.trap | `Assertion of Bug.assertion ]) =
-      <span data-count="266">l</span>et should_be_added =
+      <span data-count="265">l</span>et should_be_added =
         match fail_mode with
         | <span data-count="258">S</span>ymbolic_parameters.Both -&gt; true
-        | <span data-count="6">A</span>ssertion_only -&gt; Bug.is_assertio<span data-count="6">n</span> bug
+        | <span data-count="5">A</span>ssertion_only -&gt; Bug.is_assertio<span data-count="5">n</span> bug
         | <span data-count="2">T</span>rap_only -&gt; Bug.is_tra<span data-count="2">p</span> bug
       in
       if should_be_added then <span data-count="262">b</span>egin
@@ -567,30 +567,30 @@ let run ~exploration_strategy ~workers ~no_worker_isolation ~no_stop_at_failure
 
     (* Handles final values from the monad and reschedule them if needed. *)
     let rec at_schedulable (t : _ Symex.Monad.schedulable) write_back =
-      <span data-count="56332">m</span>atch t with
-      | <span data-count="1898">O</span>k _ | <span data-count="12413">E</span>rror `Prune -&gt; Atomic.incr path_count
-      | Error ((<span data-count="78">`</span>Assertion _ | <span data-count="191">`</span>Trap _) as bug) -&gt; begin
+      <span data-count="56686">m</span>atch t with
+      | <span data-count="2009">O</span>k _ | <span data-count="12419">E</span>rror `Prune -&gt; Atomic.incr path_count
+      | Error ((<span data-count="78">`</span>Assertion _ | <span data-count="190">`</span>Trap _) as bug) -&gt; begin
         Atomic.incr path_count;
-        <span data-count="269">m</span>atch bug with
+        <span data-count="268">m</span>atch bug with
         | <span data-count="3">`</span>Trap { Bug.err = `Timeout; _ } -&gt;
           Atomic.set timed_out true;
           <span data-count="3">S</span>cheduler.close sched
-        | <span data-count="266">_</span> -&gt; at_bug bug
+        | <span data-count="265">_</span> -&gt; at_bug bug
         end
-      | <span data-count="27567">Y</span>ield (prio, f) -&gt; write_back (prio, f)
-      | <span data-count="14185">C</span>hoice (m1, m2) -&gt;
+      | <span data-count="27689">Y</span>ield (prio, f) -&gt; write_back (prio, f)
+      | <span data-count="14301">C</span>hoice (m1, m2) -&gt;
         at_schedulable m1 write_back;
-        <span data-count="14185">a</span>t_schedulable m2 write_back
+        <span data-count="14301">a</span>t_schedulable m2 write_back
     in
 
     let run_worker () =
       <span data-count="861">F</span>un.protect
-        ~finally:(fun () -&gt; <span data-count="861">B</span>ugs.end_pledge bug_stack)
+        ~finally:(fun () -&gt; <span data-count="859">B</span>ugs.end_pledge bug_stack)
         (fun () -&gt;
           <span data-count="861">t</span>ry
             (* Pull work from the queue as long as it's possible *)
-            Scheduler.work_whil<span data-count="861">e</span>
-              (fun f write_back -&gt; <span data-count="27962">a</span>t_schedulable (<span data-count="27962">f</span> ()) write_back)
+            Scheduler.work_whil<span data-count="859">e</span>
+              (fun f write_back -&gt; <span data-count="28086">a</span>t_schedulable (<span data-count="28084">f</span> ()) write_back)
               sched
           with
           | <span data-count="0">Z</span>3.Error _ when Solver.was_interrupte<span data-count="0">d</span> () -&gt;
