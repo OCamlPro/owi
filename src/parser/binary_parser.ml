@@ -664,16 +664,16 @@ let read_FD input =
   | 0xDB -> Ok (I64x2 Ge_s, input)
   | i -> parse_fail "illegal opcode (read_FD) 0x%02X" i
 
-let block_type_of_sub_type st =
+let block_type_of_type_idx types idx =
   (* TODO: this is a ugly hack, it is necessary for now and should be removed at some point... *)
-  match st with
-  | { final = true; ids = []; ct = Def_func_t (pt, rt) } -> (None, (pt, rt))
-  | _ -> Fmt.failwith "block_type_of_sub_type: not a function type"
+  match types.(idx) with
+  | { final = true; ids = []; ct = Def_func_t (pt, rt) } -> (Some idx, (pt, rt))
+  | _ -> Fmt.failwith "block_type_of_type_idx: not a function type"
 
 let read_block_type types input =
   match read_S33 input with
   | Ok (i, input) when Int64.le 0L i ->
-    let block_type = block_type_of_sub_type types.(Int64.to_int i) in
+    let block_type = block_type_of_type_idx types (Int64.to_int i) in
     Ok (block_type, input)
   | Error _ | Ok _ ->
     begin match read_byte ~msg:"read_block_type" input with
@@ -759,21 +759,21 @@ let rec read_instr types input =
   | '\x11' ->
     let* typeidx, input = read_indice input in
     let+ tableidx, input = read_indice input in
-    (Call_indirect (tableidx, block_type_of_sub_type types.(typeidx)), input)
+    (Call_indirect (tableidx, block_type_of_type_idx types typeidx), input)
   | '\x12' ->
     let+ funcidx, input = read_indice input in
     (Return_call funcidx, input)
   | '\x13' ->
     let* typeidx, input = read_indice input in
     let+ tableidx, input = read_indice input in
-    ( Return_call_indirect (tableidx, block_type_of_sub_type types.(typeidx))
+    ( Return_call_indirect (tableidx, block_type_of_type_idx types typeidx)
     , input )
   | '\x14' ->
     let+ funcidx, input = read_indice input in
     (Call_ref funcidx, input)
   | '\x15' ->
     let+ typeidx, input = read_indice input in
-    (Return_call_ref (block_type_of_sub_type types.(typeidx)), input)
+    (Return_call_ref (block_type_of_type_idx types typeidx), input)
   | '\x1A' -> Ok (Simple Drop, input)
   | '\x1B' -> Ok (Simple (Select None), input)
   | '\x1C' ->
@@ -1657,7 +1657,7 @@ let sections_iterate (input : Input.t) =
       List.map2
         (fun typeidx (locals, body) ->
           Origin.Local
-            { Func.type_f = block_type_of_sub_type types.(typeidx)
+            { Func.type_f = block_type_of_type_idx types typeidx
             ; locals
             ; body
             ; id = None
@@ -1668,7 +1668,7 @@ let sections_iterate (input : Input.t) =
       List.filter_map
         (function
           | modul_name, name, Func idx ->
-            let typ = block_type_of_sub_type types.(idx) in
+            let typ = block_type_of_type_idx types idx in
             Option.some
             @@ Origin.imported ~modul_name ~name ~assigned_name:None ~typ
           | _not_a_function_import -> None )
@@ -1707,14 +1707,14 @@ let sections_iterate (input : Input.t) =
       List.map
         (fun typeidx ->
           Origin.Local
-            { Tag.typ = block_type_of_sub_type types.(typeidx); id = None } )
+            { Tag.typ = block_type_of_type_idx types typeidx; id = None } )
         tag_section
     in
     let imported =
       List.filter_map
         (function
           | modul_name, name, Tag idx ->
-            let typ = block_type_of_sub_type types.(idx) in
+            let typ = block_type_of_type_idx types idx in
             Option.some
             @@ Origin.imported ~modul_name ~name ~assigned_name:None ~typ
           | _ -> None )
