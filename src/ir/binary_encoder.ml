@@ -1005,10 +1005,15 @@ let rec write_instr buf instr =
     Buffer.add_char buf '\x11';
     write_block_type_idx buf bt;
     write_indice buf idx
-  | Return_call _ -> raise @@ Failure "TODO: Return_call _ "
-  | Return_call_indirect _ -> raise @@ Failure "TODO: Return_call_indirect _ "
-  | Return_call_ref _ -> raise @@ Failure "TODO: Return_call_ref _ "
-  | Call_ref _ -> raise @@ Failure "TODO: call_ref"
+  | Return_call idx -> write_char_indice buf '\x12' idx
+  | Return_call_indirect (idx, bt) ->
+    Buffer.add_char buf '\x13';
+    write_block_type_idx buf bt;
+    write_indice buf idx
+  | Call_ref idx -> write_char_indice buf '\x14' idx
+  | Return_call_ref bt ->
+    Buffer.add_char buf '\x15';
+    write_block_type_idx buf bt
   | Try_table (_str, bt, catches, expr) ->
     Buffer.add_char buf '\x1F';
     write_block_type buf bt;
@@ -1199,7 +1204,7 @@ let encode_comp_type buf ct =
     encode_field_type buf ft
   | Def_struct_t ftl ->
     Buffer.add_char buf '\x5F';
-    List.iter (fun (_, ft) -> encode_field_type buf ft) ftl
+    encode_vector_list buf ftl (fun buf (_, ft) -> encode_field_type buf ft)
   | Def_func_t (pt, rt) ->
     Buffer.add_char buf '\x60';
     write_paramtype buf pt;
@@ -1210,7 +1215,7 @@ let encode_sub_type buf st =
   | { final = true; ids = []; ct } -> encode_comp_type buf ct
   | { final; ids; ct } ->
     Buffer.add_char buf (if final then '\x4F' else '\x50');
-    List.iter (write_indice buf) ids;
+    encode_vector_list buf ids write_indice;
     encode_comp_type buf ct
 
 (* type: section 1 *)
@@ -1220,7 +1225,7 @@ let encode_type_defs buf types =
     | Typedef.SimpleType (_, st) -> encode_sub_type buf st
     | Typedef.RecType stl ->
       Buffer.add_char buf '\x4E';
-      List.iter (fun (_, st) -> encode_sub_type buf st) stl )
+      encode_vector_list buf stl (fun buf (_, st) -> encode_sub_type buf st) )
 
 (* import: section 2 *)
 let encode_imports buf (funcs, tables, memories, globals, tags) =
