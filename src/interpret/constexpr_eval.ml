@@ -43,7 +43,7 @@ module Make (Value : Value_intf.T) :
       let t = Binary.abstract_heap_type get_const_type t in
       Stack.push_ref stack (Value.Ref.null t)
     | Ref (Func id) ->
-      let value = Value.Ref (Value.Ref.func id) in
+      let value = Value.Ref (Value.Ref.func (Value.I32.of_int id)) in
       Stack.push stack value
     | Global (Get id) ->
       let g = get_const_global id in
@@ -184,8 +184,8 @@ module Abstract :
     | V128 (Const v) -> Stack.push_v128 stack (Value.V128.of_concrete ctx v)
     | Ref (Null t) -> Stack.push_ref stack (Value.Ref.null t)
     | Ref (Func id) ->
-      let enum = Abstract_domain.Enum_Forward.enum_const ~case:id ctx in
-      let value = Value.Ref (Func (Some enum)) in
+      let i = Abstract_i32.of_int32 ctx (Int32.of_int id) in
+      let value = Value.Ref (Func (Some i)) in
       Stack.push stack value
     | Global (Get id) ->
       let g = get_const_global id in

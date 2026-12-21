@@ -22,7 +22,7 @@ let cmd ~debug_trace ~entry_point ~source_file ~unsafe =
   Option.iter Abstract_trace.enable debug_trace;
   try
     let state = Abstract_interpreter_control_flow.modul ~env ~modul in
-    Abstract_checker.check_module ~env ~modul state.invariant;
+    Abstract_checker.check_module ~env ~modul state.abs_state.invariant;
     Abstract_trace.flush_pending ()
   with Abstract_interpreter_control_flow.RecursiveFunctionCall ->
     Log.err (fun m -> m "Too many recursive calls")

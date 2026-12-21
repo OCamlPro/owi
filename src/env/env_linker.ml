@@ -20,8 +20,6 @@ module Make
           type t
         end
 
-        type fun_id
-
         type i32
 
         module Array : Array_intf.T
@@ -30,7 +28,7 @@ module Make
 
         type 'value t =
           | Extern of Extern.t option
-          | Func of fun_id option
+          | Func of i32 option
           | NullExn
           | NullRef
           | Exn of int * 'value list

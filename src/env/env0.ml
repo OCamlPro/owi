@@ -358,6 +358,10 @@ let get_func ~env id =
   | Some v -> v
   | None -> assert false
 
+let get_max_func_id env =
+  let i_next = Allocator.next_key env.functions in
+  i_next - 1
+
 let get_tag ~env id =
   match Allocator.find_opt id env.tags with Some v -> v | None -> assert false
 

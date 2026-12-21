@@ -1647,26 +1647,31 @@ struct
     | Extern func -> (None, Extern_func.to_func_type func)
 
   let ref_matches_ref_type ~env (r : Value.t Ref.t) ((nullable, ht) : ref_type)
-    : bool =
+    : bool Choice.t =
     let is_null = match nullable with Null -> true | No_null -> false in
     match r with
-    | Ref.Func None when is_null -> (
-      match ht with Func_ht | NoFunc_ht | TypeUse _ -> true | _ -> false )
-    | Ref.Extern None when is_null -> (
-      match ht with Extern_ht | NoExtern_ht -> true | _ -> false )
-    | Ref.NullRef when is_null -> (
+    | Ref.Func None when is_null ->
+      Choice.return
+        (match ht with Func_ht | NoFunc_ht | TypeUse _ -> true | _ -> false)
+    | Ref.Extern None when is_null ->
+      Choice.return
+        (match ht with Extern_ht | NoExtern_ht -> true | _ -> false)
+    | Ref.NullRef when is_null ->
+      Choice.return
+        ( match ht with
+        | Any_ht | None_ht | Eq_ht | I31_ht | Struct_ht | Array_ht | TypeUse _
+          ->
+          true
+        | _ -> false )
+    | Ref.NullExn when is_null ->
+      Choice.return (match ht with Exn_ht | NoExn_ht -> true | _ -> false)
+    | Ref.Exn _ -> Choice.return (match ht with Exn_ht -> true | _ -> false)
+    | Ref.Func (Some fun_i) -> (
       match ht with
-      | Any_ht | None_ht | Eq_ht | I31_ht | Struct_ht | Array_ht | TypeUse _ ->
-        true
-      | _ -> false )
-    | Ref.NullExn when is_null -> (
-      match ht with Exn_ht | NoExn_ht -> true | _ -> false )
-    | Ref.Exn _ -> ( match ht with Exn_ht -> true | _ -> false )
-    | Ref.Func (Some fun_id) -> (
-      match ht with
-      | Func_ht -> true
+      | Func_ht -> Choice.return true
       | TypeUse expected -> (
-        let func = Env.get_func ~env (Ref.int_of_fun_id fun_id) in
+        let+ fun_i = select_i32 fun_i in
+        let func = Env.get_func ~env (Int32.to_int fun_i) in
         let func_type = get_func_type func in
         match func_type with
         | Some got, _ ->
@@ -1674,47 +1679,58 @@ struct
           let type_groups = Env.get_type_groups ~env in
           Binary.is_subtype types type_groups types type_groups ~expected ~got
         | None, _ -> false )
-      | _ -> false )
-    | Ref.Extern (Some _) -> ( match ht with Extern_ht -> true | _ -> false )
-    | Ref.I31 _ -> (
-      match ht with I31_ht | Eq_ht | Any_ht -> true | _ -> false )
-    | Ref.NullI31 when is_null -> (
-      match ht with
-      | I31_ht | Eq_ht | Any_ht | None_ht | Struct_ht | Array_ht | TypeUse _ ->
-        true
-      | _ -> false )
-    | Ref.Struct s -> (
-      match ht with
-      | Struct_ht | Eq_ht | Any_ht -> true
-      | TypeUse expected -> (
-        match Ref.Struct.get_type s with
-        | None -> false
-        | Some got ->
-          let types = Env.get_types ~env in
-          let type_groups = Env.get_type_groups ~env in
-          Binary.is_subtype types type_groups types type_groups ~expected ~got )
-      | _ -> false )
-    | Ref.Array a -> (
-      match ht with
-      | Array_ht | Eq_ht | Any_ht -> true
-      | TypeUse expected -> (
-        match Ref.Array.get_type a with
-        | None -> false
-        | Some got ->
-          let types = Env.get_types ~env in
-          let type_groups = Env.get_type_groups ~env in
-          Binary.is_subtype types type_groups types type_groups ~expected ~got )
-      | _ -> false )
-    | Ref.ExternAsAny None when is_null -> (
-      match ht with
-      | Any_ht | None_ht | Eq_ht | I31_ht | Struct_ht | Array_ht | TypeUse _ ->
-        true
-      | _ -> false )
-    | Ref.ExternAsAny (Some _) -> (
-      match ht with Any_ht -> true | _ -> false )
-    | Ref.AnyAsExtern _ -> ( match ht with Extern_ht -> true | _ -> false )
+      | _ -> Choice.return false )
+    | Ref.Extern (Some _) ->
+      Choice.return (match ht with Extern_ht -> true | _ -> false)
+    | Ref.I31 _ ->
+      Choice.return
+        (match ht with I31_ht | Eq_ht | Any_ht -> true | _ -> false)
+    | Ref.NullI31 when is_null ->
+      Choice.return
+        ( match ht with
+        | I31_ht | Eq_ht | Any_ht | None_ht | Struct_ht | Array_ht | TypeUse _
+          ->
+          true
+        | _ -> false )
+    | Ref.Struct s ->
+      Choice.return
+        ( match ht with
+        | Struct_ht | Eq_ht | Any_ht -> true
+        | TypeUse expected -> (
+          match Ref.Struct.get_type s with
+          | None -> false
+          | Some got ->
+            let types = Env.get_types ~env in
+            let type_groups = Env.get_type_groups ~env in
+            Binary.is_subtype types type_groups types type_groups ~expected ~got
+          )
+        | _ -> false )
+    | Ref.Array a ->
+      Choice.return
+        ( match ht with
+        | Array_ht | Eq_ht | Any_ht -> true
+        | TypeUse expected -> (
+          match Ref.Array.get_type a with
+          | None -> false
+          | Some got ->
+            let types = Env.get_types ~env in
+            let type_groups = Env.get_type_groups ~env in
+            Binary.is_subtype types type_groups types type_groups ~expected ~got
+          )
+        | _ -> false )
+    | Ref.ExternAsAny None when is_null ->
+      Choice.return
+        ( match ht with
+        | Any_ht | None_ht | Eq_ht | I31_ht | Struct_ht | Array_ht | TypeUse _
+          ->
+          true
+        | _ -> false )
+    | Ref.ExternAsAny (Some _) ->
+      Choice.return (match ht with Any_ht -> true | _ -> false)
+    | Ref.AnyAsExtern _ ->
+      Choice.return (match ht with Extern_ht -> true | _ -> false)
     | Func None | Extern None | NullExn | NullRef | NullI31 | ExternAsAny _ ->
-      false
+      Choice.return false
 
   let exec_ref_instr ({ stack; env; _ } : State.t) : Binary.ref_instr -> _ =
     function
@@ -1731,15 +1747,16 @@ struct
       if Ref.is_null r then Choice.trap (`Msg "null reference")
       else Stack.push_ref stack r |> Choice.return
     (* TODO: restrict to non_null refs *)
-    | Func i -> Stack.push_ref stack (Ref.func i) |> Choice.return
+    | Func i -> Stack.push_ref stack (Ref.func (I32.of_int i)) |> Choice.return
     | Test rt ->
       let r, stack = Stack.pop_as_ref stack in
-      let b = ref_matches_ref_type ~env r rt |> Boolean.of_bool in
-      Stack.push_bool stack b |> Choice.return
+      let+ b = ref_matches_ref_type ~env r rt in
+      let b = Boolean.of_bool b in
+      Stack.push_bool stack b
     | Cast rt ->
       let r, stack = Stack.pop_as_ref stack in
-      if ref_matches_ref_type ~env r rt then
-        Stack.push_ref stack r |> Choice.return
+      let* b = ref_matches_ref_type ~env r rt in
+      if b then Stack.push_ref stack r |> Choice.return
       else Choice.trap `Cast_failure
     | Eq ->
       let r2, stack = Stack.pop_as_ref stack in
@@ -2225,8 +2242,9 @@ struct
     match Ref.get_func fun_ref with
     | Null -> Choice.trap `Null_function_reference
     | Type_mismatch -> Choice.trap `Element_type_error
-    | Ref_value fun_id ->
-      let func = Env.get_func ~env:state.env (Ref.int_of_fun_id fun_id) in
+    | Ref_value fun_i ->
+      let* fun_i = select_i32 fun_i in
+      let func = Env.get_func ~env:state.env (Int32.to_int fun_i) in
       exec_vfunc ~return state func
 
   let call_indirect ~env ~return (state : State.t)
@@ -2250,8 +2268,9 @@ struct
       begin match Ref.get_func f_ref with
       | Null -> Choice.trap (`Uninitialized_element fun_i)
       | Type_mismatch -> Choice.trap `Element_type_error
-      | Ref_value fun_id ->
-        let func = Env.get_func ~env (Ref.int_of_fun_id fun_id) in
+      | Ref_value fun_i ->
+        let* fun_i = select_i32 fun_i in
+        let func = Env.get_func ~env (Int32.to_int fun_i) in
         let func_type = get_func_type func in
         let type_matches =
           match (call_type_idx, func_type) with
@@ -2969,7 +2988,8 @@ struct
         Next_instruction.continue state |> Next_instruction.with_instr_counter
       in
       let r, stack = Stack.pop_as_ref stack in
-      let matches = ref_matches_ref_type ~env r rt2 |> Boolean.of_bool in
+      let* matches = ref_matches_ref_type ~env r rt2  in
+      let matches =  Boolean.of_bool matches in
       let* matches, stack =
         let* matches =
           select matches ~instr_counter_false ~instr_counter_true
@@ -2989,7 +3009,8 @@ struct
         Next_instruction.branch state i |> Next_instruction.with_instr_counter
       in
       let r, stack = Stack.pop_as_ref stack in
-      let matches = ref_matches_ref_type ~env r rt2 |> Boolean.of_bool in
+      let* matches = ref_matches_ref_type ~env r rt2  in
+      let matches = Boolean.of_bool matches in
       let* matches, stack =
         let* matches =
           select matches ~instr_counter_true ~instr_counter_false

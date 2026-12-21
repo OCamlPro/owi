@@ -81,8 +81,6 @@ module Ref : sig
 
   type i32 = Abstract_ref.i32
 
-  type fun_id = Abstract_domain.enum
-
   type 'a get_ref =
     | Null
     | Ref_value of 'a
@@ -90,7 +88,7 @@ module Ref : sig
 
   type 'value t = 'value Abstract_ref.t =
     | Extern of Extern.t option
-    | Func of fun_id option
+    | Func of i32 option
     | NullExn
     | NullRef
     | Exn of int * 'value list
@@ -103,9 +101,9 @@ module Ref : sig
 
   val null : Binary.heap_type -> 'value t
 
-  val func : fun_id -> 'value t
+  val func : int -> 'value t
 
-  val get_func : 'value t -> fun_id get_ref
+  val get_func : 'value t -> i32 get_ref
 end
 
 val pp : t Fmt.t

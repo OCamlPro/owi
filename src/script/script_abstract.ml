@@ -49,12 +49,8 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     let* modul, env =
       Compile.Wasm.Text.until_abstract_link env ~unsafe ~name:None m
     in
-    let _state = I.modul ~env ~modul in
-    Abstract_trace.trace_wast_cmd Block_end cmd;
-    (* TODO: set context in env? Or isn't it necessary as it's supposed to be mutable? *)
-    Ok env
     let state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     Ok state.env
   | Quoted_module (false, modul) ->
     Log.info (fun m -> m "*** quoted module");
@@ -64,7 +60,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
       Compile.Wasm.Text.until_abstract_link env ~unsafe ~name:None modul
     in
     let state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     Ok state.env
   | Binary_module (false, id, modul) ->
     Log.info (fun m -> m "*** binary module");
@@ -75,7 +71,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
       Compile.Wasm.Binary.until_abstract_link env ~unsafe ~name:None modul
     in
     let state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     Ok state.env
   | Assert (Assert_malformed_binary (modul, expected)) ->
     Log.info (fun m -> m "*** assert_malformed_binary");
@@ -188,9 +184,9 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     Abstract_trace.trace_wast_cmd Step cmd;
     Ok env
   | Action action ->
-    Abstract_trace.record_wast_cmd Block_start cmd;
+    Abstract_trace.trace_wast_cmd Block_start cmd;
     let* state = do_action env action in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     Ok state.env
 
 let run ~no_exhaustion script =

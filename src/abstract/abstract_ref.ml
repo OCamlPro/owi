@@ -54,13 +54,11 @@ module Struct = struct
   let phys_equal _a1 _a2 = assert false
 end
 
-type i32
-
-type fun_id = Abstract_domain.enum
+type i32 = Abstract_i32.t
 
 type 'value t =
   | Extern of Extern.t option
-  | Func of fun_id option
+  | Func of i32 option
   | NullExn
   | NullRef
   | Exn of int * 'value list
@@ -85,7 +83,9 @@ let null = function
   | Any_ht | None_ht | Exn_ht | NoExn_ht -> assert false
   | Eq_ht | I31_ht | Struct_ht | Array_ht -> assert false
 
-let func (f : Abstract_domain.enum) = Func (Some f)
+let func (_f : int) =
+  assert false
+  (* Func (Some f) *)
 
 let extern (type x) (t : x Type.Id.t) (v : x) : _ t = Extern (Some (E (t, v)))
 
@@ -96,7 +96,7 @@ let is_null = function
   | Exn _ | I31 _ | Array _ | Struct _ | ExternAsAny _ | AnyAsExtern _ ->
     false
 
-let get_func (r : _ t) : Abstract_domain.Enum.t get_ref =
+let get_func (r : 'value t) : i32 get_ref =
   match r with
   | Func (Some f) -> Ref_value f
   | Func None -> Null

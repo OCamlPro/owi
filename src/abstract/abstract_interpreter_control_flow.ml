@@ -291,7 +291,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
           let abs_state = { abs_state with stack } in
           Some { state with abs_state }
       in
-      Trace.record_wasm_step Step res instr;
+      Trace.trace_wasm_step Step res instr;
       res
     end
 
@@ -335,7 +335,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       { abs_state with stack = []; func_rt = result_type; locals; call_stack }
     in
     let fn_state : State.t = { abs_state = fn_abs_state; env = state.env } in
-    Trace.record_wasm_step Block_start (Some fn_state) instr;
+    Trace.trace_wasm_step Block_start (Some fn_state) instr;
     let fn_end_state, jt = eval_expr fn_state func.body in
     Trace.trace_wasm_step Block_end fn_end_state instr;
     (* The stack given to the function is empty so the returned stack should only contain the results *)
@@ -381,13 +381,21 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
         (* TODO : alarm *)
         Log.warn (fun m -> m "call_ref with type mismatch");
         None
-      | Ref_value fun_id ->
-        let lattice = Abstract_domain.Query.enum state.abs_state.ctx fun_id in
-        Abstract_domain.Query.Enum_Lattice.fold_on_cases lattice None
-          (fun enum_case acc_state ->
-          let func = Env.get_func ~env:state.env enum_case in
-          let next_state = eval_vfunc state func enum_case instr in
-          join_opt next_state acc_state )
+      | Ref_value fun_i ->
+        let size = Units.In_bits.s32 in
+        let lattice =
+          Abstract_domain.Query.binary ~size state.abs_state.ctx
+            (Abstract_i32.to_binary fun_i)
+        in
+        Abstract_domain.Query.Binary_Lattice.fold_crop_unsigned ~size lattice
+          ~inf:Z.zero
+          ~sup:(Z.of_int (Env.get_max_func_id state.env))
+          None
+          (fun case acc_state ->
+            let i = Z.to_int case in
+            let func = Env.get_func ~env:state.env i in
+            let next_state = eval_vfunc state func i instr in
+            join_opt next_state acc_state )
     end
 
   and call_indirect ~(env : Env.t) (state : State.t) instr
@@ -398,7 +406,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     let _null, ref_kind = Table.typ t in
     match ref_kind with
     | Func_ht | TypeUse _ ->
-      let size = Table.size t |> Z.of_int in
+      let size = Table.size t - 1 |> Z.of_int in
       let query =
         Abstract_domain.Query.binary ~size:Value.Size.b32 state.abs_state.ctx
           (Abstract_i32.to_binary fun_i)
@@ -424,18 +432,20 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
           | Type_mismatch ->
             Log.err (fun m -> m "Type mismatch on call indirect");
             None :: acc
-          | Ref_value fun_ref ->
-            let enum_query =
-              Abstract_domain.Query.enum state.abs_state.ctx fun_ref
+          | Ref_value fun_i ->
+            let size = Units.In_bits.s32 in
+            let query =
+              Abstract_domain.Query.binary ~size state.abs_state.ctx
+                (Abstract_i32.to_binary fun_i)
             in
-            let fun_id =
+            let fun_i =
               match
-                Abstract_domain.Query.Enum_Lattice.is_singleton enum_query
+                Abstract_domain.Query.Binary_Lattice.is_singleton ~size query
               with
-              | Some id -> id
+              | Some id -> Z.to_int id
               | None -> (* TODO *) assert false
             in
-            let func = Env.get_func ~env fun_id in
+            let func = Env.get_func ~env fun_i in
             let func_type = get_func_type func in
             let type_matches =
               match (call_type_idx, func_type) with
@@ -448,7 +458,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
               | _, _ -> Binary.func_type_eq (snd func_type) typ_i
             in
             if not type_matches then None :: acc
-            else eval_vfunc state func fun_id instr :: acc
+            else eval_vfunc state func fun_i instr :: acc
         end
       in
       List.fold_left join_opt None all_call_results
@@ -478,7 +488,6 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       (new_state, JumpMap.empty)
     | Block (_str_opt, bt, expr) ->
       Trace.trace_wasm_step Block_start (Some state) instr;
-      let next_state, jt = eval_expr state expr in
       let param_size, res_size =
         match bt with
         | Some (_i, (_params, res)) -> (List.length _params, List.length res)
@@ -582,7 +591,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
         | None -> (head, res)
         | Some new_head ->
           let widened, included = widen widening_id head new_head in
-          Trace.record_wasm_step Widen None instr
+          Trace.trace_wasm_step Widen None instr
             ~inputs:
               [ ("init", Some head0)
               ; ("previous", Some head)
@@ -606,7 +615,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
           final_state
       in
       let jts = JumpMap.decr final_jts in
-      Trace.record_wasm_step Block_end exit_state instr;
+      Trace.trace_wasm_step Block_end exit_state instr;
       (exit_state, jts)
     | Br i ->
       let res = None in
@@ -668,7 +677,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
           default cases
       in
       Trace.trace_wasm_step Step None instr;
-      (None, JumpMap.of_list all_cases)
+      (None, all_cases)
     | Return ->
       Trace.trace_wasm_step Step None instr;
       (None, JumpMap.of_list [ (Ret, [ state ]) ])
