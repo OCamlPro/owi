@@ -346,7 +346,7 @@ let read_memory_limits input =
 
 let is_malformed align_raw =
   let reserved_mask = Int32.lognot 0x7Fl in
-  Int32.lt 0l (Int32.logand align_raw reserved_mask)
+  Int32.ne 0l (Int32.logand align_raw reserved_mask)
 
 let read_memarg max_align input =
   let* align, input = read_UN 32 input in
@@ -494,8 +494,7 @@ let read_FC input =
   | 7 -> Ok (I64 (Trunc_sat_f_u S64), input)
   | 8 ->
     let* dataidx, input = read_indice input in
-    let* memidx, input = read_indice input in
-    let+ input = check_zero_opcode input in
+    let+ memidx, input = read_indice input in
     (Memory (Init (memidx, dataidx)), input)
   | 9 ->
     let+ dataidx, input = read_indice input in
@@ -1602,11 +1601,12 @@ let sections_iterate (input : Input.t) =
 
   let* () =
     match (Array.length data, data_count_section) with
-    | 0, None -> Ok ()
     | _data_len, None ->
       let code_use_dataidx = ref false in
       let f_iter = function
-        | Simple (Data (Drop _)) | Simple (Memory (Init _)) ->
+        | Simple (Data (Drop _))
+        | Simple (Memory (Init _))
+        | Simple (Array (New_data _ | Init_data _)) ->
           code_use_dataidx := true
         | _ -> ()
       in

@@ -76,9 +76,14 @@ let rewrite_memarg ({ offset; align } : Text.memarg) : Binary.memarg Result.t =
       match Int32.of_string align with
       | None -> Error `Alignment_too_large
       | Some n ->
-        if Int32.eq n 0l || Int32.(ne (logand n (sub n 1l)) 0l) then
+        if Int32.le n 0l || Int32.(ne (logand n (sub n 1l)) 0l) then
           Error `Alignment_too_large
-        else Ok (Int32.div n 2l) )
+        else
+          let rec log2 n acc =
+            if Int32.eq n 1l then acc
+            else log2 (Int32.div n 2l) (Int32.add acc 1l)
+          in
+          Ok (log2 n 0l) )
   in
   Binary.{ offset; align }
 

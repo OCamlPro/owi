@@ -46,9 +46,12 @@ let check_data modul n =
   if n >= Array.length modul.data then Error (`Unknown_data (Text.Raw n))
   else Ok ()
 
+(* [align] is the log2 of the alignment, [max_align] is in bytes. *)
 let check_memarg ~is_i64 ({ align; offset } : memarg) max_align =
   let* () =
-    if Int32.le max_align align then Error `Alignment_too_large else Ok ()
+    if Int32.lt_u 4l align || Int32.lt max_align (Int32.shl 1l align) then
+      Error `Alignment_too_large
+    else Ok ()
   in
   if (not is_i64) && Int64.lt_u 0xffff_ffffL offset then
     Error `Offset_out_of_range
