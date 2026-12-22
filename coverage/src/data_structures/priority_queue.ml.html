@@ -161,53 +161,53 @@ module Make (Prio : Map.OrderedType) = struct
   let is_empty h = <span data-count="0">D</span>ynarray.lengt<span data-count="0">h</span> h = 0
 
   let rec move_up (h : 'a t) x i =
-    <span data-count="28367">i</span>f i = 0 then <span data-count="1537">D</span>ynarray.set h i x
+    <span data-count="28237">i</span>f i = 0 then <span data-count="1538">D</span>ynarray.set h i x
     else
-      <span data-count="26830">l</span>et fi = (i - 1) / 2 in
+      <span data-count="26699">l</span>et fi = (i - 1) / 2 in
       let y = Dynarray.get h fi in
-      <span data-count="26830">i</span>f Prio.compar<span data-count="26830">e</span> (fs<span data-count="26830">t</span> y) (fs<span data-count="26830">t</span> x) &gt; 0 then <span data-count="7">b</span>egin
+      <span data-count="26699">i</span>f Prio.compar<span data-count="26699">e</span> (fs<span data-count="26699">t</span> y) (fs<span data-count="26699">t</span> x) &gt; 0 then <span data-count="7">b</span>egin
         Dynarray.set h i y;
         <span data-count="7">m</span>ove_up h x fi
       end
-      else <span data-count="26823">D</span>ynarray.set h i x
+      else <span data-count="26692">D</span>ynarray.set h i x
 
   let push x h =
-    <span data-count="28360">l</span>et n = Dynarray.length h in
-    <span data-count="28360">D</span>ynarray.add_last h x;
-    <span data-count="28360">m</span>ove_up h x n
+    <span data-count="28230">l</span>et n = Dynarray.length h in
+    <span data-count="28230">D</span>ynarray.add_last h x;
+    <span data-count="28230">m</span>ove_up h x n
 
   let min (h : 'a t) l r =
-    <span data-count="123617">l</span>et xr = Dynarray.get h r in
-    <span data-count="123617">l</span>et xl = Dynarray.get h l in
-    <span data-count="123617">i</span>f Prio.compar<span data-count="123617">e</span> (fs<span data-count="123617">t</span> xr) (fs<span data-count="123617">t</span> xl) &lt; 0 then <span data-count="57438">r</span> else <span data-count="66179">l</span>
+    <span data-count="123315">l</span>et xr = Dynarray.get h r in
+    <span data-count="123315">l</span>et xl = Dynarray.get h l in
+    <span data-count="123315">i</span>f Prio.compar<span data-count="123315">e</span> (fs<span data-count="123315">t</span> xr) (fs<span data-count="123315">t</span> xl) &lt; 0 then <span data-count="57392">r</span> else <span data-count="65923">l</span>
 
   let smallest_node h x i =
-    <span data-count="151569">l</span>et l = (2 * i) + 1 in
+    <span data-count="151154">l</span>et l = (2 * i) + 1 in
     let n = Dynarray.length h in
-    <span data-count="151569">i</span>f l &gt;= n then <span data-count="26474">i</span>
+    <span data-count="151154">i</span>f l &gt;= n then <span data-count="26348">i</span>
     else
-      <span data-count="125095">l</span>et r = l + 1 in
-      let j = if r &lt; n then <span data-count="123617">m</span>i<span data-count="123617">n</span> h l r else <span data-count="1478">l</span> in
-      if Prio.compar<span data-count="125095">e</span> (fs<span data-count="125095">t</span> (Dynarray.ge<span data-count="125095">t</span> h j)) (fs<span data-count="125095">t</span> x) &lt; 0 then <span data-count="124771">j</span> else <span data-count="324">i</span>
+      <span data-count="124806">l</span>et r = l + 1 in
+      let j = if r &lt; n then <span data-count="123315">m</span>i<span data-count="123315">n</span> h l r else <span data-count="1491">l</span> in
+      if Prio.compar<span data-count="124806">e</span> (fs<span data-count="124806">t</span> (Dynarray.ge<span data-count="124806">t</span> h j)) (fs<span data-count="124806">t</span> x) &lt; 0 then <span data-count="124488">j</span> else <span data-count="318">i</span>
 
   let rec move_down h x i =
-    <span data-count="151569">l</span>et j = smallest_node h x i in
-    <span data-count="151569">i</span>f j = i then <span data-count="26798">D</span>ynarray.set h i x
-    else <span data-count="124771">b</span>egin
-      Dynarray.set h i (Dynarray.ge<span data-count="124771">t</span> h j);
-      <span data-count="124771">m</span>ove_down h x j
+    <span data-count="151154">l</span>et j = smallest_node h x i in
+    <span data-count="151154">i</span>f j = i then <span data-count="26666">D</span>ynarray.set h i x
+    else <span data-count="124488">b</span>egin
+      Dynarray.set h i (Dynarray.ge<span data-count="124488">t</span> h j);
+      <span data-count="124488">m</span>ove_down h x j
     end
 
   let pop h =
-    <span data-count="30908">l</span>et n = Dynarray.length h in
-    <span data-count="30907">i</span>f n = 0 then <span data-count="2595">N</span>one
+    <span data-count="30793">l</span>et n = Dynarray.length h in
+    <span data-count="30793">i</span>f n = 0 then <span data-count="2613">N</span>one
     else
-      <span data-count="28311">l</span>et y = Dynarray.get h 0 in
-      <span data-count="28311">m</span>atch Dynarray.pop_last_opt h with
+      <span data-count="28180">l</span>et y = Dynarray.get h 0 in
+      <span data-count="28180">m</span>atch Dynarray.pop_last_opt h with
       | <span data-count="0">N</span>one -&gt; None
-      | <span data-count="28311">S</span>ome x -&gt;
-        if n &gt; 1 then <span data-count="26798">m</span>ove_dow<span data-count="26798">n</span> h x 0;
-        <span data-count="28311">S</span>ome (sn<span data-count="28311">d</span> y)
+      | <span data-count="28180">S</span>ome x -&gt;
+        if n &gt; 1 then <span data-count="26666">m</span>ove_dow<span data-count="26666">n</span> h x 0;
+        <span data-count="28180">S</span>ome (sn<span data-count="28180">d</span> y)
 end
 </code></pre>
       </div>
