@@ -546,8 +546,8 @@ let pp_i32_instr ppf = function
   | Wrap_i64 -> pf ppf "i32.wrap_i64"
   | Trunc_f_s nn -> pf ppf "i32.trunc_f%a_s" Text.pp_nn nn
   | Trunc_f_u nn -> pf ppf "i32.trunc_f%a_u" Text.pp_nn nn
-  | Trunc_sat_f_s nn -> pf ppf "i32.truc_sat_f%a_s" Text.pp_nn nn
-  | Trunc_sat_f_u nn -> pf ppf "i32.truc_sat_f%a_u" Text.pp_nn nn
+  | Trunc_sat_f_s nn -> pf ppf "i32.trunc_sat_f%a_s" Text.pp_nn nn
+  | Trunc_sat_f_u nn -> pf ppf "i32.trunc_sat_f%a_u" Text.pp_nn nn
   | Reinterpret_f nn -> pf ppf "i32.reinterpret_f%a" Text.pp_nn nn
   | Load (indice, memarg) ->
     pf ppf "i32.load%a%a" pp_indice_not0 indice pp_memarg memarg
@@ -1181,6 +1181,7 @@ let rec pp_instr ~short ppf = function
   | Return_call id -> pf ppf "return_call %a" pp_indice id
   | Return_call_indirect (tbl_id, ty_id) ->
     pf ppf "return_call_indirect %a %a" pp_indice tbl_id pp_block_type ty_id
+  | Return_call_ref (Some id, _) -> pf ppf "return_call_ref %a" pp_indice id
   | Return_call_ref ty_id -> pf ppf "return_call_ref %a" pp_block_type ty_id
   | Call id -> pf ppf "call %a" pp_indice id
   | Call_indirect (tbl_id, ty_id) ->

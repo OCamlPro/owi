@@ -21,9 +21,18 @@ let pp_id_opt ppf = function None -> () | Some i -> pf ppf " %a" pp_id i
 let pp_indice ppf = function Raw u -> int ppf u | Text i -> pp_id ppf i
 
 let pp_indice_not0 ppf = function
-  | Text i -> pp_id ppf i
+  | Text i -> pf ppf " %a" pp_id i
   | Raw 0 -> ()
   | Raw u -> Fmt.pf ppf " %d" u
+
+(* Print a string as the content of a text format string literal. *)
+let pp_name ppf s =
+  String.iter
+    (function
+      | ('"' | '\\' | '\x00' .. '\x1f' | '\x7f') as c ->
+        pf ppf "\\%02x" (Char.code c)
+      | c -> Fmt.char ppf c )
+    s
 
 let pp_indice_opt ppf = function None -> () | Some i -> pp_indice ppf i
 
@@ -513,8 +522,8 @@ let pp_i32_instr ppf = function
   | Wrap_i64 -> pf ppf "i32.wrap_i64"
   | Trunc_f_s nn -> pf ppf "i32.trunc_f%a_s" pp_nn nn
   | Trunc_f_u nn -> pf ppf "i32.trunc_f%a_u" pp_nn nn
-  | Trunc_sat_f_s nn -> pf ppf "i32.truc_sat_f%a_s" pp_nn nn
-  | Trunc_sat_f_u nn -> pf ppf "i32.truc_sat_f%a_u" pp_nn nn
+  | Trunc_sat_f_s nn -> pf ppf "i32.trunc_sat_f%a_s" pp_nn nn
+  | Trunc_sat_f_u nn -> pf ppf "i32.trunc_sat_f%a_u" pp_nn nn
   | Reinterpret_f nn -> pf ppf "i32.reinterpret_f%a" pp_nn nn
   | Load (indice, memarg) ->
     pf ppf "i32.load%a%a" pp_indice_not0 indice pp_memarg memarg
@@ -1601,6 +1610,8 @@ let rec pp_instr ~short ppf = function
   | Return_call id -> pf ppf "return_call %a" pp_indice id
   | Return_call_indirect (tbl_id, ty_id) ->
     pf ppf "return_call_indirect %a %a" pp_indice tbl_id pp_block_type ty_id
+  | Return_call_ref (Bt_ind id | Bt_raw (Some id, _)) ->
+    pf ppf "return_call_ref %a" pp_indice id
   | Return_call_ref ty_id -> pf ppf "return_call_ref %a" pp_block_type ty_id
   | Call id -> pf ppf "call %a" pp_indice id
   | Call_indirect (tbl_id, ty_id) ->
@@ -1803,7 +1814,7 @@ module Import = struct
     }
 
   let pp ppf i =
-    pf ppf {|(import "%a" "%a" %a)|} string i.modul_name string i.name Type.pp
+    pf ppf {|(import "%a" "%a" %a)|} pp_name i.modul_name pp_name i.name Type.pp
       i.typ
 end
 
@@ -1829,7 +1840,7 @@ module Export = struct
     ; typ : Type.t
     }
 
-  let pp ppf (e : t) = pf ppf {|(export "%s" %a)|} e.name Type.pp e.typ
+  let pp ppf (e : t) = pf ppf {|(export "%a" %a)|} pp_name e.name Type.pp e.typ
 end
 
 module Module = struct
