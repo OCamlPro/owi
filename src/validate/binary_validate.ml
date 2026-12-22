@@ -10,6 +10,7 @@ open Fmt
 type typ =
   | Num_type of Text.num_type
   | Ref_type of ref_type
+  | Bot_ref
   | Any
   | Something
 
@@ -18,6 +19,7 @@ let sp fmt () = Fmt.string fmt " "
 let pp_typ fmt = function
   | Num_type t -> Text.pp_num_type fmt t
   | Ref_type t -> pp_ref_type fmt t
+  | Bot_ref -> string fmt "(ref bot)"
   | Any -> string fmt "any"
   | Something -> string fmt "something"
 
@@ -348,7 +350,9 @@ end = struct
     | Num_type expected, Num_type got -> match_num_type expected got
     | Ref_type expected, Ref_type got ->
       match_ref_type ?subtype env ~expected ~got
-    | Num_type _, Ref_type _ | Ref_type _, Num_type _ -> Ok false
+    | (Ref_type _ | Bot_ref), Bot_ref | Bot_ref, Ref_type _ -> Ok true
+    | Num_type _, (Ref_type _ | Bot_ref) | (Ref_type _ | Bot_ref), Num_type _ ->
+      Ok false
 
   let rec equal env s s' =
     match (s, s') with
@@ -387,7 +391,7 @@ end = struct
     | Error e -> Error e
 
   let pop_ref = function
-    | (Ref_type _ as typ) :: tl -> Ok (typ, tl)
+    | ((Ref_type _ | Bot_ref) as typ) :: tl -> Ok (typ, tl)
     | (Something as typ) :: tl -> Ok (typ, tl)
     | (Any as typ) :: _ as stack -> Ok (typ, stack)
     | _ -> Error (`Type_mismatch "pop_ref")
@@ -412,6 +416,7 @@ let typ_equal modul ~expected ~got =
   | Ref_type expected, Ref_type got ->
     let+ b = Stack.match_ref_type ~subtype:true modul ~expected ~got in
     b
+  | (Ref_type _ | Bot_ref), Bot_ref | Bot_ref, Ref_type _ -> Ok true
   | Any, _ | _, Any -> Ok true
   | Something, _ | _, Something -> Ok true
   | _, _ -> Ok false
@@ -444,9 +449,7 @@ let check_hierarchy modul ht t msg =
 let ref_type_as_non_null t =
   match t with
   | Ref_type (_, rt) -> Ok (Ref_type (No_null, rt))
-  | (Any | Something) as t ->
-    (* TODO: what should be done in this case? *)
-    Ok t
+  | Bot_ref | Any | Something -> Ok Bot_ref
   | _ -> assert false
 
 let ref_type_diff (n1, ht1) (n2, _ht2) =
@@ -1042,9 +1045,6 @@ let typecheck_ref_instr (env : Env.t) stack = function
     let* t = ref_type_as_non_null t in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
-  (* TODO: The type can be Something/Any, and if its a Ref_type the heap_type
-     can be a TypeUse or Extern_ht. The pushed type should account for that
-     and restrict whatever the type is to non_null. *)
   | Null rt ->
     let* () = check_heap_type env.modul rt in
     let+ stack = Stack.push [ Ref_type (Null, rt) ] stack in
@@ -1481,7 +1481,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
     begin match t with
     | None ->
       begin match stack with
-      | Ref_type _ :: _tl -> Error (`Type_mismatch "select implicit")
+      | (Ref_type _ | Bot_ref) :: _tl -> Error (`Type_mismatch "select implicit")
       | Any :: _ -> Ok (env, [ Something; Any ])
       | hd :: Any :: _ -> Ok (env, hd :: [ Any ])
       | hd :: hd' :: tl ->
@@ -1512,7 +1512,8 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Any_ht) ] stack
         else Error (`Type_mismatch "any.convert_extern: expected extern ref")
-      | Any | Something -> Stack.push [ Ref_type (No_null, Any_ht) ] stack
+      | Bot_ref | Any | Something ->
+        Stack.push [ Ref_type (No_null, Any_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "any.convert_extern: expected a ref type")
     in
@@ -1527,7 +1528,8 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Extern_ht) ] stack
         else Error (`Type_mismatch "extern.convert_any: expected any ref")
-      | Any | Something -> Stack.push [ Ref_type (No_null, Extern_ht) ] stack
+      | Bot_ref | Any | Something ->
+        Stack.push [ Ref_type (No_null, Extern_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "extern.convert_any: expected a ref type")
     in

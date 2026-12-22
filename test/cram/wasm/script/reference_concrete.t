@@ -156,8 +156,6 @@
   $ owi wasm script concrete --no-exhaustion reference/type.wast
   $ owi wasm script concrete --no-exhaustion reference/unreachable.wast
   $ owi wasm script concrete --no-exhaustion reference/unreached-invalid.wast
-  owi: [ERROR] expected type mismatch but there was no error
-  [7]
   $ owi wasm script concrete --no-exhaustion reference/unreached-valid.wast
   $ owi wasm script concrete --no-exhaustion reference/unwind.wast
   $ owi wasm script concrete --no-exhaustion reference/utf8-custom-section-id.wast
