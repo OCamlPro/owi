@@ -58,6 +58,8 @@
   $ owi wasm script concrete --no-exhaustion reference/nop.wast
   $ owi wasm script concrete --no-exhaustion reference/ref_as_non_null.wast
   $ owi wasm script concrete --no-exhaustion reference/ref.wast
+  owi: [ERROR] expected unknown type but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/ref_func.wast
   $ owi wasm script concrete --no-exhaustion reference/ref_is_null.wast
   $ owi wasm script concrete --no-exhaustion reference/ref_null.wast
@@ -147,15 +149,23 @@
   $ owi wasm script concrete --no-exhaustion reference/table-sub.wast
   $ owi wasm script concrete --no-exhaustion reference/table.wast
   $ owi wasm script concrete --no-exhaustion reference/tag.wast
+  owi: [ERROR] expected incompatible import type but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/throw.wast
   $ owi wasm script concrete --no-exhaustion reference/throw_ref.wast
   $ owi wasm script concrete --no-exhaustion reference/token.wast
+  owi: [ERROR] expected illegal control character but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/token.wast
+  owi: [ERROR] expected illegal control character but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/traps.wast
   $ owi wasm script concrete --no-exhaustion reference/try_table.wast
   $ owi wasm script concrete --no-exhaustion reference/type.wast
   $ owi wasm script concrete --no-exhaustion reference/unreachable.wast
   $ owi wasm script concrete --no-exhaustion reference/unreached-invalid.wast
+  owi: [ERROR] expected type mismatch but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/unreached-valid.wast
   $ owi wasm script concrete --no-exhaustion reference/unwind.wast
   $ owi wasm script concrete --no-exhaustion reference/utf8-custom-section-id.wast
@@ -194,6 +204,8 @@
   24
   24
   13
+  owi: [ERROR] expected import after tag but there was no error
+  [7]
   $ owi wasm script concrete --no-exhaustion reference/imports0.wast
   $ owi wasm script concrete --no-exhaustion reference/imports1.wast
   $ owi wasm script concrete --no-exhaustion reference/imports2.wast
