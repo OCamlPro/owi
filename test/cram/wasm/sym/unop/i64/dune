@@ -10,7 +10,7 @@
   i64_extend16_s.wat
   i64_extend32_s.wat
   i64_popcnt.wat
-  i64_reinterpret_f32.wat
+  i64_reinterpret_f64.wat
   i64_trunc_f32_s_ge_s.wat
   i64_trunc_f32_s_gt_s.wat
   i64_trunc_f32_s_le_s.wat

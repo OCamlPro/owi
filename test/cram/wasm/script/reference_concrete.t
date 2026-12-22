@@ -150,11 +150,7 @@
   $ owi wasm script concrete --no-exhaustion reference/throw.wast
   $ owi wasm script concrete --no-exhaustion reference/throw_ref.wast
   $ owi wasm script concrete --no-exhaustion reference/token.wast
-  owi: [ERROR] expected illegal control character but there was no error
-  [7]
   $ owi wasm script concrete --no-exhaustion reference/token.wast
-  owi: [ERROR] expected illegal control character but there was no error
-  [7]
   $ owi wasm script concrete --no-exhaustion reference/traps.wast
   $ owi wasm script concrete --no-exhaustion reference/try_table.wast
   $ owi wasm script concrete --no-exhaustion reference/type.wast
@@ -169,8 +165,6 @@
   $ owi wasm script concrete --no-exhaustion reference/utf8-import-module.wast
   $ owi wasm script concrete --no-exhaustion reference/utf8-invalid-encoding.wast
   $ owi wasm script concrete --no-exhaustion reference/annotations.wast
-  owi: [ERROR] unknown operator "\"(@x \\\"\") \"unclosed"
-  [23]
   $ owi wasm script concrete --no-exhaustion reference/address0.wast
   $ owi wasm script concrete --no-exhaustion reference/address1.wast
   $ owi wasm script concrete --no-exhaustion reference/align0.wast
