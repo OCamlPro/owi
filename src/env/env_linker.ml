@@ -368,8 +368,17 @@ end = struct
       Ok { link_state with elems; rewrite_map; initialization_code }
 
   let link_tag ~(env : t) id (link_state : link_state) = function
-    | Origin.Local tag ->
+    | Origin.Local (tag : Binary.Tag.t) ->
       let address = Allocator.next_key env.tags + id in
+      let tag =
+        let type_id, ft = tag.typ in
+        let type_id =
+          Option.map
+            (fun id -> id + link_state.rewrite_map.type_base_id)
+            type_id
+        in
+        { tag with typ = (type_id, ft) }
+      in
       let tags = (address, tag) :: link_state.tags in
       let rewrite_map =
         let tags = IntMap.add id address link_state.rewrite_map.tags in
@@ -380,9 +389,25 @@ end = struct
       let* tag, address = load_import ~env ~import env.exported_tags env.tags in
       (* comparing their types *)
       let* () =
-        let _, typ = typ in
-        let _, actual_type = tag.typ in
-        if Binary.func_type_eq typ actual_type then Ok ()
+        let expected_type_id, typ = typ in
+        let expected_type_id =
+          Option.map
+            (fun id -> id + link_state.rewrite_map.type_base_id)
+            expected_type_id
+        in
+        let got_type_id, actual_type = tag.typ in
+        let is_subtype ~got ~expected =
+          Binary.is_subtype env.types env.type_groups env.types env.type_groups
+            ~got ~expected
+        in
+        (* Tag types must match exactly. *)
+        let type_matches =
+          match (expected_type_id, got_type_id) with
+          | Some expected, Some got ->
+            is_subtype ~got ~expected && is_subtype ~got:expected ~expected:got
+          | _ -> Binary.func_type_eq typ actual_type
+        in
+        if type_matches then Ok ()
         else
           let msg =
             Fmt.str "%s: expected: %a got: %a" name Binary.pp_func_type typ

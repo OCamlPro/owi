@@ -25,6 +25,7 @@ type err =
   | `Import_after_global
   | `Import_after_memory
   | `Import_after_table
+  | `Import_after_tag
   | `Incompatible_import_type of string
   | `Inline_function_type
   | `Invalid_character_in_memory

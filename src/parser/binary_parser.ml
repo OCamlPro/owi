@@ -1284,6 +1284,7 @@ let read_global types input =
 let read_export input =
   let* name, input = read_bytes ~msg:"read_export 1" input in
   let name = string_of_char_list name in
+  let* () = Wutf8.check_utf8 name in
   let* export_typeidx, input = read_byte ~msg:"read_export 2" input in
   let* () =
     match export_typeidx with

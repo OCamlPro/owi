@@ -147,8 +147,6 @@
   $ owi wasm script concrete --no-exhaustion reference/table-sub.wast
   $ owi wasm script concrete --no-exhaustion reference/table.wast
   $ owi wasm script concrete --no-exhaustion reference/tag.wast
-  owi: [ERROR] expected incompatible import type but there was no error
-  [7]
   $ owi wasm script concrete --no-exhaustion reference/throw.wast
   $ owi wasm script concrete --no-exhaustion reference/throw_ref.wast
   $ owi wasm script concrete --no-exhaustion reference/token.wast
@@ -202,8 +200,6 @@
   24
   24
   13
-  owi: [ERROR] expected import after tag but there was no error
-  [7]
   $ owi wasm script concrete --no-exhaustion reference/imports0.wast
   $ owi wasm script concrete --no-exhaustion reference/imports1.wast
   $ owi wasm script concrete --no-exhaustion reference/imports2.wast

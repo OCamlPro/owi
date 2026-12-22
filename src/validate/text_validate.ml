@@ -11,6 +11,7 @@ type env =
   ; funcs : bool
   ; tables : bool
   ; globals : bool
+  ; tags : bool
   }
 
 let empty_env () =
@@ -19,6 +20,7 @@ let empty_env () =
   ; funcs = false
   ; tables = false
   ; globals = false
+  ; tags = false
   }
 
 let check_mem_limits { is_i64; min; max } =
@@ -168,6 +170,7 @@ let modul m =
           else if env.declared_memory then Error `Import_after_memory
           else if env.tables then Error `Import_after_table
           else if env.globals then Error `Import_after_global
+          else if env.tags then Error `Import_after_tag
           else
             begin match i.typ with
             | Mem (id, _) ->
@@ -183,7 +186,7 @@ let modul m =
             | Tag _ -> Ok env
             end
         | Data _d -> Ok env
-        | Tag _t -> Ok env
+        | Tag _t -> Ok { env with tags = true }
         | Elem { typ; mode; explicit_typ; init; _ } ->
           let* env = elem_check_type env typ mode explicit_typ in
           let* () = elem_check_init init in

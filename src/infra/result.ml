@@ -25,6 +25,7 @@ type err =
   | `Import_after_global
   | `Import_after_memory
   | `Import_after_table
+  | `Import_after_tag
   | `Incompatible_import_type of string
   | `Inline_function_type
   | `Invalid_character_in_memory
@@ -125,6 +126,7 @@ let rec err_to_string = function
   | `Import_after_global -> "import after global"
   | `Import_after_memory -> "import after memory"
   | `Import_after_table -> "import after table"
+  | `Import_after_tag -> "import after tag"
   | `Incompatible_import_type name ->
     Fmt.str "incompatible import type for %s" name
   | `Inline_function_type -> "inline function type"
@@ -309,3 +311,4 @@ let err_to_exit_code = function
   | `Cast_failure -> 103
   | `Uncaught_exception -> 104
   | `Incomplete_exploration _why -> 105
+  | `Import_after_tag -> 106
