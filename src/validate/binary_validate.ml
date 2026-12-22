@@ -1840,25 +1840,27 @@ let typecheck_simple_const_instruction ?known_globals ~is_init
         | Var -> Error `Constant_expression_required
       in
       Stack.push [ typ_of_val_type typ ] stack
-  | I32
-      ( Add | Mul | Sub | Div_s | Div_u | Rem_s | Rem_u | And | Or | Xor | Shl
-      | Shr_s | Shr_u | Rotl | Rotr ) ->
+  | I32 (Add | Mul | Sub) ->
     let* stack = Stack.pop modul [ i32; i32 ] stack in
     Stack.push [ i32 ] stack
-  | I64
-      ( Add | Mul | Sub | Div_s | Div_u | Rem_s | Rem_u | And | Or | Xor | Shl
-      | Shr_s | Shr_u | Rotl | Rotr ) ->
+  | I64 (Add | Mul | Sub) ->
     let* stack = Stack.pop modul [ i64; i64 ] stack in
     Stack.push [ i64 ] stack
   | I31 Ref ->
     let* stack = Stack.pop modul [ i32 ] stack in
     Stack.push [ Ref_type (No_null, I31_ht) ] stack
   | Extern_convert_any ->
+    let null =
+      match stack with Ref_type (No_null, _) :: _ -> Text.No_null | _ -> Null
+    in
     let* stack = Stack.pop modul [ Ref_type (Null, Any_ht) ] stack in
-    Stack.push [ Ref_type (Null, Extern_ht) ] stack
+    Stack.push [ Ref_type (null, Extern_ht) ] stack
   | Any_convert_extern ->
+    let null =
+      match stack with Ref_type (No_null, _) :: _ -> Text.No_null | _ -> Null
+    in
     let* stack = Stack.pop modul [ Ref_type (Null, Extern_ht) ] stack in
-    Stack.push [ Ref_type (Null, Any_ht) ] stack
+    Stack.push [ Ref_type (null, Any_ht) ] stack
   | Array (New id) ->
     let* _mut, st = Env.type_get_array id modul in
     let elem_ty = unpack_storage_type st in
