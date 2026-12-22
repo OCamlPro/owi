@@ -1099,6 +1099,7 @@ let typecheck_local_instr env stack : Binary.local_instr -> _ = function
     (env, stack)
   | Tee i ->
     let* { typ = t; _ } = Env.local_get i env in
+    let* env = Env.local_set_init i env in
     let* stack = Stack.pop env.modul [ t ] stack in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
