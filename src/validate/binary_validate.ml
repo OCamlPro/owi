@@ -425,6 +425,22 @@ let is_func_type modul (ref_type : ref_type) =
     | _ -> false )
   | _ -> false
 
+(* Checks that [t] is in the same hierarchy as [ht]. *)
+let check_hierarchy modul ht t msg =
+  match t with
+  | Ref_type (_, got) ->
+    let expected =
+      match ht with
+      | Func_ht | NoFunc_ht -> Func_ht
+      | Exn_ht | NoExn_ht -> Exn_ht
+      | Extern_ht | NoExtern_ht -> Extern_ht
+      | TypeUse _ when is_func_type modul (Null, ht) -> Func_ht
+      | _ -> Any_ht
+    in
+    let* ok = Stack.match_heap_type ~subtype:true modul ~expected ~got in
+    if ok then Ok () else Error (`Type_mismatch msg)
+  | _ -> Ok ()
+
 let ref_type_as_non_null t =
   match t with
   | Ref_type (_, rt) -> Ok (Ref_type (No_null, rt))
@@ -1052,12 +1068,14 @@ let typecheck_ref_instr (env : Env.t) stack = function
     (env, stack)
   | Test (_, ht) ->
     let* () = check_heap_type env.modul ht in
-    let* _t, stack = Stack.pop_ref stack in
+    let* t, stack = Stack.pop_ref stack in
+    let* () = check_hierarchy env.modul ht t "ref.test" in
     let+ stack = Stack.push [ i32 ] stack in
     (env, stack)
   | Cast rt ->
     let* () = check_heap_type env.modul (snd rt) in
-    let* _t, stack = Stack.pop_ref stack in
+    let* t, stack = Stack.pop_ref stack in
+    let* () = check_hierarchy env.modul (snd rt) t "ref.cast" in
     let+ stack = Stack.push [ Ref_type rt ] stack in
     (env, stack)
 
@@ -1492,7 +1510,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Any_ht) ] stack
         else Error (`Type_mismatch "any.convert_extern: expected extern ref")
-      | (Any | Something) as ref -> Stack.push [ ref ] stack
+      | Any | Something -> Stack.push [ Ref_type (No_null, Any_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "any.convert_extern: expected a ref type")
     in
@@ -1507,7 +1525,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Extern_ht) ] stack
         else Error (`Type_mismatch "extern.convert_any: expected any ref")
-      | (Any | Something) as ref -> Stack.push [ ref ] stack
+      | Any | Something -> Stack.push [ Ref_type (No_null, Extern_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "extern.convert_any: expected a ref type")
     in
@@ -1665,7 +1683,9 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
   | Br_on_null i ->
     let* t, stack = Stack.pop_ref stack in
     let* jt = Env.block_type_get i env in
-    let* _stack = Stack.pop ~subtype:false env.modul jt stack in
+    (* The values under the reference get the label's types. *)
+    let* stack = Stack.pop env.modul jt stack in
+    let* stack = Stack.push jt stack in
     let* t = ref_type_as_non_null t in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
@@ -1674,7 +1694,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let* t = ref_type_as_non_null t in
     let* jt = Env.block_type_get i env in
     let* check_stack = Stack.push [ t ] stack in
-    let+ _stack = Stack.pop ~subtype:false env.modul jt check_stack in
+    let* stack = Stack.pop env.modul jt check_stack in
+    let+ stack =
+      match jt with
+      | _ :: prefix -> Stack.push prefix stack
+      | [] -> Error (`Type_mismatch "br_on_non_null")
+    in
     (env, stack)
   | Br_on_cast (id, rt1, rt2) ->
     let* is_sub =
@@ -1689,11 +1714,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
       let* rt = Env.block_type_get id env in
       let* check_stack = Stack.push [ Ref_type rt2 ] stack in
       let* _ = Stack.pop env.modul rt check_stack in
-      let* _ =
-        (* stack exactly matches rt prefix *)
+      let* stack =
         match rt with
-        | _ :: rt_prefix -> Stack.pop ~subtype:false env.modul rt_prefix stack
-        | [] -> Ok stack
+        | _ :: rt_prefix ->
+          let* stack = Stack.pop env.modul rt_prefix stack in
+          Stack.push rt_prefix stack
+        | [] -> Error (`Type_mismatch "br_on_cast")
       in
       (* push rt_diff (rt1 \ rt2) *)
       let rt_diff = ref_type_diff rt1 rt2 in
@@ -1713,11 +1739,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
       let rt_diff = ref_type_diff rt1 rt2 in
       let* check_stack = Stack.push [ Ref_type rt_diff ] stack in
       let* _ = Stack.pop env.modul rt check_stack in
-      let* _ =
-        (* stack exactly matches rt prefix *)
+      let* stack =
         match rt with
-        | _ :: prefix -> Stack.pop ~subtype:false env.modul prefix stack
-        | [] -> Ok stack
+        | _ :: prefix ->
+          let* stack = Stack.pop env.modul prefix stack in
+          Stack.push prefix stack
+        | [] -> Error (`Type_mismatch "br_on_cast_fail")
       in
       (* push rt2 *)
       let+ stack = Stack.push [ Ref_type rt2 ] stack in

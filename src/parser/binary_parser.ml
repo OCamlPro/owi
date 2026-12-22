@@ -1019,8 +1019,8 @@ let rec read_instr types input =
   | '\xC3' -> Ok (Simple (I64 Extend16_s), input)
   | '\xC4' -> Ok (Simple (I64 Extend32_s), input)
   | '\xD0' ->
-    let+ (_null, reftype), input = read_reftype input in
-    (Simple (Ref (Null reftype)), input)
+    let+ ht, input = read_heap_type input in
+    (Simple (Ref (Null ht)), input)
   | '\xD1' -> Ok (Simple (Ref Is_null), input)
   | '\xD2' ->
     let+ funcidx, input = read_indice input in
@@ -1310,7 +1310,7 @@ let read_elem_kind input =
   let msg = "malformed element kind" in
   match read_byte ~msg input with
   | Ok ('\x00', input) ->
-    Ok (((Text.Null : Text.nullable), Binary.Func_ht), input)
+    Ok (((Text.No_null : Text.nullable), Binary.Func_ht), input)
   | Ok (c, _input) ->
     parse_fail "%s (expected 0x00 but got %s)" msg (Char.escaped c)
   | Error _ as e -> e
