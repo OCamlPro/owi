@@ -520,40 +520,40 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
   <span data-count="3714">l</span>et* env = state in
   <span data-count="1784">m</span>atch cmd with
   | <span data-count="56">W</span>ast.Text_module (false, m) -&gt;
-    Abstract_trace.record_wast_cmd Block_start cmd;
+    Abstract_trace.trace_wast_cmd Block_start cmd;
     <span data-count="56">l</span>et* modul, env =
       Compile.Wasm.Text.until_abstract_lin<span data-count="56">k</span> env ~unsafe ~name:None m
     in
     <span data-count="56">l</span>et _state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     (* TODO: set context in env? Or isn't it necessary as it's supposed to be mutable? *)
     <span data-count="56">O</span>k env
   | <span data-count="3">Q</span>uoted_module (false, modul) -&gt;
     Log.info (fun m -&gt; <span data-count="0">m</span> "*** quoted module");
-    <span data-count="3">A</span>bstract_trace.record_wast_cmd Block_start cmd;
+    <span data-count="3">A</span>bstract_trace.trace_wast_cmd Block_start cmd;
     <span data-count="3">l</span>et* modul = Parse.Text.Inline_module.from_strin<span data-count="3">g</span> modul in
     <span data-count="3">l</span>et* modul, env =
       Compile.Wasm.Text.until_abstract_lin<span data-count="3">k</span> env ~unsafe ~name:None modul
     in
     <span data-count="3">l</span>et _state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     <span data-count="3">O</span>k env
   | <span data-count="0">B</span>inary_module (false, id, modul) -&gt;
     Log.info (fun m -&gt; <span data-count="0">m</span> "*** binary module");
-    <span data-count="0">A</span>bstract_trace.record_wast_cmd Block_start cmd;
+    <span data-count="0">A</span>bstract_trace.trace_wast_cmd Block_start cmd;
     <span data-count="0">l</span>et* modul = Parse.Binary.Module.from_strin<span data-count="0">g</span> modul in
     <span data-count="0">l</span>et modul = { modul with id } in
     let* modul, env =
       Compile.Wasm.Binary.until_abstract_lin<span data-count="0">k</span> env ~unsafe ~name:None modul
     in
     <span data-count="0">l</span>et _state = I.modul ~env ~modul in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     <span data-count="0">O</span>k env
   | <span data-count="0">A</span>ssert (Assert_malformed_binary (modul, expected)) -&gt;
     Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_malformed_binary");
     <span data-count="0">l</span>et got = Parse.Binary.Module.from_string modul in
     <span data-count="0">l</span>et res = Script_error.check_result ~expected ~got in
-    Abstract_trace.record_wast_cmd Step cmd;
+    Abstract_trace.trace_wast_cmd Step cmd;
     <span data-count="0">l</span>et+ () = res in
     <span data-count="0">e</span>nv
   | <span data-count="30">A</span>ssert (Assert_malformed_quote (modul, expected)) -&gt;
@@ -612,7 +612,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     <span data-count="0">a</span>ssert false
   | <span data-count="1357">A</span>ssert (Assert_return (action, res)) -&gt;
     Log.info (fun m -&gt; <span data-count="0">m</span> "*** assert_return");
-    <span data-count="1357">A</span>bstract_trace.record_wast_cmd Block_start cmd;
+    <span data-count="1357">A</span>bstract_trace.trace_wast_cmd Block_start cmd;
     <span data-count="1357">l</span>et* state = do_actio<span data-count="1356">n</span> env action in
     <span data-count="1346">l</span>et stack = List.rev state.stack in
     <span data-count="1346">l</span>et res =
@@ -626,7 +626,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
                 res stac<span data-count="2">k</span>
       then <span data-count="2">b</span>egin
         let ctx = Env.Abstract.get_context ~env in
-        Abstract_trace.record_wast_test_res
+        Abstract_trace.trace_wast_test_res
           (Fail
              { expected = Fmt.to_to_strin<span data-count="2">g</span> Wast.pp_results res
              ; got = Fmt.to_to_strin<span data-count="2">g</span> (Abstract_stack.p<span data-count="2">p</span> ctx) stack
@@ -638,30 +638,30 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
         <span data-count="2">E</span>rror `Bad_result
       end
       else <span data-count="1344">(</span>
-        Abstract_trace.record_wast_test_res Ok;
+        Abstract_trace.trace_wast_test_res Ok;
         <span data-count="1344">O</span>k env )
     in
-    Abstract_trace.record_wast_cmd Block_end cmd;
+    Abstract_trace.trace_wast_cmd Block_end cmd;
     <span data-count="1346">r</span>es
   | <span data-count="80">A</span>ssert assertion -&gt;
     Log.warn (fun m -&gt; <span data-count="80">m</span> "%a is not handled" Wast.pp_assertion assertion);
     <span data-count="80">O</span>k env
   | <span data-count="27">R</span>egister (name, modid) -&gt;
-    Abstract_trace.record_wast_cmd Step cmd;
+    Abstract_trace.trace_wast_cmd Step cmd;
     <span data-count="27">l</span>et+ env = Env.Abstract.register_module ~env ~name ~modid in
     <span data-count="27">e</span>nv
   | <span data-count="0">I</span>nstance _ -&gt;
-    Abstract_trace.record_wast_cmd Step cmd;
+    Abstract_trace.trace_wast_cmd Step cmd;
     <span data-count="0">L</span>og.err (fun m -&gt; <span data-count="0">m</span> "(module instance) is not handled");
     <span data-count="0">a</span>ssert false
   | <span data-count="0">T</span>ext_module (true, _) | <span data-count="0">B</span>inary_module (true, _, _) | <span data-count="0">Q</span>uoted_module (true, _)
     -&gt;
-    Abstract_trace.record_wast_cmd Step cmd;
+    Abstract_trace.trace_wast_cmd Step cmd;
     <span data-count="0">O</span>k env
   | <span data-count="0">A</span>ction action -&gt;
-    Abstract_trace.record_wast_cmd Block_start cmd;
+    Abstract_trace.trace_wast_cmd Block_start cmd;
     <span data-count="0">l</span>et* _state = do_actio<span data-count="0">n</span> env action in
-    <span data-count="0">A</span>bstract_trace.record_wast_cmd Block_end cmd;
+    <span data-count="0">A</span>bstract_trace.trace_wast_cmd Block_end cmd;
     <span data-count="0">O</span>k env
 
 let run ~no_exhaustion script =
