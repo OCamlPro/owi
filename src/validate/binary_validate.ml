@@ -46,6 +46,16 @@ let check_data modul n =
   if n >= Array.length modul.data then Error (`Unknown_data (Text.Raw n))
   else Ok ()
 
+let check_heap_type (modul : Module.t) = function
+  | TypeUse i when i >= Array.length modul.types ->
+    Error (`Unknown_type (Text.Raw i))
+  | _ -> Ok ()
+
+let check_val_type modul (t : Binary.val_type) =
+  match t with
+  | Ref_type (_, ht) -> check_heap_type modul ht
+  | Num_type _ -> Ok ()
+
 (* [align] is the log2 of the alignment, [max_align] is in bytes. *)
 let check_memarg ~is_i64 ({ align; offset } : memarg) max_align =
   let* () =
@@ -1020,6 +1030,7 @@ let typecheck_ref_instr (env : Env.t) stack = function
      can be a TypeUse or Extern_ht. The pushed type should account for that
      and restrict whatever the type is to non_null. *)
   | Null rt ->
+    let* () = check_heap_type env.modul rt in
     let+ stack = Stack.push [ Ref_type (Null, rt) ] stack in
     (env, stack)
   | Func i ->
@@ -1039,11 +1050,13 @@ let typecheck_ref_instr (env : Env.t) stack = function
     in
     let+ stack = Stack.push [ i32 ] stack in
     (env, stack)
-  | Test _rt ->
+  | Test (_, ht) ->
+    let* () = check_heap_type env.modul ht in
     let* _t, stack = Stack.pop_ref stack in
     let+ stack = Stack.push [ i32 ] stack in
     (env, stack)
   | Cast rt ->
+    let* () = check_heap_type env.modul (snd rt) in
     let* _t, stack = Stack.pop_ref stack in
     let+ stack = Stack.push [ Ref_type rt ] stack in
     (env, stack)
@@ -1458,6 +1471,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
       | _ -> Error (`Type_mismatch "select")
       end
     | Some t ->
+      let* () = list_iter (check_val_type env.modul) t in
       let t = List.map typ_of_val_type t in
       let* stack = Stack.pop env.modul t stack in
       let* stack = Stack.pop env.modul t stack in
@@ -1745,6 +1759,7 @@ let typecheck_function (modul : Module.t) func refs =
   | Origin.Imported _ -> Ok ()
   | Local (func : Func.t) ->
     let _, (params, result) = func.type_f in
+    let* () = list_iter (fun (_, t) -> check_val_type modul t) func.locals in
     let env =
       Env.make ~params ~modul ~locals:func.locals ~result_type:result ~refs
     in
@@ -1764,7 +1779,9 @@ let typecheck_simple_const_instruction ?known_globals ~is_init
   | F32 (Const _) -> Stack.push [ f32 ] stack
   | F64 (Const _) -> Stack.push [ f64 ] stack
   | V128 (Const _) -> Stack.push [ v128 ] stack
-  | Ref (Null t) -> Stack.push [ Ref_type (Null, t) ] stack
+  | Ref (Null t) ->
+    let* () = check_heap_type modul t in
+    Stack.push [ Ref_type (Null, t) ] stack
   | Ref (Func i) ->
     if i >= Array.length modul.func then Error (`Unknown_func (Text.Raw i))
     else
@@ -1870,14 +1887,9 @@ let typecheck_const_expr ?known_globals ?(is_init = false) (modul : Module.t)
 let typecheck_global (modul : Module.t) refs known_globals
   (global : (Global.t, Global.Type.t) Origin.t) =
   match global with
-  | Imported _ -> Ok ()
+  | Imported { typ; _ } -> check_val_type modul (snd typ)
   | Local { typ; init; _ } -> (
-    let* () =
-      match snd typ with
-      | Binary.Ref_type (_, TypeUse i) when i >= Array.length modul.types ->
-        Error (`Unknown_type (Text.Raw i))
-      | _ -> Ok ()
-    in
+    let* () = check_val_type modul (snd typ) in
     let* real_type = typecheck_const_expr ~known_globals modul refs init in
     match real_type with
     | [ real_type ] ->
@@ -1888,6 +1900,7 @@ let typecheck_global (modul : Module.t) refs known_globals
 
 let typecheck_elem modul refs (elem : Elem.t) =
   let elem_null, elem_ty = elem.typ in
+  let* () = check_heap_type modul elem_ty in
   let* () =
     list_iter
       (fun init ->

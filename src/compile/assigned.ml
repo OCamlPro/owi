@@ -4,6 +4,14 @@
 
 open Syntax
 
+module Typetbl = Hashtbl.Make (struct
+  type t = Text.func_type
+
+  let equal = Text.func_type_eq
+
+  let hash = Hashtbl.hash
+end)
+
 type t =
   { typ : Text.sub_type Array.t
   ; typ_names : (string, int) Hashtbl.t
@@ -15,6 +23,7 @@ type t =
   ; elem_names : (string, int) Hashtbl.t
   ; data_names : (string, int) Hashtbl.t
   ; tag_names : (string, int) Hashtbl.t
+  ; func_types : int Typetbl.t
   }
 
 let pp_table fmt tbl =
@@ -35,6 +44,7 @@ let pp fmt
   ; elem_names
   ; data_names
   ; tag_names
+  ; func_types = _
   } =
   Fmt.pf fmt
     "Types: %a@\n\
@@ -50,14 +60,6 @@ let pp fmt
     typ pp_table typ_names pp_table global_names pp_table table_names pp_table
     mem_names pp_table func_names pp_table elem_names pp_table data_names
     pp_table tag_names
-
-module Typetbl = Hashtbl.Make (struct
-  type t = Text.func_type
-
-  let equal = Text.func_type_eq
-
-  let hash = Hashtbl.hash
-end)
 
 let add_sub_type ~name ~sub_type ~declared_types ~named_types ~field_names =
   let id = Dynarray.length declared_types in
@@ -101,7 +103,8 @@ let check_func_type_index max_type_id ((params, results) : Text.func_type) =
 let assign_types (typ : Text.Typedef.t array) decl_types :
   ( Text.sub_type Array.t
   * (string, int) Hashtbl.t
-  * (int, (string, int) Hashtbl.t) Hashtbl.t )
+  * (int, (string, int) Hashtbl.t) Hashtbl.t
+  * int Typetbl.t )
   Result.t =
   let all_func_types = Typetbl.create 64 in
   let named_types = Hashtbl.create 64 in
@@ -118,7 +121,9 @@ let assign_types (typ : Text.Typedef.t array) decl_types :
             , ( { Text.final = true; ids = []; ct = Text.Def_func_t ft } as
                 sub_type ) ) ->
           let id = Dynarray.length declared_types in
-          Typetbl.add all_func_types ft id;
+          (* A type use refers to the first matching type. *)
+          if not (Typetbl.mem all_func_types ft) then
+            Typetbl.add all_func_types ft id;
           add_sub_type ~name ~sub_type ~declared_types ~named_types ~field_names
         | Text.Typedef.SimpleType (name, sub_type) ->
           add_sub_type ~name ~sub_type ~declared_types ~named_types ~field_names
@@ -148,7 +153,7 @@ let assign_types (typ : Text.Typedef.t array) decl_types :
       decl_types
   in
   (* decl_types contains implicitly declared function types *)
-  (Dynarray.to_array declared_types, named_types, field_names)
+  (Dynarray.to_array declared_types, named_types, field_names, all_func_types)
 
 let get_origin_name (get_name : 'a -> string option) (elt : ('a, 'b) Origin.t) :
   string option =
@@ -176,13 +181,13 @@ let name kind ~get_name values =
 
 let check_type_id (types : Text.sub_type Array.t)
   (typ_names : (string, int) Hashtbl.t) (id, func_type) =
-  let id =
+  let* id =
     match id with
-    | Text.Raw i -> i
+    | Text.Raw i -> Ok i
     | Text name -> (
       match Hashtbl.find_opt typ_names name with
-      | None -> assert false
-      | Some v -> v )
+      | None -> Error (`Unknown_type id)
+      | Some v -> Ok v )
   in
   if id >= Array.length types then Error (`Unknown_type (Text.Raw id))
   else
@@ -208,7 +213,7 @@ let of_grouped
    } :
     Grouped.t ) : t Result.t =
   Log.debug (fun m -> m "assigning    ...");
-  let* typ, typ_names, field_names = assign_types typ decl_types in
+  let* typ, typ_names, field_names, func_types = assign_types typ decl_types in
   let* global_names =
     name "global"
       ~get_name:(get_origin_name (fun ({ id; _ } : Text.Global.t) -> id))
@@ -253,6 +258,7 @@ let of_grouped
     ; elem_names
     ; data_names
     ; tag_names
+    ; func_types
     }
   in
   Log.debug (fun m -> m "%a" pp modul);
@@ -289,15 +295,11 @@ let get_func_type modul idx =
 
 let get_types modul = modul.typ
 
+(* Only a lone final function type can be referred to implicitly. *)
 let find_raw_func_type modul func_type =
-  let ty_opt =
-    Array.find_index
-      (function
-        | Text.{ ct = Def_func_t ft; _ } -> Text.func_type_eq func_type ft
-        | _ -> false )
-      modul.typ
-  in
-  match ty_opt with None -> assert false | Some idx -> idx
+  match Typetbl.find_opt modul.func_types func_type with
+  | None -> assert false
+  | Some idx -> idx
 
 let find_field modul type_idx field_id =
   match field_id with

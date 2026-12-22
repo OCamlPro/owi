@@ -668,8 +668,7 @@ let block_type_of_type_idx types idx =
   if idx < 0 || idx >= Array.length types then parse_fail "unknown type %d" idx
   else
     match types.(idx) with
-    | { final = true; ids = []; ct = Def_func_t (pt, rt) } ->
-      Ok (Some idx, (pt, rt))
+    | { ct = Def_func_t (pt, rt); _ } -> Ok (Some idx, (pt, rt))
     | _ -> parse_fail "type %d is not a function type" idx
 
 let read_block_type types input =

@@ -65,13 +65,17 @@ let write_f64 buf f =
 
 let write_indice buf (idx : Binary.indice) = write_u32_of_int buf idx
 
+(* Type indices in heap and block types are encoded as s33. *)
+let write_s33_indice buf (idx : Binary.indice) =
+  write_s64 buf (Int64.of_int idx)
+
 let write_char_indice buf c idx =
   Buffer.add_char buf c;
   write_indice buf idx
 
 let write_heaptype buf ht =
   match ht with
-  | Binary.TypeUse id -> write_indice buf id
+  | Binary.TypeUse id -> write_s33_indice buf id
   | Exn_ht -> Buffer.add_char buf '\x69'
   | Array_ht -> Buffer.add_char buf '\x6A'
   | Struct_ht -> Buffer.add_char buf '\x6B'
@@ -92,7 +96,9 @@ let write_reftype buf (nullable : Text.nullable) ht =
     write_heaptype buf ht
   | Null -> (
     match ht with
-    | Binary.TypeUse id -> write_char_indice buf '\x63' id
+    | Binary.TypeUse id ->
+      Buffer.add_char buf '\x63';
+      write_s33_indice buf id
     | _ ->
       (* When it's nullable and an abs_heap_type write it directly *)
       write_heaptype buf ht )
@@ -133,7 +139,7 @@ let write_block_type buf (typ : Binary.block_type option) =
   match typ with
   | None | Some (None, ([], [])) -> Buffer.add_char buf '\x40'
   | Some (None, ([], [ vt ])) -> write_valtype buf vt
-  | Some (Some idx, _) -> write_indice buf idx
+  | Some (Some idx, _) -> write_s33_indice buf idx
   (* TODO: memo
      will this pattern matching be enough with the use of the new modul.types field?
   *)
