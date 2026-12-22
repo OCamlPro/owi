@@ -1488,6 +1488,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         if b then Ok (env, hd :: tl) else Error (`Type_mismatch "select")
       | _ -> Error (`Type_mismatch "select")
       end
+    | Some ([] | _ :: _ :: _) -> Error `Invalid_result_arity
     | Some t ->
       let* () = list_iter (check_val_type env.modul) t in
       let t = List.map typ_of_val_type t in

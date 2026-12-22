@@ -957,7 +957,7 @@ let write_simple_instruction buf = function
   | Select None -> Buffer.add_char buf '\x1B'
   | Select (Some vts) ->
     Buffer.add_char buf '\x1C';
-    List.iter (write_valtype buf) vts
+    encode_vector_list buf vts write_valtype
   | Any_convert_extern ->
     Buffer.add_char buf '\xFB';
     write_u32 buf 26l

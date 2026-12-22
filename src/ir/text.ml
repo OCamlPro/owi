@@ -1562,8 +1562,7 @@ let rec pp_instr ~short ppf = function
   | Select vt ->
     begin match vt with
     | None -> pf ppf "select"
-    | Some vt -> pf ppf "select (%a)" pp_result_type vt
-    (* TODO: are the parens needed ? *)
+    | Some vt -> pf ppf "select %a" pp_result_type vt
     end
   | Nop -> pf ppf "nop"
   | Unreachable -> pf ppf "unreachable"
