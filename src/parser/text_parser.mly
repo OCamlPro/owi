@@ -1444,7 +1444,7 @@ let offset ==
   | ~ = expr; <>
 
 let elem_kind ==
-  | FUNC; { (Null : nullable), Func_ht }
+  | FUNC; { (No_null : nullable), Func_ht }
 
 let elem_expr ==
   | LPAR; ITEM; l = const_expr; RPAR; {
@@ -1481,7 +1481,7 @@ let elem ==
     [ Elem { id; typ; init; mode = Active (Some (Raw 0), offset); explicit_typ } ]
   }
   | ELEM; id = option(id); ~ = offset; init = list(elem_var); {
-    [ Elem { id; typ = ((Null : nullable), Func_ht); init; mode = Active (Some (Raw 0), offset); explicit_typ = false } ]
+    [ Elem { id; typ = ((No_null : nullable), Func_ht); init; mode = Active (Some (Raw 0), offset); explicit_typ = false } ]
   }
 
 let table ==
