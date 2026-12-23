@@ -77,3 +77,11 @@ val extend_s : Abstract_domain.Context.t -> int -> t -> t
 val wrap_i64 : Abstract_domain.Context.t -> Abstract_domain.Binary.t -> t
 
 val get_singleton_int : Abstract_domain.Context.t -> t -> int
+
+val fold_unsigned :
+     Abstract_domain.Context.t
+  -> t
+  -> max:int
+  -> 'acc
+  -> (Z.t -> 'acc -> 'acc)
+  -> 'acc

@@ -261,20 +261,12 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
         Log.warn (fun m -> m "call_ref with type mismatch");
         None
       | Ref_value fun_i ->
-        let size = Units.In_bits.s32 in
-        let lattice =
-          Abstract_domain.Query.binary ~size state.abs_state.ctx
-            (Abstract_i32.to_binary fun_i)
-        in
-        Abstract_domain.Query.Binary_Lattice.fold_crop_unsigned ~size lattice
-          ~inf:Z.zero
-          ~sup:(Z.of_int (Env.get_max_func_id state.env))
-          None
-          (fun case acc_state ->
-            let i = Z.to_int case in
-            let func = Env.get_func ~env:state.env i in
-            let next_state = eval_vfunc state func i instr in
-            State.join_opt next_state acc_state )
+        Abstract_i32.fold_unsigned state.abs_state.ctx fun_i
+          ~max:(Env.get_max_func_id state.env) None (fun case acc_state ->
+          let i = Z.to_int case in
+          let func = Env.get_func ~env:state.env i in
+          let next_state = eval_vfunc state func i instr in
+          State.join_opt next_state acc_state )
     end
 
   and call_indirect ~(env : Env.t) (state : State.t) instr
@@ -285,7 +277,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     let _null, ref_kind = Table.typ t in
     match ref_kind with
     | Func_ht | TypeUse _ ->
-      let size = Table.size t - 1 |> Z.of_int in
+      let size = Table.size t |> Z.of_int in
       let query =
         Abstract_domain.Query.binary ~size:Value.Size.b32 state.abs_state.ctx
           (Abstract_i32.to_binary fun_i)
@@ -301,7 +293,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       (* TODO: alarm *)
       let all_call_results =
         Abstract_domain.Query.Binary_Lattice.fold_crop_unsigned
-          ~size:Value.Size.b32 query ~inf:Z.zero ~sup:size []
+          ~size:Value.Size.b32 query ~inf:Z.zero ~sup:(Z.pred size) []
           begin fun fun_i acc ->
           let fun_ref = Table.get t (Z.to_int fun_i) in
           match Ref.get_func fun_ref with

@@ -69,9 +69,9 @@ type 'value t =
   | ExternAsAny of Extern.t option
   | AnyAsExtern of 'value t
 
-let pp fmt = function
+let pp ctx fmt = function
   | Extern _ -> Fmt.pf fmt "externref"
-  | Func _ -> Fmt.pf fmt "funcref"
+  | Func i -> Fmt.pf fmt "funcref %a" (Fmt.option (Abstract_i32.pp ctx)) i
   | NullExn -> Fmt.pf fmt "nullexnref"
   | NullRef -> Fmt.pf fmt "nullref"
   | _ -> assert false
@@ -83,9 +83,22 @@ let null = function
   | Any_ht | None_ht | Exn_ht | NoExn_ht -> assert false
   | Eq_ht | I31_ht | Struct_ht | Array_ht -> assert false
 
-let func (_f : int) =
-  assert false
-  (* Func (Some f) *)
+let func (f : i32) = Func (Some f)
+
+(* TODO: complete *)
+let to_binary = function
+  | Extern _ -> assert false
+  | Func i -> (
+    match i with None -> assert false | Some i -> Abstract_i32.to_binary i )
+  | NullExn -> assert false
+  | NullRef -> assert false
+  | Exn (_, _) -> assert false
+  | I31 i -> Abstract_i32.to_binary i
+  | NullI31 -> assert false
+  | Array _ -> .
+  | Struct _ -> .
+  | ExternAsAny _ -> assert false
+  | AnyAsExtern _ -> assert false
 
 let extern (type x) (t : x Type.Id.t) (v : x) : _ t = Extern (Some (E (t, v)))
 

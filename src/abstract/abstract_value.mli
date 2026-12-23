@@ -101,7 +101,7 @@ module Ref : sig
 
   val null : Binary.heap_type -> 'value t
 
-  val func : int -> 'value t
+  val func : i32 -> 'value t
 
   val get_func : 'value t -> i32 get_ref
 end

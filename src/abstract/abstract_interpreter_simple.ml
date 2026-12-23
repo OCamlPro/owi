@@ -2010,6 +2010,7 @@ let eval_ref env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
       let abs_state = { abs_state with stack } in
       State { abs_state; env }
   | Func i ->
+    let i = Abstract_i32.of_int ctx i in
     let stack = Stack.push_ref stack (Abstract_ref.func i) in
     let abs_state = { abs_state with stack } in
     State { abs_state; env }
@@ -2020,18 +2021,26 @@ let eval_table env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
   Binary.table_instr -> _ = function
   | Get tbl_i ->
     let i, stack = Stack.pop_i32 stack in
-    let i = Abstract_i32.get_singleton_int ctx i in
-    Log.err (fun m -> m "i = %i" i);
     let tbl = Env.get_table ~env tbl_i in
-    let size = Abstract_table.size tbl in
-    if i < 0 || i >= size then
-      (* TODO: alarm *)
-      Unreachable
-    else
+    let tbl_size = Table.size tbl in
+    let state_with_pushed_val i =
       let ref = Abstract_table.get tbl i in
       let stack = Stack.push_ref stack ref in
       let abs_state = { abs_state with stack } in
-      State { abs_state; env }
+      State.{ abs_state; env }
+    in
+    Abstract_i32.fold_unsigned ctx i ~max:tbl_size Unreachable (fun i acc ->
+      let i = Z.to_int i in
+      if i >= tbl_size then (
+        Log.warn (fun m ->
+          m "Call indirect with a possibily out of bounds index of the table" );
+        acc )
+      else
+        match acc with
+        | Unreachable -> State (state_with_pushed_val i)
+        | State state ->
+          let new_state = state_with_pushed_val i in
+          State (State.join state new_state) )
   | Set tbl_i ->
     let v, stack = Stack.pop_as_ref stack in
     let i, stack = Stack.pop_i32 stack in

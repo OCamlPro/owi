@@ -2988,8 +2988,8 @@ struct
         Next_instruction.continue state |> Next_instruction.with_instr_counter
       in
       let r, stack = Stack.pop_as_ref stack in
-      let* matches = ref_matches_ref_type ~env r rt2  in
-      let matches =  Boolean.of_bool matches in
+      let* matches = ref_matches_ref_type ~env r rt2 in
+      let matches = Boolean.of_bool matches in
       let* matches, stack =
         let* matches =
           select matches ~instr_counter_false ~instr_counter_true
@@ -3009,7 +3009,7 @@ struct
         Next_instruction.branch state i |> Next_instruction.with_instr_counter
       in
       let r, stack = Stack.pop_as_ref stack in
-      let* matches = ref_matches_ref_type ~env r rt2  in
+      let* matches = ref_matches_ref_type ~env r rt2 in
       let matches = Boolean.of_bool matches in
       let* matches, stack =
         let* matches =

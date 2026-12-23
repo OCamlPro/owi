@@ -22,19 +22,23 @@ let gen_new_value ~widens a b state_a state_b
    *)
   let (Context.Result (inc, in_tup, local_cont)) =
     Abstract_domain.serialize_binary ~size ~widens state_a.abs_state.ctx
-      (Value.to_binary a) state_b.abs_state.ctx (Value.to_binary b)
-      (inc, intup)
+      (Value.to_binary a) state_b.abs_state.ctx (Value.to_binary b) (inc, intup)
   in
   let cont ctx out_tuple =
     let value, out_tuple = local_cont ctx out_tuple in
     let container, out_tuple = cont ctx out_tuple in
     let b =
       match (a, b) with
-      | Value.I32 _, Value.I32 _ -> Value.I32 (Abstract_i32.of_binary value)
-      | Value.I64 _, Value.I64 _ -> Value.I64 (Abstract_i64.of_binary value)
-      | Value.F32 _, Value.F32 _ -> Value.F32 (Abstract_f32.of_binary value)
-      | Value.F64 _, Value.F64 _ -> Value.F64 (Abstract_f64.of_binary value)
-      | Value.V128 _, Value.V128 _ -> Value.V128 (Abstract_v128.of_binary value)
+      | I32 _, I32 _ -> Value.I32 (Abstract_i32.of_binary value)
+      | I64 _, I64 _ -> I64 (Abstract_i64.of_binary value)
+      | F32 _, F32 _ -> F32 (Abstract_f32.of_binary value)
+      | F64 _, F64 _ -> F64 (Abstract_f64.of_binary value)
+      | V128 _, V128 _ -> V128 (Abstract_v128.of_binary value)
+      | Ref (Func _), Ref (Func _) ->
+        Ref (Abstract_ref.func (Abstract_i32.of_binary value))
+      | Ref (I31 _), Ref (I31 _) ->
+        Ref (Abstract_ref.func (Abstract_i32.of_binary value))
+      | Ref _, Ref _ -> assert false
       | _ -> assert false
     in
     (f b container, out_tuple)
@@ -135,3 +139,15 @@ let join_opt state_a state_b =
   | None, Some state | Some state, None -> Some state
   | None, None -> None
 
+let join_value v1 v2 state =
+  let init_res =
+    Abstract_domain.Context.Result
+      ( true
+      , Abstract_domain.Context.Phi_args.empty ()
+      , fun _ctx out -> (v1, out) )
+  in
+  let (Abstract_domain.Context.Result (_inc, intup, cont)) =
+    gen_new_value ~widens:false v1 v2 state state init_res Fun.const
+  in
+  let out = Abstract_domain.nondet_same_context state.abs_state.ctx intup in
+  fst @@ cont state.abs_state.ctx out

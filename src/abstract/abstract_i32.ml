@@ -105,3 +105,8 @@ let get_singleton_int ctx x =
   match Abstract_domain.Query.Binary_Lattice.is_singleton ~size query with
   | Some z -> Z.to_int z
   | None -> assert false
+
+let fold_unsigned ctx x ~max acc f =
+  let lattice = Abstract_domain.Query.binary ~size ctx x in
+  Abstract_domain.Query.Binary_Lattice.fold_crop_unsigned ~size lattice
+    ~inf:Z.zero ~sup:(Z.of_int max) acc f

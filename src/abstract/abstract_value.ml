@@ -56,7 +56,7 @@ let pp_with_ctx ctx ppf = function
   | F32 _b -> Fmt.pf ppf "f32 ..."
   | F64 _b -> Fmt.pf ppf "f64 ..."
   | V128 _v -> Fmt.pf ppf "v128 ..."
-  | Ref _r -> Fmt.pf ppf "ref ..."
+  | Ref r -> Fmt.pf ppf "%a" (Abstract_ref.pp ctx) r
 
 let to_binary = function
   | I32 b -> Abstract_i32.to_binary b
@@ -64,7 +64,7 @@ let to_binary = function
   | F32 b -> Abstract_f32.to_binary b
   | F64 b -> Abstract_f64.to_binary b
   | V128 v -> Abstract_v128.to_binary v
-  | Ref _r -> assert false
+  | Ref r -> Abstract_ref.to_binary r
 
 let of_binary size x =
   match Units.In_bits.to_int size with
@@ -76,7 +76,7 @@ let size_of = function
   | I32 _ | F32 _ -> Size.b32
   | I64 _ | F64 _ -> Size.b64
   | V128 _ -> Size.b128
-  | Ref _ -> assert false
+  | Ref _ -> Size.b32
 
 let to_boolean ctx x =
   let size = Size.b32 in
