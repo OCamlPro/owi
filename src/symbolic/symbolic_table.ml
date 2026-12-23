@@ -39,22 +39,19 @@ let max_size t =
         max2int )
       max
 
-let grow t _new_size _x =
-  (* TODO
-     let new_size = Int32.to_int new_size in
-     let new_table = Array.make new_size x in
-     Array.blit t.data 0 new_table 0 (Array.length t.data);
-     t.data <- new_table
-  *)
-  Log.warn (fun m -> m "used dummy table.grow implementation");
-  t
+let grow t new_size x =
+  let new_size = Int32.to_int new_size in
+  let rec loop i data =
+    if i < new_size then loop (i + 1) (IntMap.add i x data) else { t with data }
+  in
+  loop (size t) t.data
 
 let fill t pos len x =
   let pos = Int32.to_int pos in
   let len = Int32.to_int len in
   let rec loop i data =
     if i < pos + len then
-      let data = IntMap.add i x t.data in
+      let data = IntMap.add i x data in
       loop (i + 1) data
     else { t with data }
   in
@@ -89,4 +86,4 @@ let init ~null_heap_type (typ : Binary.Table.Type.t) : t =
   in
   { data; limits; typ }
 
-let get_type _ = assert false
+let get_type { limits; typ; _ } = (limits, typ)
