@@ -506,15 +506,7 @@ let convert_simple_instruction : Binary.simple_instruction -> Text.instr =
   | I31 i -> I31 i
   | Struct i -> Struct (convert_struct_instr i)
   | Array i -> Array (convert_array_instr i)
-  | Select typ ->
-    begin match typ with
-    | None -> Select None
-    | Some [ t ] -> Select (Some [ convert_val_type t ])
-    | Some [] | Some (_ :: _ :: _) ->
-      (* invalid result arity *)
-      (* TODO: maybe we could change the type of Binary.Select to prevent this from happening? *)
-      assert false
-    end
+  | Select typ -> Select (Option.map (List.map convert_val_type) typ)
   | Unreachable -> Unreachable
   | Drop -> Drop
   | Nop -> Nop

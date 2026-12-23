@@ -21,9 +21,18 @@ let pp_id_opt ppf = function None -> () | Some i -> pf ppf " %a" pp_id i
 let pp_indice ppf = function Raw u -> int ppf u | Text i -> pp_id ppf i
 
 let pp_indice_not0 ppf = function
-  | Text i -> pp_id ppf i
+  | Text i -> pf ppf " %a" pp_id i
   | Raw 0 -> ()
   | Raw u -> Fmt.pf ppf " %d" u
+
+(* Print a string as the content of a text format string literal. *)
+let pp_name ppf s =
+  String.iter
+    (function
+      | ('"' | '\\' | '\x00' .. '\x1f' | '\x7f') as c ->
+        pf ppf "\\%02x" (Char.code c)
+      | c -> Fmt.char ppf c )
+    s
 
 let pp_indice_opt ppf = function None -> () | Some i -> pp_indice ppf i
 
@@ -342,14 +351,17 @@ let func_type_eq (pt1, rt1) (pt2, rt2) =
 
 type field_type = mut * storage_type
 
-let pp_field_type fmt (m, st) = Fmt.pf fmt "%a %a" pp_mut m pp_storage_type st
+let pp_field_type fmt (m, st) =
+  match (m : mut) with
+  | Const -> pp_storage_type fmt st
+  | Var -> Fmt.pf fmt "(mut %a)" pp_storage_type st
 
 type field = indice option * field_type
 
 let pp_field fmt (id_opt, ft) =
   match id_opt with
-  | None -> Fmt.pf fmt "%a" pp_field_type ft
-  | Some id -> Fmt.pf fmt "%a %a" pp_indice id pp_field_type ft
+  | None -> Fmt.pf fmt "(field %a)" pp_field_type ft
+  | Some id -> Fmt.pf fmt "(field %a %a)" pp_indice id pp_field_type ft
 
 type comp_type =
   | Def_struct_t of field list
@@ -358,7 +370,7 @@ type comp_type =
 
 let pp_comp_type fmt = function
   | Def_struct_t fl ->
-    Fmt.pf fmt "(struct %a)" (Fmt.list ~sep:Fmt.comma pp_field) fl
+    Fmt.pf fmt "(struct%a)" (with_space_list (Fmt.list ~sep:Fmt.sp pp_field)) fl
   | Def_array_t ft -> Fmt.pf fmt "(array %a)" pp_field_type ft
   | Def_func_t ft -> Fmt.pf fmt "%a" pp_func_type ft
 (* TODO: ensure proper printing *)
@@ -396,11 +408,12 @@ let sub_type_eq { final = f1; ct = ct1; _ } { final = f2; ct = ct2; _ } =
   Bool.equal f1 f2 && comp_type_eq ct1 ct2
 
 let pp_sub_type fmt { final; ids; ct } =
-  Fmt.pf fmt "%a%a%a"
-    (fun fmt b -> if b && not (List.is_empty ids) then Fmt.pf fmt "final ")
-    final
-    (Fmt.list (fun fmt id -> Fmt.pf fmt "%a " pp_indice id))
-    ids pp_comp_type ct
+  if final && List.is_empty ids then pp_comp_type fmt ct
+  else
+    Fmt.pf fmt "(sub%s%a %a)"
+      (if final then " final" else "")
+      (with_space_list (Fmt.list ~sep:Fmt.sp pp_indice))
+      ids pp_comp_type ct
 
 type block_type =
   | Bt_ind of indice
@@ -509,8 +522,8 @@ let pp_i32_instr ppf = function
   | Wrap_i64 -> pf ppf "i32.wrap_i64"
   | Trunc_f_s nn -> pf ppf "i32.trunc_f%a_s" pp_nn nn
   | Trunc_f_u nn -> pf ppf "i32.trunc_f%a_u" pp_nn nn
-  | Trunc_sat_f_s nn -> pf ppf "i32.truc_sat_f%a_s" pp_nn nn
-  | Trunc_sat_f_u nn -> pf ppf "i32.truc_sat_f%a_u" pp_nn nn
+  | Trunc_sat_f_s nn -> pf ppf "i32.trunc_sat_f%a_s" pp_nn nn
+  | Trunc_sat_f_u nn -> pf ppf "i32.trunc_sat_f%a_u" pp_nn nn
   | Reinterpret_f nn -> pf ppf "i32.reinterpret_f%a" pp_nn nn
   | Load (indice, memarg) ->
     pf ppf "i32.load%a%a" pp_indice_not0 indice pp_memarg memarg
@@ -1558,8 +1571,7 @@ let rec pp_instr ~short ppf = function
   | Select vt ->
     begin match vt with
     | None -> pf ppf "select"
-    | Some vt -> pf ppf "select (%a)" pp_result_type vt
-    (* TODO: are the parens needed ? *)
+    | Some vt -> pf ppf "select %a" pp_result_type vt
     end
   | Nop -> pf ppf "nop"
   | Unreachable -> pf ppf "unreachable"
@@ -1598,6 +1610,8 @@ let rec pp_instr ~short ppf = function
   | Return_call id -> pf ppf "return_call %a" pp_indice id
   | Return_call_indirect (tbl_id, ty_id) ->
     pf ppf "return_call_indirect %a %a" pp_indice tbl_id pp_block_type ty_id
+  | Return_call_ref (Bt_ind id | Bt_raw (Some id, _)) ->
+    pf ppf "return_call_ref %a" pp_indice id
   | Return_call_ref ty_id -> pf ppf "return_call_ref %a" pp_block_type ty_id
   | Call id -> pf ppf "call %a" pp_indice id
   | Call_indirect (tbl_id, ty_id) ->
@@ -1800,7 +1814,7 @@ module Import = struct
     }
 
   let pp ppf i =
-    pf ppf {|(import "%a" "%a" %a)|} string i.modul_name string i.name Type.pp
+    pf ppf {|(import "%a" "%a" %a)|} pp_name i.modul_name pp_name i.name Type.pp
       i.typ
 end
 
@@ -1826,7 +1840,7 @@ module Export = struct
     ; typ : Type.t
     }
 
-  let pp ppf (e : t) = pf ppf {|(export "%s" %a)|} e.name Type.pp e.typ
+  let pp ppf (e : t) = pf ppf {|(export "%a" %a)|} pp_name e.name Type.pp e.typ
 end
 
 module Module = struct

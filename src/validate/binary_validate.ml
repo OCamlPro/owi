@@ -10,6 +10,7 @@ open Fmt
 type typ =
   | Num_type of Text.num_type
   | Ref_type of ref_type
+  | Bot_ref
   | Any
   | Something
 
@@ -18,6 +19,7 @@ let sp fmt () = Fmt.string fmt " "
 let pp_typ fmt = function
   | Num_type t -> Text.pp_num_type fmt t
   | Ref_type t -> pp_ref_type fmt t
+  | Bot_ref -> string fmt "(ref bot)"
   | Any -> string fmt "any"
   | Something -> string fmt "something"
 
@@ -46,9 +48,22 @@ let check_data modul n =
   if n >= Array.length modul.data then Error (`Unknown_data (Text.Raw n))
   else Ok ()
 
+let check_heap_type (modul : Module.t) = function
+  | TypeUse i when i >= Array.length modul.types ->
+    Error (`Unknown_type (Text.Raw i))
+  | _ -> Ok ()
+
+let check_val_type modul (t : Binary.val_type) =
+  match t with
+  | Ref_type (_, ht) -> check_heap_type modul ht
+  | Num_type _ -> Ok ()
+
+(* [align] is the log2 of the alignment, [max_align] is in bytes. *)
 let check_memarg ~is_i64 ({ align; offset } : memarg) max_align =
   let* () =
-    if Int32.le max_align align then Error `Alignment_too_large else Ok ()
+    if Int32.lt_u 4l align || Int32.lt max_align (Int32.shl 1l align) then
+      Error `Alignment_too_large
+    else Ok ()
   in
   if (not is_i64) && Int64.lt_u 0xffff_ffffL offset then
     Error `Offset_out_of_range
@@ -335,7 +350,9 @@ end = struct
     | Num_type expected, Num_type got -> match_num_type expected got
     | Ref_type expected, Ref_type got ->
       match_ref_type ?subtype env ~expected ~got
-    | Num_type _, Ref_type _ | Ref_type _, Num_type _ -> Ok false
+    | (Ref_type _ | Bot_ref), Bot_ref | Bot_ref, Ref_type _ -> Ok true
+    | Num_type _, (Ref_type _ | Bot_ref) | (Ref_type _ | Bot_ref), Num_type _ ->
+      Ok false
 
   let rec equal env s s' =
     match (s, s') with
@@ -374,7 +391,7 @@ end = struct
     | Error e -> Error e
 
   let pop_ref = function
-    | (Ref_type _ as typ) :: tl -> Ok (typ, tl)
+    | ((Ref_type _ | Bot_ref) as typ) :: tl -> Ok (typ, tl)
     | (Something as typ) :: tl -> Ok (typ, tl)
     | (Any as typ) :: _ as stack -> Ok (typ, stack)
     | _ -> Error (`Type_mismatch "pop_ref")
@@ -399,6 +416,7 @@ let typ_equal modul ~expected ~got =
   | Ref_type expected, Ref_type got ->
     let+ b = Stack.match_ref_type ~subtype:true modul ~expected ~got in
     b
+  | (Ref_type _ | Bot_ref), Bot_ref | Bot_ref, Ref_type _ -> Ok true
   | Any, _ | _, Any -> Ok true
   | Something, _ | _, Something -> Ok true
   | _, _ -> Ok false
@@ -412,12 +430,26 @@ let is_func_type modul (ref_type : ref_type) =
     | _ -> false )
   | _ -> false
 
+(* Checks that [t] is in the same hierarchy as [ht]. *)
+let check_hierarchy modul ht t msg =
+  match t with
+  | Ref_type (_, got) ->
+    let expected =
+      match ht with
+      | Func_ht | NoFunc_ht -> Func_ht
+      | Exn_ht | NoExn_ht -> Exn_ht
+      | Extern_ht | NoExtern_ht -> Extern_ht
+      | TypeUse _ when is_func_type modul (Null, ht) -> Func_ht
+      | _ -> Any_ht
+    in
+    let* ok = Stack.match_heap_type ~subtype:true modul ~expected ~got in
+    if ok then Ok () else Error (`Type_mismatch msg)
+  | _ -> Ok ()
+
 let ref_type_as_non_null t =
   match t with
   | Ref_type (_, rt) -> Ok (Ref_type (No_null, rt))
-  | (Any | Something) as t ->
-    (* TODO: what should be done in this case? *)
-    Ok t
+  | Bot_ref | Any | Something -> Ok Bot_ref
   | _ -> assert false
 
 let ref_type_diff (n1, ht1) (n2, _ht2) =
@@ -1013,10 +1045,8 @@ let typecheck_ref_instr (env : Env.t) stack = function
     let* t = ref_type_as_non_null t in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
-  (* TODO: The type can be Something/Any, and if its a Ref_type the heap_type
-     can be a TypeUse or Extern_ht. The pushed type should account for that
-     and restrict whatever the type is to non_null. *)
   | Null rt ->
+    let* () = check_heap_type env.modul rt in
     let+ stack = Stack.push [ Ref_type (Null, rt) ] stack in
     (env, stack)
   | Func i ->
@@ -1036,12 +1066,16 @@ let typecheck_ref_instr (env : Env.t) stack = function
     in
     let+ stack = Stack.push [ i32 ] stack in
     (env, stack)
-  | Test _rt ->
-    let* _t, stack = Stack.pop_ref stack in
+  | Test (_, ht) ->
+    let* () = check_heap_type env.modul ht in
+    let* t, stack = Stack.pop_ref stack in
+    let* () = check_hierarchy env.modul ht t "ref.test" in
     let+ stack = Stack.push [ i32 ] stack in
     (env, stack)
   | Cast rt ->
-    let* _t, stack = Stack.pop_ref stack in
+    let* () = check_heap_type env.modul (snd rt) in
+    let* t, stack = Stack.pop_ref stack in
+    let* () = check_hierarchy env.modul (snd rt) t "ref.cast" in
     let+ stack = Stack.push [ Ref_type rt ] stack in
     (env, stack)
 
@@ -1065,6 +1099,7 @@ let typecheck_local_instr env stack : Binary.local_instr -> _ = function
     (env, stack)
   | Tee i ->
     let* { typ = t; _ } = Env.local_get i env in
+    let* env = Env.local_set_init i env in
     let* stack = Stack.pop env.modul [ t ] stack in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
@@ -1446,7 +1481,7 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
     begin match t with
     | None ->
       begin match stack with
-      | Ref_type _ :: _tl -> Error (`Type_mismatch "select implicit")
+      | (Ref_type _ | Bot_ref) :: _tl -> Error (`Type_mismatch "select implicit")
       | Any :: _ -> Ok (env, [ Something; Any ])
       | hd :: Any :: _ -> Ok (env, hd :: [ Any ])
       | hd :: hd' :: tl ->
@@ -1454,7 +1489,9 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         if b then Ok (env, hd :: tl) else Error (`Type_mismatch "select")
       | _ -> Error (`Type_mismatch "select")
       end
+    | Some ([] | _ :: _ :: _) -> Error `Invalid_result_arity
     | Some t ->
+      let* () = list_iter (check_val_type env.modul) t in
       let t = List.map typ_of_val_type t in
       let* stack = Stack.pop env.modul t stack in
       let* stack = Stack.pop env.modul t stack in
@@ -1475,7 +1512,8 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Any_ht) ] stack
         else Error (`Type_mismatch "any.convert_extern: expected extern ref")
-      | (Any | Something) as ref -> Stack.push [ ref ] stack
+      | Bot_ref | Any | Something ->
+        Stack.push [ Ref_type (No_null, Any_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "any.convert_extern: expected a ref type")
     in
@@ -1490,7 +1528,8 @@ let typecheck_simple_instruction (env : Env.t) (stack : stack) :
         in
         if ok then Stack.push [ Ref_type (null, Extern_ht) ] stack
         else Error (`Type_mismatch "extern.convert_any: expected any ref")
-      | (Any | Something) as ref -> Stack.push [ ref ] stack
+      | Bot_ref | Any | Something ->
+        Stack.push [ Ref_type (No_null, Extern_ht) ] stack
       | Num_type _ ->
         Error (`Type_mismatch "extern.convert_any: expected a ref type")
     in
@@ -1648,7 +1687,9 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
   | Br_on_null i ->
     let* t, stack = Stack.pop_ref stack in
     let* jt = Env.block_type_get i env in
-    let* _stack = Stack.pop ~subtype:false env.modul jt stack in
+    (* The values under the reference get the label's types. *)
+    let* stack = Stack.pop env.modul jt stack in
+    let* stack = Stack.push jt stack in
     let* t = ref_type_as_non_null t in
     let+ stack = Stack.push [ t ] stack in
     (env, stack)
@@ -1657,7 +1698,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
     let* t = ref_type_as_non_null t in
     let* jt = Env.block_type_get i env in
     let* check_stack = Stack.push [ t ] stack in
-    let+ _stack = Stack.pop ~subtype:false env.modul jt check_stack in
+    let* stack = Stack.pop env.modul jt check_stack in
+    let+ stack =
+      match jt with
+      | _ :: prefix -> Stack.push prefix stack
+      | [] -> Error (`Type_mismatch "br_on_non_null")
+    in
     (env, stack)
   | Br_on_cast (id, rt1, rt2) ->
     let* is_sub =
@@ -1672,11 +1718,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
       let* rt = Env.block_type_get id env in
       let* check_stack = Stack.push [ Ref_type rt2 ] stack in
       let* _ = Stack.pop env.modul rt check_stack in
-      let* _ =
-        (* stack exactly matches rt prefix *)
+      let* stack =
         match rt with
-        | _ :: rt_prefix -> Stack.pop ~subtype:false env.modul rt_prefix stack
-        | [] -> Ok stack
+        | _ :: rt_prefix ->
+          let* stack = Stack.pop env.modul rt_prefix stack in
+          Stack.push rt_prefix stack
+        | [] -> Error (`Type_mismatch "br_on_cast")
       in
       (* push rt_diff (rt1 \ rt2) *)
       let rt_diff = ref_type_diff rt1 rt2 in
@@ -1696,11 +1743,12 @@ let rec typecheck_instr (env : Env.t) (stack : stack) (instr : instr Annotated.t
       let rt_diff = ref_type_diff rt1 rt2 in
       let* check_stack = Stack.push [ Ref_type rt_diff ] stack in
       let* _ = Stack.pop env.modul rt check_stack in
-      let* _ =
-        (* stack exactly matches rt prefix *)
+      let* stack =
         match rt with
-        | _ :: prefix -> Stack.pop ~subtype:false env.modul prefix stack
-        | [] -> Ok stack
+        | _ :: prefix ->
+          let* stack = Stack.pop env.modul prefix stack in
+          Stack.push prefix stack
+        | [] -> Error (`Type_mismatch "br_on_cast_fail")
       in
       (* push rt2 *)
       let+ stack = Stack.push [ Ref_type rt2 ] stack in
@@ -1742,6 +1790,7 @@ let typecheck_function (modul : Module.t) func refs =
   | Origin.Imported _ -> Ok ()
   | Local (func : Func.t) ->
     let _, (params, result) = func.type_f in
+    let* () = list_iter (fun (_, t) -> check_val_type modul t) func.locals in
     let env =
       Env.make ~params ~modul ~locals:func.locals ~result_type:result ~refs
     in
@@ -1761,7 +1810,9 @@ let typecheck_simple_const_instruction ?known_globals ~is_init
   | F32 (Const _) -> Stack.push [ f32 ] stack
   | F64 (Const _) -> Stack.push [ f64 ] stack
   | V128 (Const _) -> Stack.push [ v128 ] stack
-  | Ref (Null t) -> Stack.push [ Ref_type (Null, t) ] stack
+  | Ref (Null t) ->
+    let* () = check_heap_type modul t in
+    Stack.push [ Ref_type (Null, t) ] stack
   | Ref (Func i) ->
     if i >= Array.length modul.func then Error (`Unknown_func (Text.Raw i))
     else
@@ -1791,25 +1842,27 @@ let typecheck_simple_const_instruction ?known_globals ~is_init
         | Var -> Error `Constant_expression_required
       in
       Stack.push [ typ_of_val_type typ ] stack
-  | I32
-      ( Add | Mul | Sub | Div_s | Div_u | Rem_s | Rem_u | And | Or | Xor | Shl
-      | Shr_s | Shr_u | Rotl | Rotr ) ->
+  | I32 (Add | Mul | Sub) ->
     let* stack = Stack.pop modul [ i32; i32 ] stack in
     Stack.push [ i32 ] stack
-  | I64
-      ( Add | Mul | Sub | Div_s | Div_u | Rem_s | Rem_u | And | Or | Xor | Shl
-      | Shr_s | Shr_u | Rotl | Rotr ) ->
+  | I64 (Add | Mul | Sub) ->
     let* stack = Stack.pop modul [ i64; i64 ] stack in
     Stack.push [ i64 ] stack
   | I31 Ref ->
     let* stack = Stack.pop modul [ i32 ] stack in
     Stack.push [ Ref_type (No_null, I31_ht) ] stack
   | Extern_convert_any ->
+    let null =
+      match stack with Ref_type (No_null, _) :: _ -> Text.No_null | _ -> Null
+    in
     let* stack = Stack.pop modul [ Ref_type (Null, Any_ht) ] stack in
-    Stack.push [ Ref_type (Null, Extern_ht) ] stack
+    Stack.push [ Ref_type (null, Extern_ht) ] stack
   | Any_convert_extern ->
+    let null =
+      match stack with Ref_type (No_null, _) :: _ -> Text.No_null | _ -> Null
+    in
     let* stack = Stack.pop modul [ Ref_type (Null, Extern_ht) ] stack in
-    Stack.push [ Ref_type (Null, Any_ht) ] stack
+    Stack.push [ Ref_type (null, Any_ht) ] stack
   | Array (New id) ->
     let* _mut, st = Env.type_get_array id modul in
     let elem_ty = unpack_storage_type st in
@@ -1867,14 +1920,9 @@ let typecheck_const_expr ?known_globals ?(is_init = false) (modul : Module.t)
 let typecheck_global (modul : Module.t) refs known_globals
   (global : (Global.t, Global.Type.t) Origin.t) =
   match global with
-  | Imported _ -> Ok ()
+  | Imported { typ; _ } -> check_val_type modul (snd typ)
   | Local { typ; init; _ } -> (
-    let* () =
-      match snd typ with
-      | Binary.Ref_type (_, TypeUse i) when i >= Array.length modul.types ->
-        Error (`Unknown_type (Text.Raw i))
-      | _ -> Ok ()
-    in
+    let* () = check_val_type modul (snd typ) in
     let* real_type = typecheck_const_expr ~known_globals modul refs init in
     match real_type with
     | [ real_type ] ->
@@ -1885,6 +1933,7 @@ let typecheck_global (modul : Module.t) refs known_globals
 
 let typecheck_elem modul refs (elem : Elem.t) =
   let elem_null, elem_ty = elem.typ in
+  let* () = check_heap_type modul elem_ty in
   let* () =
     list_iter
       (fun init ->

@@ -139,7 +139,11 @@ let id_char =
     | '!' | '#' | '$' | '%' | '&' | '\'' | '*' | '+' | '-' | '.' | '/' | ':'
     | '<' | '=' | '>' | '?' | '@' | '\\' | '^' | '_' | '`' | '|' | '~' )]
 
-let string_elem = [%sedlex.regexp? Sub (any, "\"") | "\\\""]
+let control = [%sedlex.regexp? 0x00 .. 0x1f | 0x7f]
+
+let string_elem =
+  [%sedlex.regexp?
+    Sub (any, ("\"" | '\\' | control)) | '\\', Sub (any, control)]
 
 let name = [%sedlex.regexp? "\"", Star string_elem, "\""]
 
@@ -182,10 +186,13 @@ let rec token buf =
     let annotid = String.sub annotid 3 (String.length annotid - 4) in
     let annotid = mk_string buf annotid in
     if String.equal "" annotid then raise Empty_annotation_id
-    else begin
-      annot buf;
-      token buf
-    end
+    else
+      begin match Wutf8.check_utf8 annotid with
+      | Error _ -> raise Sedlexing.MalFormed
+      | Ok () ->
+        annot buf;
+        token buf
+      end
   | "(@", Plus id_char ->
     annot buf;
     token buf
@@ -205,6 +212,8 @@ let rec token buf =
     let name = String.sub name 1 (String.length name - 2) in
     let name = mk_string buf name in
     NAME name
+  | "\"", Star string_elem, control ->
+    raise (Illegal_character "illegal control character")
   | "\"", Star string_elem -> raise Unclosed_string
   | eof -> EOF
   (* | "" -> EOF *)

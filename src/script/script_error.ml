@@ -72,8 +72,8 @@ let check_exception ~got =
 let check_result ~expected ~got =
   match got with
   | Ok _whatever ->
-    Abstract_trace.trace_wast_test_res Ok;
-    Ok ()
+    Abstract_trace.trace_wast_test_res (Fail { expected; got = "no error" });
+    Error (`Did_not_fail_but_expected expected)
   | Error got ->
     Abstract_trace.trace_wast_test_res
       (Fail { expected; got = Result.err_to_string got });

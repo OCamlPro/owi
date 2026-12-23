@@ -65,13 +65,17 @@ let write_f64 buf f =
 
 let write_indice buf (idx : Binary.indice) = write_u32_of_int buf idx
 
+(* Type indices in heap and block types are encoded as s33. *)
+let write_s33_indice buf (idx : Binary.indice) =
+  write_s64 buf (Int64.of_int idx)
+
 let write_char_indice buf c idx =
   Buffer.add_char buf c;
   write_indice buf idx
 
 let write_heaptype buf ht =
   match ht with
-  | Binary.TypeUse id -> write_indice buf id
+  | Binary.TypeUse id -> write_s33_indice buf id
   | Exn_ht -> Buffer.add_char buf '\x69'
   | Array_ht -> Buffer.add_char buf '\x6A'
   | Struct_ht -> Buffer.add_char buf '\x6B'
@@ -92,7 +96,9 @@ let write_reftype buf (nullable : Text.nullable) ht =
     write_heaptype buf ht
   | Null -> (
     match ht with
-    | Binary.TypeUse id -> write_char_indice buf '\x63' id
+    | Binary.TypeUse id ->
+      Buffer.add_char buf '\x63';
+      write_s33_indice buf id
     | _ ->
       (* When it's nullable and an abs_heap_type write it directly *)
       write_heaptype buf ht )
@@ -133,7 +139,7 @@ let write_block_type buf (typ : Binary.block_type option) =
   match typ with
   | None | Some (None, ([], [])) -> Buffer.add_char buf '\x40'
   | Some (None, ([], [ vt ])) -> write_valtype buf vt
-  | Some (Some idx, _) -> write_indice buf idx
+  | Some (Some idx, _) -> write_s33_indice buf idx
   (* TODO: memo
      will this pattern matching be enough with the use of the new modul.types field?
   *)
@@ -740,9 +746,9 @@ let write_f64x2_instr _buf : Text.f64x2_instr -> _ = function
   | Replace_lane _ -> raise @@ Failure "TODO: f64x2.Replace_lane _"
 
 let write_ref_instr buf : Binary.ref_instr -> _ = function
-  | Null rt ->
+  | Null ht ->
     Buffer.add_char buf '\xD0';
-    write_reftype buf Text.Null rt
+    write_heaptype buf ht
   | Is_null -> Buffer.add_char buf '\xD1'
   | Func idx -> write_char_indice buf '\xD2' idx
   | Eq -> Buffer.add_char buf '\xD3'
@@ -951,7 +957,7 @@ let write_simple_instruction buf = function
   | Select None -> Buffer.add_char buf '\x1B'
   | Select (Some vts) ->
     Buffer.add_char buf '\x1C';
-    List.iter (write_valtype buf) vts
+    encode_vector_list buf vts write_valtype
   | Any_convert_extern ->
     Buffer.add_char buf '\xFB';
     write_u32 buf 26l
@@ -1005,10 +1011,15 @@ let rec write_instr buf instr =
     Buffer.add_char buf '\x11';
     write_block_type_idx buf bt;
     write_indice buf idx
-  | Return_call _ -> raise @@ Failure "TODO: Return_call _ "
-  | Return_call_indirect _ -> raise @@ Failure "TODO: Return_call_indirect _ "
-  | Return_call_ref _ -> raise @@ Failure "TODO: Return_call_ref _ "
-  | Call_ref _ -> raise @@ Failure "TODO: call_ref"
+  | Return_call idx -> write_char_indice buf '\x12' idx
+  | Return_call_indirect (idx, bt) ->
+    Buffer.add_char buf '\x13';
+    write_block_type_idx buf bt;
+    write_indice buf idx
+  | Call_ref idx -> write_char_indice buf '\x14' idx
+  | Return_call_ref bt ->
+    Buffer.add_char buf '\x15';
+    write_block_type_idx buf bt
   | Try_table (_str, bt, catches, expr) ->
     Buffer.add_char buf '\x1F';
     write_block_type buf bt;
@@ -1091,21 +1102,31 @@ let write_locals buf locals =
     compressed
 
 let write_element buf ({ typ = nullable, ht; init; mode; _ } : Elem.t) =
+  let is_ref_func =
+    match ht with
+    | Func_ht ->
+      List.for_all
+        (fun expr ->
+          match expr.Annotated.raw with
+          | [ { Annotated.raw = Simple (Ref (Func _)); _ } ] -> true
+          | _ -> false )
+        init
+    | _ -> false
+  in
+  let is_funcref =
+    match (nullable, ht) with Null, Func_ht -> true | _ -> false
+  in
   let write_init buf init =
-    let is_ref_func = ref true in
     encode_vector_list buf init (fun buf expr ->
       match expr.Annotated.raw with
-      | [ { Annotated.raw = Simple (Ref (Func idx)); _ } ] ->
+      | [ { Annotated.raw = Simple (Ref (Func idx)); _ } ] when is_ref_func ->
         write_indice buf idx
-      | _ ->
-        write_expr buf expr ~end_op_code:None;
-        is_ref_func := false );
-    !is_ref_func
+      | _ -> write_expr buf expr ~end_op_code:None )
   in
   match mode with
   | Passive ->
     let elem_buf = Buffer.create 16 in
-    let is_ref_func = write_init elem_buf init in
+    write_init elem_buf init;
     if is_ref_func then begin
       write_u32_of_int buf 1;
       Buffer.add_char buf '\x00';
@@ -1118,7 +1139,7 @@ let write_element buf ({ typ = nullable, ht; init; mode; _ } : Elem.t) =
     end
   | Declarative ->
     let elem_buf = Buffer.create 16 in
-    let is_ref_func = write_init elem_buf init in
+    write_init elem_buf init;
     if is_ref_func then begin
       write_u32_of_int buf 3;
       Buffer.add_char buf '\x00';
@@ -1129,15 +1150,15 @@ let write_element buf ({ typ = nullable, ht; init; mode; _ } : Elem.t) =
       write_reftype buf nullable ht;
       Buffer.add_buffer buf elem_buf
     end
-  | Active (0, expr) ->
+  | Active (0, expr) when is_ref_func || is_funcref ->
     let elem_buf = Buffer.create 16 in
-    let is_ref_func = write_init elem_buf init in
+    write_init elem_buf init;
     if is_ref_func then write_u32_of_int buf 0 else write_u32_of_int buf 4;
     write_expr buf expr ~end_op_code:None;
     Buffer.add_buffer buf elem_buf
   | Active (i, expr) ->
     let elem_buf = Buffer.create 16 in
-    let is_ref_func = write_init elem_buf init in
+    write_init elem_buf init;
     if is_ref_func then begin
       write_u32_of_int buf 2;
       write_indice buf i;
@@ -1172,7 +1193,11 @@ let encode_section buf id encode_func data =
   let section_buf = Buffer.create 16 in
   encode_func section_buf data;
   let section_len = Buffer.length section_buf in
-  if section_len <> 0 then begin
+  let is_empty_vector =
+    (not (Char.equal id '\x08'))
+    && String.equal (Buffer.contents section_buf) "\x00"
+  in
+  if section_len <> 0 && not is_empty_vector then begin
     Buffer.add_char buf id;
     write_u32_of_int buf section_len;
     Buffer.add_buffer buf section_buf
@@ -1199,7 +1224,7 @@ let encode_comp_type buf ct =
     encode_field_type buf ft
   | Def_struct_t ftl ->
     Buffer.add_char buf '\x5F';
-    List.iter (fun (_, ft) -> encode_field_type buf ft) ftl
+    encode_vector_list buf ftl (fun buf (_, ft) -> encode_field_type buf ft)
   | Def_func_t (pt, rt) ->
     Buffer.add_char buf '\x60';
     write_paramtype buf pt;
@@ -1210,7 +1235,7 @@ let encode_sub_type buf st =
   | { final = true; ids = []; ct } -> encode_comp_type buf ct
   | { final; ids; ct } ->
     Buffer.add_char buf (if final then '\x4F' else '\x50');
-    List.iter (write_indice buf) ids;
+    encode_vector_list buf ids write_indice;
     encode_comp_type buf ct
 
 (* type: section 1 *)
@@ -1220,7 +1245,7 @@ let encode_type_defs buf types =
     | Typedef.SimpleType (_, st) -> encode_sub_type buf st
     | Typedef.RecType stl ->
       Buffer.add_char buf '\x4E';
-      List.iter (fun (_, st) -> encode_sub_type buf st) stl )
+      encode_vector_list buf stl (fun buf (_, st) -> encode_sub_type buf st) )
 
 (* import: section 2 *)
 let encode_imports buf (funcs, tables, memories, globals, tags) =

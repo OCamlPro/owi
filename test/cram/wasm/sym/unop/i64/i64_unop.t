@@ -64,8 +64,14 @@ $ owi wasm sym i64_ctz.wat --no-stop-at-failure --no-value
   [13]
 
 $ owi wasm sym i64_popcnt.wat --no-stop-at-failure --no-value
-  $ owi wasm sym i64_reinterpret_f32.wat --no-stop-at-failure
-  All OK!
+  $ owi wasm sym i64_reinterpret_f64.wat --no-stop-at-failure --no-value
+  owi: [ERROR] Trap: unreachable
+  model {
+    symbol symbol_0 f64
+  }
+  
+  owi: [ERROR] Reached problem!
+  [13]
   $ owi wasm sym i64_trunc_f32_s_ge_s.wat --no-stop-at-failure --no-value
   owi: [ERROR] Trap: unreachable
   model {

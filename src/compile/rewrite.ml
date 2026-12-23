@@ -76,9 +76,14 @@ let rewrite_memarg ({ offset; align } : Text.memarg) : Binary.memarg Result.t =
       match Int32.of_string align with
       | None -> Error `Alignment_too_large
       | Some n ->
-        if Int32.eq n 0l || Int32.(ne (logand n (sub n 1l)) 0l) then
+        if Int32.le n 0l || Int32.(ne (logand n (sub n 1l)) 0l) then
           Error `Alignment_too_large
-        else Ok (Int32.div n 2l) )
+        else
+          let rec log2 n acc =
+            if Int32.eq n 1l then acc
+            else log2 (Int32.div n 2l) (Int32.add acc 1l)
+          in
+          Ok (log2 n 0l) )
   in
   Binary.{ offset; align }
 
@@ -550,24 +555,25 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
       0 locals
   in
 
-  let find_local : Text.indice -> Binary.indice = function
-    | Raw i -> i
-    | Text name -> (
+  let find_local : Text.indice -> Binary.indice Result.t = function
+    | Raw i -> Ok i
+    | Text name as id -> (
       match Hashtbl.find_opt seen_locals name with
-      | Some id -> id
-      | None -> assert false )
+      | Some id -> Ok id
+      | None -> Error (`Unknown_local id) )
   in
 
-  let rewrite_local_instr : Text.local_instr -> Binary.local_instr = function
+  let rewrite_local_instr : Text.local_instr -> Binary.local_instr Result.t =
+    function
     | Set id ->
-      let id = find_local id in
-      Set id
+      let+ id = find_local id in
+      (Set id : Binary.local_instr)
     | Get id ->
-      let id = find_local id in
-      Get id
+      let+ id = find_local id in
+      (Get id : Binary.local_instr)
     | Tee id ->
-      let id = find_local id in
-      Tee id
+      let+ id = find_local id in
+      (Tee id : Binary.local_instr)
   in
 
   let rewrite_struct_instr : Text.struct_instr -> Binary.struct_instr Result.t =
@@ -672,8 +678,8 @@ let rewrite_expr (assigned : Assigned.t) (locals : Text.param list)
       let+ i = rewrite_ref_instr assigned i in
       Binary.Simple (Ref i)
     | Local i ->
-      let i = rewrite_local_instr i in
-      Ok (Binary.Simple (Local i))
+      let+ i = rewrite_local_instr i in
+      Binary.Simple (Local i)
     | Global i ->
       let+ i = rewrite_global_instr assigned i in
       Binary.Simple (Global i)
