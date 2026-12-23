@@ -24,7 +24,7 @@ module Make
 
         type 'value t =
           | Extern of Extern.t option
-          | Func of int option
+          | Func of i32 option
           | NullExn
           | NullRef
           | Exn of int * 'value list

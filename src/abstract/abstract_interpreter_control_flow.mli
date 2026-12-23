@@ -8,13 +8,14 @@ val eval_exprs :
      env:Env.Abstract.t
   -> modul:Env.Abstract.modul
   -> Abstract_state.t
-  -> Abstract_state.t
+  -> Abstract_interpreter_state.t
 
-val modul : env:Env.Abstract.t -> modul:Env.Abstract.modul -> Abstract_state.t
+val modul :
+  env:Env.Abstract.t -> modul:Env.Abstract.modul -> Abstract_interpreter_state.t
 
 val exec_vfunc_from_outside :
      env:Env.Abstract.t
   -> ctx:Abstract_domain.Context.t
   -> stack:Abstract_stack.t
   -> Abstract_extern.Func.t Kind.func
-  -> Abstract_state.t Result.t
+  -> Abstract_interpreter_state.t Result.t

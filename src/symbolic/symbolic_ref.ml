@@ -27,7 +27,7 @@ module Struct = Symbolic_struct
 
 type 'value t =
   | Extern of Extern.t option
-  | Func of int option
+  | Func of i32 option
   | NullExn
   | NullRef
   | Exn of int * 'value list
@@ -60,7 +60,7 @@ let null = function
   | Any_ht | None_ht | Struct_ht | Array_ht -> NullRef
   | Eq_ht | I31_ht -> NullI31
 
-let func (f : int) = Func (Some f)
+let func (f : i32) = Func (Some f)
 
 let exn (tag : int) (payload : 'value list) : 'value t = Exn (tag, payload)
 
@@ -92,7 +92,7 @@ let is_null = function
   | AnyAsExtern _ ->
     false
 
-let get_func (r : 'value t) : int get_ref =
+let get_func (r : 'value t) : i32 get_ref =
   match r with
   | Func (Some f) -> Ref_value f
   | Func None -> Null

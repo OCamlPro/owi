@@ -34,6 +34,6 @@
   owi: [INFO] stack         : [  ]
   owi: [INFO] locals        : [  ]
   owi: [INFO] running instr : global.get 0
-  owi: [INFO] stack         : [ i32 {42} ]
+  owi: [INFO] stack         : [ i32 {42; 54} ]
   owi: [INFO] locals        : [  ]
   owi: [INFO] running instr : drop

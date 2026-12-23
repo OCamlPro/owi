@@ -4,13 +4,15 @@
 
 type t = Abstract_domain.binary
 
-let size = Units.In_bits.of_int 32
+let size = Units.In_bits.of_int 64
 
 let unknown ctx = Abstract_domain.binary_unknown ~size ctx
 
 let of_float ctx _ = unknown ctx
 
 let to_binary f = f
+
+let of_binary f = f
 
 let eq ctx f1 f2 = Abstract_domain.Binary_Forward.beq ~size ctx f1 f2
 

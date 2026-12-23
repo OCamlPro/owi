@@ -25,7 +25,7 @@ module type T = sig
   (* TODO; make this private and even opaque at some point *)
   type 'value t =
     | Extern of Extern.t option
-    | Func of int option
+    | Func of i32 option
     (* TODO: Not sure about these two. *)
     | NullExn
     | NullRef
@@ -42,7 +42,7 @@ module type T = sig
 
   val null : Binary.heap_type -> 'value t
 
-  val func : int -> 'value t
+  val func : i32 -> 'value t
 
   val exn : int -> 'value list -> 'value t
 
@@ -58,7 +58,7 @@ module type T = sig
 
   val ref_eq : 'value t -> 'value t -> bool
 
-  val get_func : 'value t -> int get_ref
+  val get_func : 'value t -> i32 get_ref
 
   val get_i31 : 'value t -> i32 get_ref
 

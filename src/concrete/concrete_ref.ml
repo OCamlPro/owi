@@ -27,7 +27,7 @@ module Struct = Concrete_struct
 
 type 'value t =
   | Extern of Extern.t option
-  | Func of int option
+  | Func of i32 option
   | NullExn
   | NullRef
   | Exn of int * 'value list
@@ -41,7 +41,7 @@ type 'value t =
 let pp fmt = function
   | Extern None -> pf fmt "externref none"
   | Extern _ -> pf fmt "externref"
-  | Func i -> pf fmt "funcref %a" (Fmt.option Fmt.int) i
+  | Func i -> pf fmt "funcref %a" (Fmt.option Concrete_i32.pp) i
   | NullExn -> pf fmt "nullexnref"
   | Exn _ -> pf fmt "exnref"
   | NullRef -> pf fmt "nullref"
@@ -62,7 +62,7 @@ let null = function
   | Any_ht | None_ht | Struct_ht | Array_ht -> NullRef
   | Eq_ht | I31_ht -> NullI31
 
-let func (f : int) = Func (Some f)
+let func (f : i32) = Func (Some f)
 
 let exn (tag : int) (payload : 'value list) : 'value t = Exn (tag, payload)
 
@@ -102,7 +102,7 @@ let rec ref_eq (r1 : 'value t) (r2 : 'value t) : bool =
     | AnyAsExtern a, AnyAsExtern b -> ref_eq a b
     | _ -> false
 
-let get_func (r : 'value t) : int get_ref =
+let get_func (r : 'value t) : i32 get_ref =
   match r with
   | Func (Some f) -> Ref_value f
   | Func None -> Null

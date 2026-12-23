@@ -311,6 +311,11 @@ let set_global ~env id value =
     { env with globals }
   | None -> assert false
 
+let fold_globals2 f env1 env2 acc =
+  Allocator.fold2
+    (fun k g1 g2 _ -> f k g1.value g2.value acc)
+    env1.globals env2.globals acc
+
 let get_memory ~env id =
   match Allocator.find_opt id env.memories with
   | Some m -> m
@@ -352,6 +357,10 @@ let get_func ~env id =
   match Allocator.find_opt id env.functions with
   | Some v -> v
   | None -> assert false
+
+let get_max_func_id env =
+  let i_next = Allocator.next_key env.functions in
+  i_next - 1
 
 let get_tag ~env id =
   match Allocator.find_opt id env.tags with Some v -> v | None -> assert false

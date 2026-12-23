@@ -13,6 +13,8 @@ let unknown ctx = Abstract_domain.binary_unknown ~size ctx
 
 let to_binary v = v
 
+let of_binary v = v
+
 let of_concrete ctx _i = unknown ctx
 
 let eq ctx _v1 _v2 = Abstract_domain.boolean_unknown ctx

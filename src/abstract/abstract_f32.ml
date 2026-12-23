@@ -12,6 +12,8 @@ let of_float32 ctx _ = unknown ctx
 
 let to_binary f = f
 
+let of_binary f = f
+
 let eq ctx f1 f2 = Abstract_domain.Binary_Forward.beq ~size ctx f1 f2
 
 let reinterpret_i32 ctx _i = unknown ctx

@@ -11,6 +11,11 @@ type host_externref = int
 
 let ty : host_externref Type.Id.t = Type.Id.make ()
 
+let handle_err r =
+  match r with
+  | Ok _ -> ()
+  | Error err -> Log.err (fun m -> m "%s" (Result.err_to_string err))
+
 let do_action env = function
   | Wast.Invoke (module_name, func_name, args) -> begin
     Log.info (fun m ->
@@ -27,11 +32,14 @@ let do_action env = function
     end
   | Get (module_name, global_name) ->
     Log.info (fun m -> m "get...");
-    let+ _global =
+    (* TODO: this is very hackish but it's fine for now *)
+    let+ global =
       Env.Abstract.get_exported_global ~env ~module_name ~global_name
     in
-    (* (env, [ global ]) *)
-    assert false
+    let stack = Abstract_stack.push Abstract_stack.empty global in
+    let ctx = Env.Abstract.get_context ~env in
+    let abs_state = Abstract_state.empty_exec_state ~ctx ~stack in
+    Abstract_interpreter_state.{ abs_state; env }
 
 let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
   let* env = state in
@@ -41,10 +49,9 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     let* modul, env =
       Compile.Wasm.Text.until_abstract_link env ~unsafe ~name:None m
     in
-    let _state = I.modul ~env ~modul in
+    let state = I.modul ~env ~modul in
     Abstract_trace.trace_wast_cmd Block_end cmd;
-    (* TODO: set context in env? Or isn't it necessary as it's supposed to be mutable? *)
-    Ok env
+    Ok state.env
   | Quoted_module (false, modul) ->
     Log.info (fun m -> m "*** quoted module");
     Abstract_trace.trace_wast_cmd Block_start cmd;
@@ -52,9 +59,9 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     let* modul, env =
       Compile.Wasm.Text.until_abstract_link env ~unsafe ~name:None modul
     in
-    let _state = I.modul ~env ~modul in
+    let state = I.modul ~env ~modul in
     Abstract_trace.trace_wast_cmd Block_end cmd;
-    Ok env
+    Ok state.env
   | Binary_module (false, id, modul) ->
     Log.info (fun m -> m "*** binary module");
     Abstract_trace.trace_wast_cmd Block_start cmd;
@@ -63,9 +70,9 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     let* modul, env =
       Compile.Wasm.Binary.until_abstract_link env ~unsafe ~name:None modul
     in
-    let _state = I.modul ~env ~modul in
+    let state = I.modul ~env ~modul in
     Abstract_trace.trace_wast_cmd Block_end cmd;
-    Ok env
+    Ok state.env
   | Assert (Assert_malformed_binary (modul, expected)) ->
     Log.info (fun m -> m "*** assert_malformed_binary");
     let got = Parse.Binary.Module.from_string modul in
@@ -89,7 +96,7 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
   | Assert (Assert_invalid_binary (modul, expected)) ->
     Log.info (fun m -> m "*** assert_invalid_binary");
     let got = Parse.Binary.Module.from_string modul in
-    let+ () =
+    let res =
       match got with
       | Error got -> Script_error.check_error ~expected ~got
       | Ok modul ->
@@ -100,7 +107,8 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
           Script_error.check_result ~expected ~got
         end
     in
-    env
+    handle_err res;
+    Ok env
   | Assert (Assert_invalid (modul, expected)) ->
     Log.info (fun m -> m "*** assert_invalid");
     let got =
@@ -131,15 +139,15 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     Log.info (fun m -> m "*** assert_return");
     Abstract_trace.trace_wast_cmd Block_start cmd;
     let* state = do_action env action in
-    let stack = List.rev state.stack in
+    let env = state.env in
+    let ctx = state.abs_state.ctx in
+    let stack = List.rev state.abs_state.stack in
     let res =
       if
         List.compare_lengths res stack <> 0
         || not
            @@ List.for_all2
-                (Abstract_value.equal_script_result
-                   (Env.Abstract.get_context ~env)
-                   ~ty )
+                (Abstract_value.equal_script_result ctx ~ty)
                 res stack
       then begin
         let ctx = Env.Abstract.get_context ~env in
@@ -177,9 +185,9 @@ let run_one ~no_exhaustion:_ (state : Env.Abstract.t Result.t) cmd =
     Ok env
   | Action action ->
     Abstract_trace.trace_wast_cmd Block_start cmd;
-    let* _state = do_action env action in
+    let* state = do_action env action in
     Abstract_trace.trace_wast_cmd Block_end cmd;
-    Ok env
+    Ok state.env
 
 let run ~no_exhaustion script =
   let context = Abstract_domain.root_context () in
