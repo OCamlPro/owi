@@ -6,6 +6,7 @@ module Stack = Abstract_stack
 module Env = Env.Abstract
 module Elem = Abstract_elem
 module Table = Abstract_table
+module State = Abstract_interpreter_state
 
 type t =
   | State of Abstract_interpreter_state.t
@@ -2090,18 +2091,8 @@ let eval_table env ({ stack; ctx; _ } as abs_state : Abstract_state.t) :
     let abs_state = { abs_state with stack } in
     State { abs_state; env }
 
-let eval_instr
-  (gen_new_value :
-       widens:bool
-    -> Abstract_stack.Value.t
-    -> Abstract_stack.Value.t
-    -> Abstract_interpreter_state.t
-    -> Abstract_interpreter_state.t
-    -> Abstract_value.t Abstract_domain.Context.result
-    -> ('a -> 'b -> 'a)
-    -> Abstract_value.t Abstract_domain.Context.result )
-  ({ abs_state; env } as state : Abstract_interpreter_state.t) ~uuid :
-  Binary.simple_instruction -> t = function
+let eval_instr ({ abs_state; env } as state : Abstract_interpreter_state.t)
+  ~uuid : Binary.simple_instruction -> t = function
   | I32 instr -> eval_i32 env abs_state uuid instr
   | I64 instr -> eval_i64 env abs_state uuid instr
   | F32 instr -> eval_f32 env abs_state uuid instr
@@ -2138,7 +2129,7 @@ let eval_instr
           , fun _ctx out -> (v1, out) )
       in
       let (Abstract_domain.Context.Result (_inc, intup, cont)) =
-        gen_new_value ~widens:false v1 v2 state state init_res Fun.const
+        State.gen_new_value ~widens:false v1 v2 state state init_res Fun.const
       in
       let out = Abstract_domain.nondet_same_context abs_state.ctx intup in
       let v = fst @@ cont abs_state.ctx out in

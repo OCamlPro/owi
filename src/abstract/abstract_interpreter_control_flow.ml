@@ -16,134 +16,11 @@ let max_recursive_calls = 30
 
 exception RecursiveFunctionCall
 
-let gen_new_value ~widens a b state_a state_b
-  (Context.Result (inc, intup, cont)) (f : Value.t -> 'container -> 'container)
-    =
-  let size = Value.size_of a in
-  (* inc : whether the new value is included in the old one
-   * intup : symbolic repr of all variabls that will be created simultaneously
-   * cont : continuation function
-   *)
-  let (Context.Result (inc, in_tup, local_cont)) =
-    Abstract_domain.serialize_binary ~size ~widens state_a.State.abs_state.ctx
-      (Value.to_binary a) state_b.State.abs_state.ctx (Value.to_binary b)
-      (inc, intup)
-  in
-  let cont ctx out_tuple =
-    let value, out_tuple = local_cont ctx out_tuple in
-    let container, out_tuple = cont ctx out_tuple in
-    let b =
-      match (a, b) with
-      | Value.I32 _, Value.I32 _ -> Value.I32 (Abstract_i32.of_binary value)
-      | Value.I64 _, Value.I64 _ -> Value.I64 (Abstract_i64.of_binary value)
-      | Value.F32 _, Value.F32 _ -> Value.F32 (Abstract_f32.of_binary value)
-      | Value.F64 _, Value.F64 _ -> Value.F64 (Abstract_f64.of_binary value)
-      | Value.V128 _, Value.V128 _ -> Value.V128 (Abstract_v128.of_binary value)
-      | _ -> assert false
-    in
-    (f b container, out_tuple)
-  in
-  Context.Result (inc, in_tup, cont)
-
-let serialize ~widens : State.t -> State.t -> State.t Context.result =
- fun state_a state_b ->
-  let rec serialize_stack lhs rhs acc_res =
-    match (lhs, rhs) with
-    | [], [] -> acc_res
-    | [], _ :: _ | _ :: _, [] ->
-      Fmt.failwith "join on stacks of different sizes"
-    | v1 :: rest_a, v2 :: rest_b -> begin
-      let r = gen_new_value ~widens v1 v2 state_a state_b acc_res List.cons in
-      serialize_stack rest_a rest_b r
-      end
-  in
-  let (Context.Result (included, in_tuple, locals_continue)) =
-    Abstract_locals.fold_on_nonequal_union
-      begin fun k a b res ->
-        let size =
-          (* a and b should have the same size *)
-          match a with
-          | Some v -> Value.size_of v
-          | None -> assert false
-        in
-        let a =
-          Option.value a ~default:(Value.top size state_a.abs_state.ctx)
-        in
-        let b =
-          Option.value b ~default:(Value.top size state_b.abs_state.ctx)
-        in
-        let f = Abstract_locals.add k in
-        gen_new_value ~widens a b state_a state_b res f
-      end
-      state_a.abs_state.locals state_b.abs_state.locals
-      (Context.Result
-         ( true
-         , Context.Phi_args.empty ()
-         , fun _ctx out -> (state_a.abs_state.locals, out) ) )
-  in
-
-  let (Context.Result (included, in_tuple, globals_continue)) =
-    Env.fold_globals2
-      (fun k a b res ->
-        let f = fun v env -> Env.set_global ~env k v in
-        gen_new_value ~widens a b state_a state_b res f )
-      state_a.env state_b.env
-      (Context.Result (included, in_tuple, fun _ctx out -> (state_a.env, out)))
-  in
-  Log.debug (fun m ->
-    let pp_locals ctx = Abstract_locals.pp (Value.pp_with_ctx ctx) in
-    m "serializing locals (%s) : @\n first : %a @\n second : %a"
-      (if widens then "widen" else "join")
-      (pp_locals state_a.abs_state.ctx)
-      state_a.abs_state.locals
-      (pp_locals state_b.abs_state.ctx)
-      state_b.abs_state.locals );
-
-  Log.debug (fun m ->
-    m "serializing stacks (%s) : @\n first : %a @\n second : %a"
-      (if widens then "widen" else "join")
-      (Stack.pp state_a.abs_state.ctx)
-      state_a.abs_state.stack
-      (Stack.pp state_b.abs_state.ctx)
-      state_b.abs_state.stack );
-
-  let (Context.Result (inc, in_tup, stack_continue)) =
-    serialize_stack state_a.abs_state.stack state_b.abs_state.stack
-      (Context.Result (included, in_tuple, fun _ctx out -> ([], out)))
-  in
-  let cont ctx out =
-    let stack, out = stack_continue ctx out in
-    let env, out = globals_continue ctx out in
-    let locals, out = locals_continue ctx out in
-    let abs_state =
-      { state_a.abs_state with ctx; stack = List.rev stack; locals }
-    in
-    let state : Abstract_interpreter_state.t = { abs_state; env } in
-    (state, out)
-  in
-  Context.Result (inc, in_tup, cont)
-
-let join state_a state_b =
-  let (Context.Result (_inc, in_tuple, continue)) =
-    serialize ~widens:false state_a state_b
-  in
-  let ctx, out =
-    Abstract_domain.typed_nondet2 state_a.abs_state.ctx state_b.abs_state.ctx
-      in_tuple
-  in
-  fst @@ continue ctx out
-
-let join_opt state_a state_b =
-  match (state_a, state_b) with
-  | Some state_a, Some state_b -> Some (join state_a state_b)
-  | None, Some state | Some state, None -> Some state
-  | None, None -> None
-
 let join_X (state_a, jt_a) (state_b, jt_b) =
   let jt = JumpMap.append jt_a jt_b in
   match (state_a, state_b) with
   | Some state_a, Some state_b ->
-    let state = join state_a state_b in
+    let state = State.join state_a state_b in
     (Some state, jt)
   | Some state, None | None, Some state -> (Some state, jt)
   | _, _ -> assert false
@@ -162,7 +39,7 @@ let join_jts stack_size = function
             let stack = Stack.keep state.abs_state.stack stack_size in
             let abs_state = { state.abs_state with stack } in
             let state = { state with abs_state } in
-            join acc state )
+            State.join acc state )
           { h with abs_state = h_abs_state }
           t
       in
@@ -170,7 +47,7 @@ let join_jts stack_size = function
 
 let widen widening_id state_a state_b =
   let (Context.Result (included, in_tuple, continue)) =
-    serialize ~widens:true state_a state_b
+    State.serialize ~widens:true state_a state_b
   in
   let ctx, included, out =
     Abstract_domain.widened_fixpoint_step ~widening_id
@@ -342,7 +219,9 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
     let fn_end_stack_size = List.length fn_state.abs_state.func_rt in
     let jumps_ret = join_jts fn_end_stack_size (JumpMap.find_opt Ret jt) in
     let jumps_br0 = join_jts fn_end_stack_size (JumpMap.find_opt (I 0) jt) in
-    let fn_end_state = join_opt fn_end_state jumps_ret |> join_opt jumps_br0 in
+    let fn_end_state =
+      State.join_opt fn_end_state jumps_ret |> State.join_opt jumps_br0
+    in
     match fn_end_state with
     | Some fn_end_state ->
       Log.debug (fun m ->
@@ -395,7 +274,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
             let i = Z.to_int case in
             let func = Env.get_func ~env:state.env i in
             let next_state = eval_vfunc state func i instr in
-            join_opt next_state acc_state )
+            State.join_opt next_state acc_state )
     end
 
   and call_indirect ~(env : Env.t) (state : State.t) instr
@@ -461,7 +340,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
             else eval_vfunc state func fun_i instr :: acc
         end
       in
-      List.fold_left join_opt None all_call_results
+      List.fold_left State.join_opt None all_call_results
     | ht ->
       (* TODO: warn, type mismatch *)
       Log.err (fun m -> m "Call indirect on %a" Binary.pp_heap_type ht);
@@ -500,7 +379,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       in
       let next_state, jt = eval_expr body_state expr in
       let jumps_br0 = join_jts res_size (JumpMap.find_opt (I 0) jt) in
-      let joined_state = join_opt next_state jumps_br0 in
+      let joined_state = State.join_opt next_state jumps_br0 in
       let joined_state =
         Option.map
           (fun (joined_state : State.t) ->
@@ -583,7 +462,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       let eval_body head =
         let next_state, jt = eval_expr head body in
         let feedback_state = join_jts nb_params (JumpMap.find_opt (I 0) jt) in
-        (next_state, jt, Option.map (join head0) feedback_state)
+        (next_state, jt, Option.map (State.join head0) feedback_state)
       in
       let rec fixpoint head =
         let ((_, _, new_head) as res) = eval_body head in
@@ -683,7 +562,7 @@ module DenotFixpoint (S : module type of Abstract_interpreter_simple) = struct
       (None, JumpMap.of_list [ (Ret, [ state ]) ])
     | Simple i ->
       let uuid = instr.uuid in
-      let state = S.eval_instr gen_new_value state ~uuid i in
+      let state = S.eval_instr state ~uuid i in
       let state =
         match state with State state -> Some state | Unreachable -> None
       in

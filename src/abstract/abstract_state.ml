@@ -35,3 +35,4 @@ let empty_exec_state ~ctx ~stack =
   let func_rt = [] in
   let call_stack = [] in
   { ctx; stack; locals; func_rt; invariant; call_stack }
+
